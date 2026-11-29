@@ -196,6 +196,12 @@ export default buildConfig({
   email: unaveEmailAdapter,
   endpoints: [emailTestEndpoint],
   globals: [Header, Footer, Hero, CategoryPages, Testimonials, DeliveryAreas, PaymentSettings, ProductPage, EmailSettings],
+  /**
+   * Off on purpose: nothing here uses GraphQL, and its generated login and
+   * forgot-password mutations skip the rate limits, the Turnstile check and the
+   * form guard that the customer sign-in routes apply. `/api/graphql` answers 404.
+   */
+  graphQL: { disable: true },
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

@@ -98,21 +98,43 @@ once a day.
 from the host (the container name starts with the project name; find it with
 `docker ps`):
 
-```bash
-docker exec -t CONTAINER_OF_POSTGRES pg_dump -U unave -Fc unave > /backups/unave-$(date +%F).dump
-```
-
-Keep dumps off the server as well (rclone to any object storage), and prune old
-ones. To restore:
+Dumps hold customers' names, phone numbers and addresses, so they are
+encrypted with AES-256 (`gpg`) before they touch the disk. Once, create the
+passphrase file, then **save a copy of the passphrase in a password manager**:
+without it no backup can be restored, and it must not live only on this server.
 
 ```bash
-cat unave-2026-11-03.dump | docker exec -i CONTAINER_OF_POSTGRES pg_restore -U unave -d unave --clean --if-exists
+(umask 077; openssl rand -base64 32 > /root/.unave-backup-pass)
 ```
+
+The nightly command (`pipefail` makes a failed dump fail the job; in a crontab,
+put these lines in a bash script, because `%` is special there):
+
+```bash
+set -o pipefail
+docker exec CONTAINER_OF_POSTGRES pg_dump -U unave -Fc unave \
+  | gpg --batch --pinentry-mode loopback --passphrase-file /root/.unave-backup-pass \
+        --symmetric --cipher-algo AES256 -o /backups/unave-$(date +%F).dump.gpg
+```
+
+Keep the encrypted dumps off the server as well (rclone to any object storage),
+and prune old ones. To restore:
+
+```bash
+gpg --batch --pinentry-mode loopback --passphrase-file /root/.unave-backup-pass \
+    --decrypt unave-2026-11-03.dump.gpg \
+  | docker exec -i CONTAINER_OF_POSTGRES pg_restore -U unave -d unave --clean --if-exists
+```
+
+Test a restore into a throwaway database before relying on the backups.
 
 The uploads need the same care. Copy the `media` volume alongside the dumps:
 
 ```bash
-docker run --rm -v UNAVE_MEDIA_VOLUME:/data alpine tar czf - -C /data . > /backups/media-$(date +%F).tar.gz
+set -o pipefail
+docker run --rm -v UNAVE_MEDIA_VOLUME:/data alpine tar czf - -C /data . \
+  | gpg --batch --pinentry-mode loopback --passphrase-file /root/.unave-backup-pass \
+        --symmetric --cipher-algo AES256 -o /backups/media-$(date +%F).tar.gz.gpg
 ```
 
 **Migrations.** New schema arrives as a guarded file in `src/migrations`

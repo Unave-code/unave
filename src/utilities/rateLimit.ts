@@ -74,6 +74,18 @@ export const checkLoginEmailLimit = (
 ): RateLimitResult =>
   consumeRateLimit('login-email', email, LOGIN_EMAIL_LIMIT, LOGIN_EMAIL_WINDOW_MS, now)
 
+/** Staff sign-in, per address. The admin has few users, so this matches the customer limit. */
+export const STAFF_LOGIN_IP_LIMIT = 20
+export const STAFF_LOGIN_IP_WINDOW_MS = 10 * MINUTE
+
+export const checkStaffLoginIpLimit = (
+  ip: string | null,
+  now: number = Date.now(),
+): RateLimitResult =>
+  ip === null
+    ? { limited: false }
+    : consumeRateLimit('staff-login-ip', ip, STAFF_LOGIN_IP_LIMIT, STAFF_LOGIN_IP_WINDOW_MS, now)
+
 /**
  * The routes that mail a link to an address the caller typed: register,
  * forgot-password and resend-verification. Every attempt counts, whether or not
