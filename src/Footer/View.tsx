@@ -20,6 +20,9 @@ const CONTACT_ICON = 'text-gold-600 size-4 shrink-0'
 /** The photograph behind the footer: a field at first light (design.md §6.12). */
 const FOOTER_BACKGROUND = '/images/footer-field.jpg'
 
+/** Shown only beside a licence number, which is edited in the footer global. */
+const FSSAI_LOGO = '/brand/fssai.svg'
+
 /**
  * The footer (design.md §6.12): the brand and its one-line promise on the left, then
  * Explore, Policies and Contact as equal columns on the right, then the small print.
@@ -73,6 +76,19 @@ export const FooterView: React.FC<{ data: FooterType }> = ({ data }) => {
               <Logo />
             </Link>
             {data?.tagline ? <p className="text-green-900/80 mt-6">{data.tagline}</p> : null}
+            {data?.fssaiNumber ? (
+              <div className="mt-6 flex items-center gap-3">
+                <Image
+                  alt="FSSAI"
+                  className="h-auto w-24 shrink-0"
+                  height={400}
+                  src={FSSAI_LOGO}
+                  unoptimized
+                  width={560}
+                />
+                <p className="text-caption text-green-900">Lic. No. {data.fssaiNumber}</p>
+              </div>
+            ) : null}
           </div>
 
           <div

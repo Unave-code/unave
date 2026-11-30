@@ -117,6 +117,19 @@ export const Footer: GlobalConfig = {
       ],
     },
     {
+      name: 'fssaiNumber',
+      type: 'text',
+      label: 'FSSAI licence number',
+      // A placeholder until the real licence number is entered here.
+      defaultValue: '00000000000000',
+      validate: (value: null | string | undefined) =>
+        !value || /^\d{14}$/.test(value) || 'An FSSAI licence number is exactly 14 digits.',
+      admin: {
+        description:
+          'Shown in the footer beside the FSSAI logo. 14 digits. Leave empty to hide both.',
+      },
+    },
+    {
       name: 'notice',
       type: 'textarea',
       label: 'Disclaimer',

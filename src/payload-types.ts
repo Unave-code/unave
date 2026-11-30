@@ -3036,6 +3036,10 @@ export interface Footer {
     address?: string | null;
   };
   /**
+   * Shown in the footer beside the FSSAI logo. 14 digits. Leave empty to hide both.
+   */
+  fssaiNumber?: string | null;
+  /**
    * The small line at the very bottom of the footer (design.md §6.15).
    */
   notice?: string | null;
@@ -3436,6 +3440,7 @@ export interface FooterSelect<T extends boolean = true> {
         whatsapp?: T;
         address?: T;
       };
+  fssaiNumber?: T;
   notice?: T;
   copyright?: T;
   updatedAt?: T;
