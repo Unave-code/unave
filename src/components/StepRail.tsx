@@ -25,7 +25,7 @@ interface Props {
  *
  * Both tracks are positioned from the circle centres — half a column in from
  * each edge — so the rail takes any number of steps without a class per count:
- * four here, five on our-kitchen. The circles are opaque and drawn over the
+ * four on the home page. The circles are opaque and drawn over the
  * track, and that is what hides the stub of line behind each one.
  */
 export const StepRail: React.FC<Props> = ({ steps, surface = 'cream' }) => {

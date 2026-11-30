@@ -20,32 +20,6 @@ export const PRODUCTS_HERO_HEADLINE_ACCENT = 'skip the daily question'
 export const PRODUCTS_HERO_SUB =
   'Buy UNAVE food online in Chennai: ready-to-eat meals, ready-to-cook food and fresh produce, all from our own kitchen. Add a single item or a weekly plan to your cart and pay once for the whole basket. No account needed to look around.'
 
-/** The three ranges side by side (the hub's comparison table). Facts only, from each category page. */
-export const PRODUCTS_RANGES_HEADING = 'Three ways to shop'
-export const PRODUCTS_RANGES_INTRO =
-  'Every range is prepared in the same Chennai kitchen. Pick the one that matches how much cooking you want to do.'
-export const PRODUCTS_RANGES_COLUMNS = ['Range', 'What it is', 'Cooking at home', 'Best for'] as const
-export const PRODUCTS_RANGES = [
-  {
-    category: 'ready-to-eat',
-    what: 'Home-style meals cooked fresh in our kitchen each morning',
-    cooking: 'None: heat and eat',
-    bestFor: 'Busy weekdays, office lunches and anyone who would rather not cook',
-  },
-  {
-    category: 'ready-to-cook',
-    what: 'Vegetables cleaned and cut, masalas measured',
-    cooking: 'The last step only',
-    bestFor: 'Cooking home-style without the prep work',
-  },
-  {
-    category: 'fresh-from-produce',
-    what: 'Fruits and vegetables chosen for the week, cleaned and cut or cooked simply',
-    cooking: 'As much as you like',
-    bestFor: 'Fresh produce delivered without the washing and chopping',
-  },
-] as const
-
 export const PRODUCTS_CTA_BROWSE = 'Browse the products'
 export const PRODUCTS_CTA_MESSAGE = WHATSAPP_CTA_LABEL
 
@@ -76,8 +50,6 @@ export const PRODUCT_START_DATE_NOTE =
   'No start date to pick: after you order, our team calls you to confirm when your plan begins.'
 
 export const PRODUCTS_GRID_HEADING = 'The products'
-export const PRODUCTS_GRID_INTRO =
-  'Every product is cooked fresh in our own kitchen. Add a one-time item or a combo straight from its card, or open a meal plan to choose how long it runs, then pay once at checkout.'
 
 export const PRODUCTS_EMPTY_HEADING = 'No products are open right now'
 export const PRODUCTS_EMPTY_BODY =
@@ -130,18 +102,26 @@ export const PRODUCTS_PAUSED_NOTE_TITLE = 'What "paused" means'
 export const PRODUCTS_PAUSED_NOTE_BODY =
   'A paused product is still shown because it may come back, but it cannot be bought today. Message us if you were hoping to start with one of them.'
 
-export const PRODUCTS_HOW_HEADING = 'How a product works'
-export const PRODUCTS_HOW_STEPS = [
+/** The questions under the shelf. Facts only, the same ones the site states elsewhere. */
+export const PRODUCTS_FAQ_HEADING = 'Questions about ordering'
+export const PRODUCTS_FAQ = [
   {
-    body: 'Pick a duration on a product and add it to your cart. Looking around needs no account.',
-    title: 'Fill your cart',
+    question: 'What can I buy from UNAVE?',
+    answer:
+      'Ready-to-eat home-style meals cooked fresh each morning, ready-to-cook food with the vegetables cut and the masalas measured, and fresh produce chosen for the week.',
   },
   {
-    body: 'At checkout you sign in, so the kitchen knows who ordered and where to deliver, then pay once for the whole cart.',
-    title: 'Sign in and pay once',
+    question: 'Do I need an account to look around?',
+    answer: 'No. You can browse every product and message the kitchen without an account.',
   },
   {
-    body: 'The kitchen sees the order right away and messages you about when deliveries begin.',
-    title: 'We start cooking',
+    question: 'How do I order?',
+    answer:
+      'Add products to your cart, choosing a duration for a meal plan. At checkout you sign in, so the kitchen knows who ordered and where to deliver.',
+  },
+  {
+    question: 'When do deliveries begin?',
+    answer:
+      'The kitchen sees your order right away and messages you about when deliveries begin.',
   },
 ]

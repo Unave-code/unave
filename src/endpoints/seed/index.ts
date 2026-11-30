@@ -262,13 +262,6 @@ export const seed = async ({
           },
           {
             link: {
-              type: 'custom',
-              label: 'Our kitchen',
-              url: '/our-kitchen',
-            },
-          },
-          {
-            link: {
               type: 'reference',
               label: 'Contact',
               reference: {

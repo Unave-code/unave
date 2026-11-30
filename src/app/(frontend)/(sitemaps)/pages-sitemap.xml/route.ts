@@ -49,17 +49,14 @@ const getPagesSitemap = unstable_cache(
     /* The pages built in code rather than in the Pages collection. Without
        these the home, about, contact and kitchen pages were missing from the
        sitemap entirely. */
-    const codeRoutes = ['/', '/about', '/our-kitchen', '/contact', '/delivery-areas', '/meal-subscription']
+    const codeRoutes = ['/', '/about', '/contact', '/delivery-areas', '/meal-subscription']
 
     const defaultSitemap = [
       ...codeRoutes.map((route) => ({
         loc: route === '/' ? `${SITE_URL}/` : `${SITE_URL}${route}`,
         lastmod: dateFallback,
       })),
-      {
-        loc: `${SITE_URL}/products`,
-        lastmod: dateFallback,
-      },
+      // `/products` itself is hidden from search engines, so it is not listed.
       // Spec 0008, AC-6: one entry per product category page.
       ...PRODUCT_CATEGORY_VALUES.map((category) => ({
         loc: `${SITE_URL}/products/${category}`,

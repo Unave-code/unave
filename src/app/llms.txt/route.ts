@@ -26,14 +26,12 @@ UNAVE is based in Chennai, Tamil Nadu, India. Anyone can browse the site and mes
 
 ## Shop
 
-- [All products](${base}/products): every product from the UNAVE kitchen, with a comparison of the three ranges.
 ${categories}
 - [Meal subscription](${base}/meal-subscription): weekly and monthly home-style meal plans with their menus.
 
 ## About the kitchen
 
 - [About UNAVE](${base}/about): the founder's story and what the name means.
-- [Our kitchen](${base}/our-kitchen): how meals are prepared, cooked, packed and checked each day.
 - [Contact](${base}/contact): WhatsApp, phone, email and the contact form.
 `
 

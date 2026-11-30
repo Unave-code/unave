@@ -29,7 +29,6 @@ export const auditRoutes: AuditRoute[] = [
   { id: 'sign-up', path: '/sign-up' },
   { id: 'forgot-password', path: '/forgot-password' },
   { id: 'about', path: '/about' },
-  { id: 'our-kitchen', path: '/our-kitchen' },
   { id: 'contact', path: '/contact' },
   { id: 'contact-error', path: '/contact', setup: 'formError' },
   { id: 'search', path: '/search?q=podi' },

@@ -33,5 +33,8 @@ export const redirects: NextConfig['redirects'] = async () => {
   // The plan builder moved to /meal-subscription.
   const planRedirects = [{ destination: '/meal-subscription', permanent: true, source: '/plan-builder' }]
 
-  return [...productRedirects, ...planRedirects, internetExplorerRedirect]
+  // The kitchen page was removed; its old address lands on the about page.
+  const removedPageRedirects = [{ destination: '/about', permanent: true, source: '/our-kitchen' }]
+
+  return [...productRedirects, ...planRedirects, ...removedPageRedirects, internetExplorerRedirect]
 }

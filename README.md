@@ -82,7 +82,6 @@ Production is Docker on one server, managed by Dokploy, with Postgres running be
 | --- | --- |
 | `/` | Home: hero, trust strip, welcome, what makes us different, the newest products, what we cook, how it works, kitchen photographs, customer words, FAQ, closing call to action |
 | `/about` | The story, what we stand for, how it works here, goals notice |
-| `/our-kitchen` | Inside the kitchen: the day in five steps, ingredient preparation, how a plate is planned, hygiene standards |
 | `/contact` | Ways to reach the kitchen and the enquiry form, which works without JavaScript |
 | `/products` | Meal products, with a buy action on each card |
 | `/checkout` | Sign in and pay for the chosen plan through Razorpay |
