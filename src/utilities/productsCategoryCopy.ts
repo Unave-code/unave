@@ -53,7 +53,7 @@ interface ProductCategoryCopy {
   /** The main headline, with the italic gold accent that follows it. */
   headline: string
   headlineAccent: string
-  /** The direct answer under the headline: what the range is, who it suits, and that we deliver in Chennai. */
+  /** The short paragraph under the headline. */
   intro: string
   metaDescription: string
   /** Without the brand: the layout adds "| UNAVE". */
@@ -76,10 +76,10 @@ const DELIVERY_ANSWER =
 export const PRODUCT_CATEGORY_COPY: Record<ProductCategoryValue, ProductCategoryCopy> = {
   'fresh-from-produce': {
     eyebrow: 'Fresh food online in Chennai',
-    headline: 'Straight from the market,',
-    headlineAccent: 'to your table',
+    headline: 'Nature’s Finest,',
+    headlineAccent: 'Delivered with Love.',
     intro:
-      'Fresh from produce is UNAVE’s range of fruits and vegetables chosen for what is fresh this week, then cleaned and cut or cooked simply in our Chennai kitchen. Order fresh produce online and we deliver it to your door, washed and ready to use.',
+      'Discover the colours, freshness and goodness of nature’s finest produce. Handpicked with care and brought straight to your doorstep. Making every meal a celebration of freshness.',
     metaDescription:
       'Buy fresh food online in Chennai: vegetables and fruits chosen for the week, washed, cut or cooked simply in the UNAVE kitchen and delivered to your door.',
     metaTitle: 'Fresh Food Online in Chennai | Fresh Produce Delivery',
@@ -106,10 +106,10 @@ export const PRODUCT_CATEGORY_COPY: Record<ProductCategoryValue, ProductCategory
   },
   'ready-to-cook': {
     eyebrow: 'Ready to cook food in Chennai',
-    headline: 'The chopping is done,',
-    headlineAccent: 'the cooking is yours',
+    headline: 'Freshness That Inspires',
+    headlineAccent: 'Every Creation.',
     intro:
-      'Ready-to-cook food from UNAVE is prepped in our Chennai kitchen: vegetables cleaned and cut, masalas measured, and only the last step left to you. It is home-style cooking without the prep work, delivered to your door.',
+      'From carefully selected vegetables to perfectly prepared ingredients, we take care of the prep while you create the magic in your kitchen. Bringing homemade happiness to every meal.',
     metaDescription:
       'Ready to cook food in Chennai from UNAVE: vegetables cleaned and cut, masalas measured and delivered to your door, so home-style cooking takes minutes.',
     metaTitle: 'Ready to Cook Food in Chennai | Meal Kits Delivered',
@@ -136,10 +136,10 @@ export const PRODUCT_CATEGORY_COPY: Record<ProductCategoryValue, ProductCategory
   },
   'ready-to-eat': {
     eyebrow: 'Ready to eat food in Chennai',
-    headline: 'Cooked in our kitchen,',
-    headlineAccent: 'served at yours',
+    headline: 'Every Meal,',
+    headlineAccent: 'A Moment of Goodness.',
     intro:
-      'Ready-to-eat food from UNAVE is home-style meals cooked fresh each morning in our Chennai kitchen and delivered to your door, ready to heat and eat. Order a single meal, or a weekly or monthly plan of lunches and dinners, so nobody at home has to stand at the stove.',
+      'Discover the art of wholesome eating with freshly prepared, flavourful meals. Crafted with care, packed with goodness and delivered to your doorstep. Because every day deserves something delicious and nourishing.',
     metaDescription:
       'Ready to eat food in Chennai: home-style meals cooked fresh in the UNAVE kitchen and delivered. Order one meal or a weekly or monthly plan of lunches and dinners.',
     metaTitle: 'Ready to Eat Food in Chennai | Home-Style Meals',

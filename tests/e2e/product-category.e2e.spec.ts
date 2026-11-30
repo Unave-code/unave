@@ -151,7 +151,7 @@ test.describe('a category page', () => {
   test('renders its own shelf, leaving paused products off it (AC-1)', async ({ page }) => {
     await page.goto(`${BASE}/products/ready-to-cook`)
 
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/The chopping is done/i)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Freshness That Inspires/i)
     await expect(page.getByRole('heading', { name: 'Category E2E cook' })).toBeVisible()
     // The card opens the product's own page and adds the shown duration itself.
     await expect(card(page, 'Category E2E cook').getByRole('link')).toHaveAttribute(
