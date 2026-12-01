@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { PHONE_PATTERN } from '@/utilities/customerProfile'
+import { PHONE_MESSAGE, PHONE_PATTERN } from '@/utilities/customerProfile'
 
 /**
  * The one set of rules for a customer's credentials.
@@ -78,7 +78,7 @@ export const signUpSchema = z.object({
     .string()
     .trim()
     .min(1, { message: 'Enter a phone number.' })
-    .regex(PHONE_PATTERN, { message: 'Enter a valid phone number.' }),
+    .regex(PHONE_PATTERN, { message: PHONE_MESSAGE }),
 })
 
 export const forgotPasswordSchema = z.object({

@@ -17,6 +17,9 @@ import { z } from 'zod'
 /** The phone shape the kitchen uses, shared by the profile form and the enquiry form. */
 export const PHONE_PATTERN = /^[0-9+\s-]{7,15}$/
 
+export const PHONE_MESSAGE =
+  'Enter a valid phone number: 7 to 15 characters, using digits, spaces, + or -.'
+
 export const PINCODE_PATTERN = /^\d{6}$/
 
 const required = (message: string) => z.string().trim().min(1, { message })
@@ -30,9 +33,7 @@ export const customerProfileSchema = z.object({
     .max(160, { message: 'Keep address line 2 to 160 characters or fewer.' })
     .optional()
     .default(''),
-  phone: required('Enter a phone number.').regex(PHONE_PATTERN, {
-    message: 'Enter a valid phone number.',
-  }),
+  phone: required('Enter a phone number.').regex(PHONE_PATTERN, { message: PHONE_MESSAGE }),
   pincode: z
     .string()
     .trim()

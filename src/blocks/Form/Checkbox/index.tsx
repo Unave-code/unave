@@ -1,33 +1,43 @@
 import type { CheckboxField } from '@payloadcms/plugin-form-builder/types'
-import type { FieldErrorsImpl, FieldValues, UseFormRegister } from 'react-hook-form'
+import type { Control, FieldErrorsImpl } from 'react-hook-form'
 
-import { useFormContext } from 'react-hook-form'
+import { Controller } from 'react-hook-form'
 
 import { Checkbox as CheckboxUi } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import React from 'react'
 
-import { Error } from '../Error'
+import { Error, errorProps } from '../Error'
+import { formFieldError } from '../rules'
 import { Width } from '../Width'
 
 export const Checkbox: React.FC<
   CheckboxField & {
     errors: Partial<FieldErrorsImpl>
-    register: UseFormRegister<FieldValues>
+    control: Control
   }
-> = ({ name, defaultValue, errors, label, register, required, width }) => {
-  const props = register(name, { required: required })
-  const { setValue } = useFormContext()
-
+> = ({ name, control, defaultValue, errors, label, required, width }) => {
   return (
     <Width width={width}>
       <div className="flex items-center gap-2">
-        <CheckboxUi
-          defaultChecked={defaultValue}
-          id={name}
-          {...props}
-          onCheckedChange={(checked) => {
-            setValue(props.name, checked)
+        <Controller
+          control={control}
+          defaultValue={defaultValue ?? false}
+          name={name}
+          render={({ field: { onBlur, onChange, ref, value } }) => (
+            <CheckboxUi
+              {...errorProps(name, errors)}
+              aria-required={required || undefined}
+              checked={Boolean(value)}
+              id={name}
+              onBlur={onBlur}
+              onCheckedChange={(checked) => onChange(checked === true)}
+              ref={ref}
+            />
+          )}
+          rules={{
+            validate: (value) =>
+              formFieldError({ blockType: 'checkbox', label, name, required }, value) ?? true,
           }}
         />
         <Label htmlFor={name}>

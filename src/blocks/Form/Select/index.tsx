@@ -9,10 +9,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import React from 'react'
+import React, { useRef } from 'react'
 import { Controller } from 'react-hook-form'
 
-import { Error } from '../Error'
+import { Error, errorProps } from '../Error'
+import { formFieldError } from '../rules'
 import { Width } from '../Width'
 
 export const Select: React.FC<
@@ -21,6 +22,8 @@ export const Select: React.FC<
     errors: Partial<FieldErrorsImpl>
   }
 > = ({ name, control, errors, label, options, required, width, defaultValue }) => {
+  const listOpen = useRef(false)
+
   return (
     <Width width={width}>
       <Label htmlFor={name}>
@@ -35,12 +38,30 @@ export const Select: React.FC<
         control={control}
         defaultValue={defaultValue}
         name={name}
-        render={({ field: { onChange, value } }) => {
+        render={({ field: { onBlur, onChange, ref, value } }) => {
           const controlledValue = options.find((t) => t.value === value)
 
           return (
-            <SelectComponent onValueChange={(val) => onChange(val)} value={controlledValue?.value}>
-              <SelectTrigger className="w-full" id={name}>
+            <SelectComponent
+              // Closing the list, chosen or not, is leaving the field. Focus
+              // moving into the open list is not.
+              onOpenChange={(open) => {
+                listOpen.current = open
+                if (!open) onBlur()
+              }}
+              onValueChange={(val) => onChange(val)}
+              value={controlledValue?.value}
+            >
+              <SelectTrigger
+                {...errorProps(name, errors)}
+                aria-required={required || undefined}
+                className="w-full"
+                id={name}
+                onBlur={() => {
+                  if (!listOpen.current) onBlur()
+                }}
+                ref={ref}
+              >
                 <SelectValue placeholder={label} />
               </SelectTrigger>
               <SelectContent>
@@ -55,7 +76,10 @@ export const Select: React.FC<
             </SelectComponent>
           )
         }}
-        rules={{ required }}
+        rules={{
+          validate: (value) =>
+            formFieldError({ blockType: 'select', label, name, required }, value) ?? true,
+        }}
       />
       {errors[name] && <Error name={name} />}
     </Width>

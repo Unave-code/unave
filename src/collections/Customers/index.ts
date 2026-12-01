@@ -19,6 +19,7 @@ import {
 } from '../../auth/password/endpoints'
 import { CUSTOMER_TOKEN_EXPIRATION } from '../../utilities/customerSession'
 import { FOOD_PREFERENCES } from '../../utilities/foodPreference'
+import { PHONE_MESSAGE, PHONE_PATTERN } from '../../utilities/customerProfile'
 
 /**
  * Customer identity, kept in its own auth collection and never in `users`.
@@ -106,7 +107,7 @@ export const Customers: CollectionConfig = {
       validate: (value: string | null | undefined) => {
         // Optional on the profile: an account can exist before an address does.
         if (!value) return true
-        return /^[0-9+\s-]{7,15}$/.test(value) || 'Enter a valid phone number.'
+        return PHONE_PATTERN.test(value) || PHONE_MESSAGE
       },
     },
     {

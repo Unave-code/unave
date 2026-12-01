@@ -5,7 +5,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea as TextAreaComponent } from '@/components/ui/textarea'
 import React from 'react'
 
-import { Error } from '../Error'
+import { Error, errorProps } from '../Error'
+import { formFieldError } from '../rules'
 import { Width } from '../Width'
 
 export const Textarea: React.FC<
@@ -31,7 +32,12 @@ export const Textarea: React.FC<
         defaultValue={defaultValue}
         id={name}
         rows={rows}
-        {...register(name, { required: required })}
+        {...errorProps(name, errors)}
+        aria-required={required || undefined}
+        {...register(name, {
+          validate: (value) =>
+            formFieldError({ blockType: 'textarea', label, name, required }, value) ?? true,
+        })}
       />
 
       {errors[name] && <Error name={name} />}

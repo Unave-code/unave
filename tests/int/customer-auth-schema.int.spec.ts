@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { PHONE_MESSAGE } from '@/utilities/customerProfile'
 import {
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
@@ -72,7 +73,7 @@ describe('the sign-up details', () => {
     expect(result.success).toBe(false)
     const errors = result.success ? {} : toFieldErrors(result.error)
 
-    expect(errors.phone).toBe('Enter a valid phone number.')
+    expect(errors.phone).toBe(PHONE_MESSAGE)
   })
 })
 

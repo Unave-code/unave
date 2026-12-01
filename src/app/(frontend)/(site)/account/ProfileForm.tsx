@@ -1,7 +1,7 @@
 'use client'
 
 import { Loader2 } from 'lucide-react'
-import React, { useActionState, useRef, useState } from 'react'
+import React, { useActionState, useState } from 'react'
 
 import {
   AUTH_FIELD_ERROR,
@@ -10,10 +10,11 @@ import {
   AUTH_LABEL,
 } from '@/components/CustomerAuth/styles'
 import { Button } from '@/components/ui/button'
-import { customerProfileSchema } from '@/utilities/customerProfile'
+import { customerProfileSchema, PINCODE_PATTERN } from '@/utilities/customerProfile'
 import { deliveryCheck, type DeliveryAreasSource } from '@/utilities/deliveryArea'
 import { PROFILE_PINCODE_NOT_SERVED } from '@/utilities/deliveryAreaCopy'
-import { type FieldErrors, toFieldErrors } from '@/utilities/fieldErrors'
+import { toFieldErrors } from '@/utilities/fieldErrors'
+import { useLiveValidation } from '@/utilities/useLiveValidation'
 import { cn } from '@/utilities/ui'
 
 import { saveCustomerProfile, type SaveCustomerProfileState } from './actions'
@@ -102,54 +103,37 @@ interface Props {
 /**
  * The form that saves the customer's delivery details.
  *
- * The same Zod schema (`customerProfileSchema`) runs here in the browser and again
+ * The same Zod schema (`customerProfileSchema`) runs here in the browser, live as
+ * each field is filled in, and again
  * in the server action, so a rule cannot be looser on one side than the other. The
  * form stays a plain `<form>` with a server action, so it still posts without
  * JavaScript — the browser pass is a courtesy, not the gate.
  */
 export const ProfileForm: React.FC<Props> = ({ areas, defaults }) => {
   const [state, formAction, isPending] = useActionState(saveCustomerProfile, INITIAL)
-  const formRef = useRef<HTMLFormElement>(null)
-  const [errors, setErrors] = useState<FieldErrors>({})
+  // The server's field errors come in through the same state, so they too clear
+  // as soon as the field is put right.
+  const { errors, formProps, validateAll } = useLiveValidation(
+    (values) => {
+      const result = customerProfileSchema.safeParse(values)
+      return result.success ? {} : toFieldErrors(result.error)
+    },
+    { serverErrors: state.status === 'error' ? state.fieldErrors : undefined },
+  )
   const [pincode, setPincode] = useState(defaults.pincode)
   const pincodeHint =
-    /^\d{6}$/.test(pincode.trim()) && deliveryCheck(areas, pincode) === 'not-served'
+    PINCODE_PATTERN.test(pincode.trim()) && deliveryCheck(areas, pincode) === 'not-served'
       ? PROFILE_PINCODE_NOT_SERVED
       : undefined
 
-  const readValues = (): Record<string, string> =>
-    formRef.current
-      ? (Object.fromEntries(new FormData(formRef.current)) as Record<string, string>)
-      : {}
-
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    const result = customerProfileSchema.safeParse(readValues())
-
-    if (!result.success) {
-      event.preventDefault()
-      setErrors(toFieldErrors(result.error))
-      return
-    }
-
-    setErrors({})
+    if (validateAll()) event.preventDefault()
   }
 
-  /** Once they start fixing a field, its message belongs to the value that is gone. */
   const handleInput = (event: React.FormEvent<HTMLFormElement>) => {
+    formProps.onInput(event)
     const target = event.target
-    const field =
-      target instanceof HTMLInputElement || target instanceof HTMLSelectElement
-        ? target.name
-        : ''
-    if (!field) return
-    if (field === 'pincode') setPincode((target as HTMLInputElement).value)
-
-    setErrors((current) => {
-      if (!current[field]) return current
-      const next = { ...current }
-      delete next[field]
-      return next
-    })
+    if (target instanceof HTMLInputElement && target.name === 'pincode') setPincode(target.value)
   }
 
   if (state.status === 'signed-out') {
@@ -160,18 +144,13 @@ export const ProfileForm: React.FC<Props> = ({ areas, defaults }) => {
     )
   }
 
-  /** Server messages win over the browser pass, because the server ran last. */
-  const errorFor = (name: string): string | undefined =>
-    (state.status === 'error' ? state.fieldErrors?.[name] : undefined) ?? errors[name]
-
   return (
     <form
       action={formAction}
       className="flex flex-col gap-6"
-      noValidate
-      onInput={handleInput}
       onSubmit={handleSubmit}
-      ref={formRef}
+      {...formProps}
+      onInput={handleInput}
     >
       {state.status === 'error' ? (
         <p className="text-error text-sm font-medium" role="alert">
@@ -189,7 +168,7 @@ export const ProfileForm: React.FC<Props> = ({ areas, defaults }) => {
         <Field
           autoComplete="tel"
           defaultValue={defaults.phone}
-          error={errorFor('phone')}
+          error={errors.phone}
           id="profile-phone"
           inputMode="tel"
           label={ACCOUNT_PHONE_LABEL}
@@ -200,7 +179,7 @@ export const ProfileForm: React.FC<Props> = ({ areas, defaults }) => {
         <Field
           autoComplete="address-line1"
           defaultValue={defaults.line1}
-          error={errorFor('line1')}
+          error={errors.line1}
           id="profile-line1"
           label={ACCOUNT_ADDRESS_LINE1_LABEL}
           name="line1"
@@ -209,7 +188,7 @@ export const ProfileForm: React.FC<Props> = ({ areas, defaults }) => {
         <Field
           autoComplete="address-line2"
           defaultValue={defaults.line2}
-          error={errorFor('line2')}
+          error={errors.line2}
           id="profile-line2"
           label={ACCOUNT_ADDRESS_LINE2_LABEL}
           name="line2"
@@ -218,7 +197,7 @@ export const ProfileForm: React.FC<Props> = ({ areas, defaults }) => {
         <Field
           autoComplete="address-level2"
           defaultValue={defaults.city}
-          error={errorFor('city')}
+          error={errors.city}
           id="profile-city"
           label={ACCOUNT_CITY_LABEL}
           name="city"
@@ -227,7 +206,7 @@ export const ProfileForm: React.FC<Props> = ({ areas, defaults }) => {
         <Field
           autoComplete="address-level1"
           defaultValue={defaults.state}
-          error={errorFor('state')}
+          error={errors.state}
           id="profile-state"
           label={ACCOUNT_STATE_LABEL}
           name="state"
@@ -236,7 +215,7 @@ export const ProfileForm: React.FC<Props> = ({ areas, defaults }) => {
         <Field
           autoComplete="postal-code"
           defaultValue={defaults.pincode}
-          error={errorFor('pincode')}
+          error={errors.pincode}
           hint={pincodeHint}
           id="profile-pincode"
           inputMode="numeric"

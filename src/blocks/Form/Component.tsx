@@ -43,7 +43,9 @@ export const FormBlock: React.FC<
     introContent,
   } = props
 
+  /* Silent until a field is left, then live on every change. */
   const formMethods = useForm({
+    mode: 'onTouched',
     defaultValues: formFromProps.fields,
   })
   const {
@@ -155,9 +157,11 @@ export const FormBlock: React.FC<
             <RichText data={confirmationMessage} />
           )}
           {isLoading && !hasSubmitted && <p>Loading, please wait...</p>}
-          {error && <div>{`${error.status || '500'}: ${error.message || ''}`}</div>}
+          {error && (
+            <div className="text-error mb-4 text-sm" role="alert">{`${error.status || '500'}: ${error.message || ''}`}</div>
+          )}
           {!hasSubmitted && (
-            <form className="relative" id={formID} onSubmit={handleSubmit(onSubmit)}>
+            <form className="relative" id={formID} noValidate onSubmit={handleSubmit(onSubmit)}>
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -left-[9999px] h-px w-px overflow-hidden opacity-0"

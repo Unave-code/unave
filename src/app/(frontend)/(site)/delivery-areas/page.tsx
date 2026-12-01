@@ -3,7 +3,7 @@ import { CheckCircle2, Hash, MapPin, TriangleAlert } from 'lucide-react'
 import Image from 'next/image'
 import React from 'react'
 
-import { CTA_BASE, CTA_VARIANTS, Cta } from '@/components/Cta'
+import { Cta } from '@/components/Cta'
 import { JsonLd } from '@/components/JsonLd'
 import { Section } from '@/components/home/Section'
 import { Swoosh } from '@/components/Swoosh'
@@ -22,10 +22,8 @@ import {
   DELIVERY_AREAS_PAGE_DESCRIPTION,
   DELIVERY_AREAS_PAGE_TITLE,
   DELIVERY_AREAS_PATH,
-  DELIVERY_CHECK_CTA,
   DELIVERY_CHECK_HEADING,
   DELIVERY_CHECK_INVALID,
-  DELIVERY_CHECK_LABEL,
   DELIVERY_FINAL_BODY,
   DELIVERY_FINAL_HEADING,
   DELIVERY_FINAL_SECONDARY,
@@ -38,6 +36,7 @@ import {
   DELIVERY_STAT_PINCODES,
   DELIVERY_UNCHECKED,
 } from '@/utilities/deliveryAreaCopy'
+import { PINCODE_PATTERN } from '@/utilities/customerProfile'
 import { placeDeliveryAreas, placeKitchen } from '@/utilities/deliveryAreaPlaces'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
@@ -50,6 +49,7 @@ import { WHATSAPP_CTA_LABEL, WHATSAPP_FALLBACK_LABEL, whatsappHref } from '@/uti
 import { AreaCards } from './AreaCards'
 import { DeliveryAreasProvider } from './DeliveryAreasContext'
 import { DeliveryMap } from './DeliveryMap'
+import { PincodeCheckForm } from './PincodeCheckForm'
 
 /** The pincode check reads the query string, so the page is never static. */
 export const dynamic = 'force-dynamic'
@@ -66,8 +66,6 @@ export const metadata: Metadata = {
 }
 
 type SearchParams = Record<string, string | string[] | undefined>
-
-const PINCODE = /^\d{6}$/
 
 /**
  * Where the kitchen delivers (admin → Website → Delivery areas).
@@ -106,7 +104,7 @@ export default async function DeliveryAreasPage({ searchParams }: { searchParams
   const whatsapp = footer?.contact?.whatsapp ? whatsappHref(footer.contact.whatsapp) : null
   const pincodeCount = areas.reduce((sum, area) => sum + area.pincodes.length, 0)
 
-  const valid = PINCODE.test(typed)
+  const valid = PINCODE_PATTERN.test(typed)
   const area = valid ? areaForPincode(areas, typed) : null
 
   // A pincode on the list is good news even while the checkout check is off.
@@ -170,63 +168,42 @@ export default async function DeliveryAreasPage({ searchParams }: { searchParams
               <div className="bg-card text-foreground mt-8 rounded-2xl p-5 shadow-lg sm:p-6" id="check">
                 <h2 className="text-h3 text-green-900">{DELIVERY_CHECK_HEADING}</h2>
 
-                <form
+                <PincodeCheckForm
                   action={`${DELIVERY_AREAS_PATH}#check`}
-                  className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
-                  method="get"
+                  answerId={answer ? 'delivery-answer' : undefined}
+                  answerInvalid={answer?.kind === 'invalid'}
+                  defaultValue={typed}
                 >
-                  <div className="min-w-0 flex-1">
-                    <label className="text-ink-900 block text-sm font-semibold" htmlFor="delivery-pincode">
-                      {DELIVERY_CHECK_LABEL}
-                    </label>
-                    <input
-                      aria-describedby={answer ? 'delivery-answer' : undefined}
-                      aria-invalid={answer?.kind === 'invalid' || undefined}
-                      autoComplete="postal-code"
-                      className="border-line text-ink-900 hover:border-ink-400 mt-2 block h-13 w-full rounded-sm border bg-white px-4 text-base tracking-wide tabular-nums transition-colors focus:border-green-700 focus:ring-[3px] focus:ring-green-500 focus:outline-none motion-reduce:transition-none"
-                      defaultValue={typed}
-                      id="delivery-pincode"
-                      inputMode="numeric"
-                      maxLength={6}
-                      name="pincode"
-                      pattern="\d{6}"
-                      placeholder="600091"
-                    />
-                  </div>
-                  <button className={cn(CTA_BASE, CTA_VARIANTS.primary)} type="submit">
-                    {DELIVERY_CHECK_CTA}
-                  </button>
-                </form>
+                  {answer ? (
+                    <div
+                      aria-live="polite"
+                      className={cn('mt-4 rounded-xl p-4', answer.kind === 'served' ? 'bg-green-50' : 'bg-gold-100')}
+                      id="delivery-answer"
+                      role="status"
+                    >
+                      <p className="text-ink-900 flex items-start gap-3 text-base leading-7">
+                        {answer.kind === 'served' ? (
+                          <CheckCircle2 aria-hidden="true" className="mt-1 size-5 shrink-0 text-green-700" strokeWidth={2} />
+                        ) : (
+                          <TriangleAlert aria-hidden="true" className="text-gold-600 mt-1 size-5 shrink-0" strokeWidth={2} />
+                        )}
+                        <span>{answer.text}</span>
+                      </p>
 
-                {answer ? (
-                  <div
-                    aria-live="polite"
-                    className={cn('mt-4 rounded-xl p-4', answer.kind === 'served' ? 'bg-green-50' : 'bg-gold-100')}
-                    id="delivery-answer"
-                    role="status"
-                  >
-                    <p className="text-ink-900 flex items-start gap-3 text-base leading-7">
-                      {answer.kind === 'served' ? (
-                        <CheckCircle2 aria-hidden="true" className="mt-1 size-5 shrink-0 text-green-700" strokeWidth={2} />
-                      ) : (
-                        <TriangleAlert aria-hidden="true" className="text-gold-600 mt-1 size-5 shrink-0" strokeWidth={2} />
-                      )}
-                      <span>{answer.text}</span>
-                    </p>
-
-                    {answer.kind !== 'served' && answer.kind !== 'invalid' && whatsapp ? (
-                      <a
-                        className="mt-2 ml-8 inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-green-700 underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-green-500 focus-visible:outline-none"
-                        href={whatsapp}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                      >
-                        <WhatsAppIcon className="size-4" />
-                        {WHATSAPP_CTA_LABEL}
-                      </a>
-                    ) : null}
-                  </div>
-                ) : null}
+                      {answer.kind !== 'served' && answer.kind !== 'invalid' && whatsapp ? (
+                        <a
+                          className="mt-2 ml-8 inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-green-700 underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-green-500 focus-visible:outline-none"
+                          href={whatsapp}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          <WhatsAppIcon className="size-4" />
+                          {WHATSAPP_CTA_LABEL}
+                        </a>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </PincodeCheckForm>
               </div>
             </div>
 

@@ -5,10 +5,11 @@ import React, { useState } from 'react'
 import Script from 'next/script'
 
 import { CTA_BASE, CTA_VARIANTS } from '@/components/Cta'
-import { orderDeliverySchema } from '@/collections/Orders/schema'
+import { orderCreateSchema, orderDeliverySchema } from '@/collections/Orders/schema'
 import { deliveryCheck, type DeliveryAreasSource } from '@/utilities/deliveryArea'
 import { CHECKOUT_PINCODE_NOT_SERVED } from '@/utilities/deliveryAreaCopy'
-import { toFieldErrors, type FieldErrors } from '@/utilities/fieldErrors'
+import { toFieldErrors } from '@/utilities/fieldErrors'
+import { useLiveValidation } from '@/utilities/useLiveValidation'
 import { cn } from '@/utilities/ui'
 
 import {
@@ -55,14 +56,24 @@ import { useRazorpayCheckout } from './useRazorpayCheckout'
  * With cash on delivery offered and chosen, the same details go to
  * `/api/orders/cash` instead, which places the order at once (useCashCheckout).
  *
- * The delivery rules are the same Zod schema the endpoint enforces, so a value
- * the browser accepts is a value the server accepts too.
+ * The delivery and note rules are the same Zod schemas the endpoint enforces,
+ * checked live as each field is filled in, so a value the browser accepts is a
+ * value the server accepts too.
  */
 
 const FIELD_LABEL = 'text-ink-900 block text-sm font-semibold'
 const FIELD_ERROR = 'text-error mt-1.5 text-sm'
 const FIELD_INPUT =
   'border-line text-ink-900 hover:border-ink-400 bg-white focus:border-green-700 focus:ring-green-500 mt-2 block h-12 w-full rounded-sm border px-4 text-base transition-colors focus:ring-[3px] focus:outline-none motion-reduce:transition-none'
+
+const FIELD_INPUT_INVALID = 'border-error focus:border-error focus:ring-error'
+
+const FieldError: React.FC<{ id: string; message?: string }> = ({ id, message }) =>
+  message ? (
+    <p className={FIELD_ERROR} id={`${id}-error`} role="alert">
+      {message}
+    </p>
+  ) : null
 
 type PayBy = 'cash' | 'online'
 
@@ -101,6 +112,12 @@ const PayOption: React.FC<{
   </label>
 )
 
+/**
+ * What the browser checks: the delivery rules and the note's limit, both the very
+ * schemas the order endpoints run.
+ */
+const checkoutSchema = orderDeliverySchema.extend({ note: orderCreateSchema.shape.note })
+
 /** One delivery field: its label, the input (id `checkout-<name>`) and its error. */
 const CheckoutField: React.FC<{
   autoComplete: string
@@ -116,15 +133,17 @@ const CheckoutField: React.FC<{
       {label}
     </label>
     <input
+      aria-describedby={error ? `checkout-${name}-error` : undefined}
+      aria-invalid={error ? true : undefined}
       autoComplete={autoComplete}
-      className={cn(FIELD_INPUT, error && 'border-red-600')}
+      className={cn(FIELD_INPUT, error && FIELD_INPUT_INVALID)}
       defaultValue={defaultValue}
       id={`checkout-${name}`}
       inputMode={inputMode}
       name={name}
       type={type}
     />
-    {error ? <p className={FIELD_ERROR}>{error}</p> : null}
+    <FieldError id={`checkout-${name}`} message={error} />
   </div>
 )
 
@@ -149,7 +168,17 @@ export const CheckoutForm: React.FC<{
   /** The cart total, already formatted, shown on the pay button. */
   total: string
 }> = ({ areas, cashOffered, contact, defaults, email, total }) => {
-  const [errors, setErrors] = useState<FieldErrors>({})
+  const { errors, formProps, readValues, setErrors, validateAll } = useLiveValidation((values) => {
+    const result = checkoutSchema.safeParse(values)
+    const found = result.success ? {} : toFieldErrors(result.error)
+
+    // The pincode's own shape rule speaks first; only then is the area looked up.
+    if (!found.pincode && deliveryCheck(areas, (values.pincode ?? '').trim()) === 'not-served') {
+      found.pincode = CHECKOUT_PINCODE_NOT_SERVED
+    }
+
+    return found
+  })
   const online = useRazorpayCheckout(email)
   const cash = useCashCheckout()
   const [payBy, setPayBy] = useState<PayBy>('online')
@@ -167,42 +196,28 @@ export const CheckoutForm: React.FC<{
     document.getElementById('checkout-pincode')?.focus()
   }
 
-  const readValue = (field: string): string =>
-    (document.getElementById(`checkout-${field}`) as HTMLInputElement | null)?.value?.trim() ?? ''
-
-  const readNote = (): string =>
-    (document.getElementById('checkout-note') as HTMLTextAreaElement | null)?.value?.trim() ?? ''
-
   const startPayment = async () => {
-    const delivery = {
-      city: readValue('city'),
-      foodPreference: readValue('foodPreference'),
-      line1: readValue('line1'),
-      line2: readValue('line2'),
-      name: readValue('name'),
-      phone: readValue('phone'),
-      pincode: readValue('pincode'),
-      state: readValue('state'),
-    }
+    const found = validateAll()
 
-    const parsed = orderDeliverySchema.safeParse(delivery)
-
-    if (!parsed.success) {
-      setErrors(toFieldErrors(parsed.error))
+    if (found) {
+      // An unserved pincode that is the only thing wrong also gets the dialog,
+      // which offers the kitchen's contacts.
+      if (found.pincode === CHECKOUT_PINCODE_NOT_SERVED && Object.keys(found).length === 1) {
+        setRefusedPincode((readValues().pincode ?? '').trim())
+        setLocalRefusal(true)
+      }
       return
     }
 
+    const values = readValues()
+    const parsed = orderDeliverySchema.safeParse(values)
+    if (!parsed.success) return
+
+    const note = (values.note ?? '').trim()
     setRefusedPincode(parsed.data.pincode)
-
-    if (deliveryCheck(areas, parsed.data.pincode) === 'not-served') {
-      setErrors({ pincode: CHECKOUT_PINCODE_NOT_SERVED })
-      setLocalRefusal(true)
-      return
-    }
-
     setErrors({})
-    if (payingCash) await cash.placeOrder(parsed, readNote())
-    else await online.pay(parsed, readNote())
+    if (payingCash) await cash.placeOrder(parsed, note)
+    else await online.pay(parsed, note)
   }
 
   return (
@@ -218,7 +233,7 @@ export const CheckoutForm: React.FC<{
           event.preventDefault()
           void startPayment()
         }}
-        noValidate
+        {...formProps}
       >
         <input
           id="checkout-foodPreference"
@@ -255,7 +270,7 @@ export const CheckoutForm: React.FC<{
 
         <CheckoutField autoComplete="address-line1" defaultValue={defaults.line1} error={errors.line1} label={CHECKOUT_ADDRESS_LABEL} name="line1" type="text" />
 
-        <CheckoutField autoComplete="address-line2" defaultValue={defaults.line2} label={CHECKOUT_ADDRESS_OPTIONAL_LABEL} name="line2" type="text" />
+        <CheckoutField autoComplete="address-line2" defaultValue={defaults.line2} error={errors.line2} label={CHECKOUT_ADDRESS_OPTIONAL_LABEL} name="line2" type="text" />
 
         <div className="grid gap-5 sm:grid-cols-2">
           <CheckoutField autoComplete="address-level2" defaultValue={defaults.city} error={errors.city} label={CHECKOUT_CITY_LABEL} name="city" type="text" />
@@ -268,12 +283,15 @@ export const CheckoutForm: React.FC<{
             {CHECKOUT_NOTE_LABEL}
           </label>
           <textarea
-            className={cn(FIELD_INPUT, 'h-auto min-h-24 py-2')}
+            aria-describedby={errors.note ? 'checkout-note-error' : undefined}
+            aria-invalid={errors.note ? true : undefined}
+            className={cn(FIELD_INPUT, 'h-auto min-h-24 py-2', errors.note && FIELD_INPUT_INVALID)}
             id="checkout-note"
             name="note"
             placeholder={CHECKOUT_NOTE_PLACEHOLDER}
             rows={3}
           />
+          <FieldError id="checkout-note" message={errors.note} />
         </div>
 
         {message ? (

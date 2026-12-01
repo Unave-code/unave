@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import React from 'react'
 
-import { CTA_BASE, CTA_VARIANTS, Cta } from '@/components/Cta'
-import { FormGuardFields } from '@/components/FormGuardFields'
+import { Cta } from '@/components/Cta'
 import { TURNSTILE_ACTIONS } from '@/utilities/turnstileActions'
 import { issueFormStamp } from '@/utilities/formGuard'
 import { cn } from '@/utilities/ui'
@@ -11,7 +10,6 @@ import { turnstileSiteKey } from '@/utilities/turnstile'
 
 import { AuthShell } from './AuthShell'
 import { PasswordForm } from './PasswordForm'
-import { AuthField } from './fields'
 import { GoogleIcon } from './icons'
 import { AUTH_INLINE_LINK, AUTH_NOTICE, AUTH_PROBLEM } from './styles'
 import {
@@ -19,7 +17,6 @@ import {
   CUSTOMER_AUTH_COPY,
   CUSTOMER_AUTH_CTA,
   CUSTOMER_AUTH_DIVIDER,
-  CUSTOMER_AUTH_EMAIL_LABEL,
   CUSTOMER_AUTH_FORGOT,
   CUSTOMER_AUTH_NAME_LABEL,
   CUSTOMER_AUTH_PASSWORD_LABEL,
@@ -109,27 +106,19 @@ export const CustomerAuth: React.FC<Props> = ({ error, mode, notice, returnTo })
       ) : null}
 
       {error === 'unverified' ? (
-        <form
+        <PasswordForm
           action="/api/customers/resend-verification"
-          className="mt-6 short:mt-4 flex flex-col gap-4 short:gap-2"
-          method="post"
-        >
-          <AuthField
-            autoComplete="email"
-            id="resend-email"
-            label={CUSTOMER_AUTH_EMAIL_LABEL}
-            name="email"
-          />
-          <FormGuardFields
-            challenge={challenge}
-            challengeAction={TURNSTILE_ACTIONS.resend}
-            idPrefix="resend"
-            stamp={stamp}
-          />
-          <button className={cn(CTA_BASE, CTA_VARIANTS.secondary, 'w-full')} type="submit">
-            {CUSTOMER_AUTH_RESEND}
-          </button>
-        </form>
+          challenge={challenge}
+          challengeAction={TURNSTILE_ACTIONS.resend}
+          className="mt-6 short:mt-4 gap-4"
+          emailField
+          idPrefix="resend"
+          intent="forgot"
+          password={false}
+          stamp={stamp}
+          submit={CUSTOMER_AUTH_RESEND}
+          variant="secondary"
+        />
       ) : null}
 
       <div className="mt-7 short:mt-3">

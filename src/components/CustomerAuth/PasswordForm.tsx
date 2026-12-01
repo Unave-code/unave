@@ -1,15 +1,15 @@
 'use client'
 
-import React, { useRef, useState } from 'react'
+import React from 'react'
 
 import { CTA_BASE, CTA_VARIANTS } from '@/components/Cta'
 import { FormGuardFields } from '@/components/FormGuardFields'
 import {
   type CustomerAuthIntent,
-  type FieldErrors,
   customerAuthSchemas,
   toFieldErrors,
 } from '@/auth/password/schema'
+import { useLiveValidation } from '@/utilities/useLiveValidation'
 import { cn } from '@/utilities/ui'
 
 import { PasswordField } from './PasswordField'
@@ -17,6 +17,7 @@ import type { TurnstileAction } from '@/utilities/turnstileActions'
 
 import { AuthField, AuthTextField, type TextFieldProps } from './fields'
 import { CUSTOMER_AUTH_EMAIL_LABEL, CUSTOMER_AUTH_PASSWORD_HINT } from './copy'
+import { AUTH_FIELD_ERROR } from './styles'
 
 interface PasswordSpec {
   /** A quiet link opposite the label, such as Forgot your password?. */
@@ -42,6 +43,7 @@ interface Props {
   challenge?: string
   /** The form's Turnstile action, which its endpoint checks the token against. Needed with `challenge`. */
   challengeAction?: TurnstileAction
+  className?: string
   /** Hidden fields, used by the reset form to carry its token back. */
   children?: React.ReactNode
   emailField?: boolean
@@ -59,28 +61,28 @@ interface Props {
   /** The signed fill-time stamp from `issueFormStamp`, drawn by the page. */
   stamp?: string
   submit: string
+  /** `secondary` for a form that sits beside the card's main one. */
+  variant?: keyof typeof CTA_VARIANTS
 }
 
 /**
  * The password form shared by all four account screens.
  *
  * Validation is Zod, and it is the same schema the endpoint runs (`customerAuthSchemas`
- * from `src/auth/password/schema.ts`). The form is marked `noValidate`, which is the
- * important line: without it the browser's own `required` and `type="email"` checks
- * fire first and stop the `submit` event before this code runs, so the browser's
- * message shows and Zod's never does. `noValidate` only turns off that built-in
- * layer — the attributes stay on the inputs for autofill and semantics, and the
- * endpoint is still the real gate.
+ * from `src/auth/password/schema.ts`), applied live by `useLiveValidation`. Once
+ * hydrated the form is marked `noValidate`, so the browser's own `required` and
+ * `type="email"` checks cannot swallow the `submit` event and hide Zod's messages.
+ * The endpoint is still the real gate.
  *
  * It remains a normal HTML form, so with JavaScript off it posts and the endpoint
- * answers with a `?error=` line. With JavaScript on, a mistake is reported against
- * the field it belongs to, on blur and on submit, instead of costing a round trip.
+ * answers with a `?error=` line.
  */
 export const PasswordForm: React.FC<Props> = ({
   action,
   challenge,
   challengeAction,
   children,
+  className,
   emailField = false,
   fields,
   idPrefix,
@@ -91,69 +93,32 @@ export const PasswordForm: React.FC<Props> = ({
   },
   stamp,
   submit,
+  variant = 'primary',
 }) => {
-  const formRef = useRef<HTMLFormElement>(null)
-  const [errors, setErrors] = useState<FieldErrors>({})
-
-  const readValues = (): Record<string, string> =>
-    formRef.current
-      ? (Object.fromEntries(new FormData(formRef.current)) as Record<string, string>)
-      : {}
+  const { errors, formProps, validateAll } = useLiveValidation((values) => {
+    const result = customerAuthSchemas[intent].safeParse(values)
+    return result.success ? {} : toFieldErrors(result.error)
+  })
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    const result = customerAuthSchemas[intent].safeParse(readValues())
-
-    if (!result.success) {
-      event.preventDefault()
-      setErrors(toFieldErrors(result.error))
-      return
-    }
-
-    setErrors({})
-  }
-
-  /**
-   * Check one field when it loses focus, keeping the other messages as they were, so
-   * someone who tabs past the password is told about it before they press the button.
-   */
-  const handleBlur = (event: React.FocusEvent<HTMLFormElement>) => {
-    const field = event.target instanceof HTMLInputElement ? event.target.name : ''
-    if (!field) return
-
-    const result = customerAuthSchemas[intent].safeParse(readValues())
-    const found = result.success ? {} : toFieldErrors(result.error)
-
-    setErrors((current) => {
-      const next = { ...current }
-      if (found[field]) next[field] = found[field]
-      else delete next[field]
-      return next
-    })
-  }
-
-  /** Once they start fixing it, the message belongs to the value that is gone. */
-  const handleInput = (event: React.FormEvent<HTMLFormElement>) => {
-    const field = event.target instanceof HTMLInputElement ? event.target.name : ''
-    if (!field) return
-    setErrors((current) => {
-      if (!current[field]) return current
-      const next = { ...current }
-      delete next[field]
-      return next
-    })
+    if (validateAll()) event.preventDefault()
   }
 
   return (
     <form
       action={action}
-      className="flex flex-col gap-5 short:gap-4 shorter:gap-2"
+      className={cn('flex flex-col gap-5 short:gap-4 shorter:gap-2', className)}
       method="post"
-      noValidate
-      onBlur={handleBlur}
-      onInput={handleInput}
       onSubmit={handleSubmit}
-      ref={formRef}
+      {...formProps}
     >
+      {/* The reset link's token has no field of its own to report against. */}
+      {errors.token ? (
+        <p className={AUTH_FIELD_ERROR} role="alert">
+          {errors.token}
+        </p>
+      ) : null}
+
       {emailField ? (
         <AuthField
           autoComplete="email"
@@ -198,7 +163,7 @@ export const PasswordForm: React.FC<Props> = ({
       <FormGuardFields challenge={challenge} challengeAction={challengeAction} idPrefix={idPrefix} stamp={stamp} />
 
       <button
-        className={cn(CTA_BASE, CTA_VARIANTS.primary, 'mt-2 short:mt-1 w-full')}
+        className={cn(CTA_BASE, CTA_VARIANTS[variant], 'mt-2 short:mt-1 w-full')}
         type="submit"
       >
         {submit}
