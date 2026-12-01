@@ -263,7 +263,7 @@ Six reasons on the white band, drawn as one bento rather than a grid of equal ca
 
 ### 6.8 FAQ accordion
 
-- Question in bold body type (15px, weight-led per §4 — never the 22px heading size), chevron icon right. Open state: green-50 background. First item open by default.
+- Question in bold body type (15px, weight-led per §4 — never the 22px heading size), round icon control right: a plus when closed, a minus when open. Open state: green-50 background. First item open by default.
 - Smooth 200ms height transition. Keyboard accessible (`button` with `aria-expanded`).
 
 ### 6.9 Notice / disclaimer block
@@ -344,11 +344,12 @@ These screens are `noindex, nofollow` and are never cached.
 
 **Contact (`/contact`)** — `force-dynamic` (it reads the query string for the form's answer), copy in `src/utilities/contactCopy.ts`:
 
-- Hero: the same green band; when the footer global holds a WhatsApp number, the hero carries one gold **Message us on WhatsApp** button — the page's connect action. The CTA-band photograph (`/images/band-cta.jpg`) sits behind it, `priority` loaded.
-- **Ways to reach us**: up to three cards (WhatsApp, Call the kitchen, Email) built from the footer global's contact group — the same place the footer's contact column reads, so the kitchen edits the details once. Each card is one large link showing the raw number or address, a plain note, and a verb CTA line (`Message us on WhatsApp`, `Call the kitchen`, `Write to us`). Only configured ways render; with none the whole section disappears and the form is the way. The address, if set, is a quiet line under the cards.
-- **Send a message**: the enquiry form (§6.10 fields: name, phone optional, email, message), a plain HTML `method="post"` form that works without JavaScript. Labels above inputs; the auth screens' field styles. One primary action (`Send message`). Under it: *"We use these details only to answer you, and never pass them on."*
+- Hero: the same green band; the headline comes first and the line naming the brand and the city sits under it inside the `h1`, never as an eyebrow above. When the footer global holds a WhatsApp number, the hero carries one gold **Message us on WhatsApp** button, full width on a phone — the page's connect action. The CTA-band photograph (`/images/band-cta.jpg`) sits behind it, `priority` loaded.
+- **Layout**: the form comes first, on a white panel (24px radius, `--shadow-lg`) that rises into the band's lower edge, so a server error or the sent state is seen without hunting. From `lg` it takes 7 of 12 parts and **Ways to reach us** and **Where we deliver** run beside it; below that they follow it. With neither, the panel sits alone at 48rem.
+- **Ways to reach us**: one divided list, not a card grid, of up to three ways (WhatsApp, Call the kitchen, Email) built from the footer global's contact group — the same place the footer's contact column reads, so the kitchen edits the details once. Each row is one large link: a green round icon chip, the title, the raw number or address, a plain note, and a verb CTA line (`Message us on WhatsApp`, `Call the kitchen`, `Write to us`). WhatsApp links go through `whatsappHref` and carry the filled glyph (§6.1). Only configured ways render; with none the whole list disappears and the form is the way. The address, if set, is a quiet line under the list.
+- **Send a message**: the enquiry form (§6.10 fields: name, phone optional, email, message), a plain HTML `method="post"` form that works without JavaScript. Labels above inputs; the auth screens' field styles, 52px tall, with an `--ink-400` border and `--ink-600` placeholder so both meet AA on white. One primary action (`Send message`, the 52px pill), with *"We use these details only to answer you, and never pass them on."* beside it, under it on a phone.
 - The form's honeypot is visually hidden and skipped by keyboard and screen readers; a script that fills it gets the success redirect and sends nothing.
-- On `?sent=1` the form section is replaced by the confirmation state: `Thank you — we have it`, the reply promise, and the WhatsApp CTA again. On `?error=` the form renders one plain sentence (`contactError` maps the endpoint's codes), never a field-by-field wall.
+- On `?sent=1` the panel's form is replaced by the confirmation state: a success-toned check, `Thank you — we have it`, the reply promise, and the WhatsApp CTA again. On `?error=` the form renders one plain sentence (`contactError` maps the endpoint's codes), never a field-by-field wall.
 
 Enquiries are stored in the `enquiries` collection (staff read in the admin, one row per message, an `Answered` checkbox to triage) and the kitchen is emailed through `sendSystemMail` with the enquirer's address as reply-to. A failed or unconfigured mail never fails the enquiry.
 
@@ -625,7 +626,7 @@ Six reasons on the white band, drawn as one bento rather than a grid of equal ca
 
 ### 6.8 FAQ accordion
 
-- Question in bold body type (15px, weight-led per §4 — never the 22px heading size), chevron icon right. Open state: green-50 background. First item open by default.
+- Question in bold body type (15px, weight-led per §4 — never the 22px heading size), round icon control right: a plus when closed, a minus when open. Open state: green-50 background. First item open by default.
 - Smooth 200ms height transition. Keyboard accessible (`button` with `aria-expanded`).
 
 ### 6.9 Notice / disclaimer block
@@ -706,11 +707,12 @@ These screens are `noindex, nofollow` and are never cached.
 
 **Contact (`/contact`)** — `force-dynamic` (it reads the query string for the form's answer), copy in `src/utilities/contactCopy.ts`:
 
-- Hero: the same green band; when the footer global holds a WhatsApp number, the hero carries one gold **Message us on WhatsApp** button — the page's connect action. The CTA-band photograph (`/images/band-cta.jpg`) sits behind it, `priority` loaded.
-- **Ways to reach us**: up to three cards (WhatsApp, Call the kitchen, Email) built from the footer global's contact group — the same place the footer's contact column reads, so the kitchen edits the details once. Each card is one large link showing the raw number or address, a plain note, and a verb CTA line (`Message us on WhatsApp`, `Call the kitchen`, `Write to us`). Only configured ways render; with none the whole section disappears and the form is the way. The address, if set, is a quiet line under the cards.
-- **Send a message**: the enquiry form (§6.10 fields: name, phone optional, email, message), a plain HTML `method="post"` form that works without JavaScript. Labels above inputs; the auth screens' field styles. One primary action (`Send message`). Under it: *"We use these details only to answer you, and never pass them on."*
+- Hero: the same green band; the headline comes first and the line naming the brand and the city sits under it inside the `h1`, never as an eyebrow above. When the footer global holds a WhatsApp number, the hero carries one gold **Message us on WhatsApp** button, full width on a phone — the page's connect action. The CTA-band photograph (`/images/band-cta.jpg`) sits behind it, `priority` loaded.
+- **Layout**: the form comes first, on a white panel (24px radius, `--shadow-lg`) that rises into the band's lower edge, so a server error or the sent state is seen without hunting. From `lg` it takes 7 of 12 parts and **Ways to reach us** and **Where we deliver** run beside it; below that they follow it. With neither, the panel sits alone at 48rem.
+- **Ways to reach us**: one divided list, not a card grid, of up to three ways (WhatsApp, Call the kitchen, Email) built from the footer global's contact group — the same place the footer's contact column reads, so the kitchen edits the details once. Each row is one large link: a green round icon chip, the title, the raw number or address, a plain note, and a verb CTA line (`Message us on WhatsApp`, `Call the kitchen`, `Write to us`). WhatsApp links go through `whatsappHref` and carry the filled glyph (§6.1). Only configured ways render; with none the whole list disappears and the form is the way. The address, if set, is a quiet line under the list.
+- **Send a message**: the enquiry form (§6.10 fields: name, phone optional, email, message), a plain HTML `method="post"` form that works without JavaScript. Labels above inputs; the auth screens' field styles, 52px tall, with an `--ink-400` border and `--ink-600` placeholder so both meet AA on white. One primary action (`Send message`, the 52px pill), with *"We use these details only to answer you, and never pass them on."* beside it, under it on a phone.
 - The form's honeypot is visually hidden and skipped by keyboard and screen readers; a script that fills it gets the success redirect and sends nothing.
-- On `?sent=1` the form section is replaced by the confirmation state: `Thank you — we have it`, the reply promise, and the WhatsApp CTA again. On `?error=` the form renders one plain sentence (`contactError` maps the endpoint's codes), never a field-by-field wall.
+- On `?sent=1` the panel's form is replaced by the confirmation state: a success-toned check, `Thank you — we have it`, the reply promise, and the WhatsApp CTA again. On `?error=` the form renders one plain sentence (`contactError` maps the endpoint's codes), never a field-by-field wall.
 
 Enquiries are stored in the `enquiries` collection (staff read in the admin, one row per message, an `Answered` checkbox to triage) and the kitchen is emailed through `sendSystemMail` with the enquirer's address as reply-to. A failed or unconfigured mail never fails the enquiry.
 

@@ -24,11 +24,49 @@ import {
 
 /** Orders shown per page in the table; the downloads always carry every order. */
 export const ORDERS_PER_PAGE = 25
+/** Rows shown per page in the Products and Payment methods cards. */
+export const PRODUCTS_PER_PAGE = 8
+export const METHODS_PER_PAGE = 5
 
-const viewHref = (period: ReportPeriod, key?: string, page?: number) =>
-  `/admin/reports?period=${period}${key ? `&key=${encodeURIComponent(key)}` : ''}${
-    page ? `${page > 1 ? `&page=${page}` : ''}#orders` : ''
-  }`
+/** Each paged list on the page; the query parameter that carries its page is in PAGE_PARAM. */
+export type ReportList = 'methods' | 'orders' | 'products'
+export type ReportPages = Partial<Record<ReportList, number>>
+
+const PAGE_PARAM: Record<ReportList, string> = { methods: 'methods', orders: 'page', products: 'products' }
+
+/** Reads each list's page from the address; anything unreadable is page 1. */
+export const readReportPages = (read: (param: string) => string | undefined): ReportPages => ({
+  methods: Number(read(PAGE_PARAM.methods)) || 1,
+  orders: Number(read(PAGE_PARAM.orders)) || 1,
+  products: Number(read(PAGE_PARAM.products)) || 1,
+})
+
+/**
+ * A link to the report. Turning one list's page keeps the others where they
+ * were and lands on that list; changing the period starts every list again.
+ */
+export const viewHref = (
+  period: ReportPeriod,
+  key?: string,
+  pages: ReportPages = {},
+  anchor?: ReportList,
+): string => {
+  const params = new URLSearchParams({ period })
+  if (key) params.set('key', key)
+  for (const list of ['orders', 'products', 'methods'] as const) {
+    const value = pages[list]
+    if (value && value > 1) params.set(PAGE_PARAM[list], String(value))
+  }
+  return `/admin/reports?${params.toString()}${anchor ? `#${anchor}` : ''}`
+}
+
+/** One page of a list: the rows to show, the clamped page and the page count. */
+export const paginate = <T,>(items: T[], requested: number | undefined, perPage: number) => {
+  const pageCount = Math.max(1, Math.ceil(items.length / perPage))
+  const page = Math.min(Math.max(1, Math.floor(requested ?? 1) || 1), pageCount)
+  const firstIndex = (page - 1) * perPage
+  return { firstIndex, page, pageCount, rows: items.slice(firstIndex, firstIndex + perPage) }
+}
 
 const downloadHref = (period: ReportPeriod, key: string, format: 'pdf' | 'xlsx') =>
   `/api/orders/report?period=${period}&key=${encodeURIComponent(key)}&format=${format}`
@@ -75,9 +113,71 @@ export const pageList = (current: number, count: number): (number | 'gap')[] => 
   return pages
 }
 
+/** Previous, the page numbers and Next for one list. Renders nothing for a single page. */
+const Pager: React.FC<{
+  hrefFor: (page: number) => string
+  label: string
+  page: number
+  pageCount: number
+}> = ({ hrefFor, label, page, pageCount }) => {
+  if (pageCount <= 1) return null
+
+  return (
+    <nav aria-label={label} className="unave-rpt__pager">
+      {page > 1 ? (
+        <Link className="unave-rpt__pager-step" href={hrefFor(page - 1)} rel="prev">
+          <ChevronLeft aria-hidden size={16} />
+          Previous
+        </Link>
+      ) : (
+        <span aria-disabled="true" className="unave-rpt__pager-step is-disabled">
+          <ChevronLeft aria-hidden size={16} />
+          Previous
+        </span>
+      )}
+      <ol className="unave-rpt__pager-pages">
+        {pageList(page, pageCount).map((item, index) =>
+          item === 'gap' ? (
+            <li aria-hidden className="unave-rpt__pager-gap" key={`gap-${index}`}>
+              …
+            </li>
+          ) : (
+            <li key={item}>
+              {item === page ? (
+                <span aria-current="page" className="unave-rpt__pager-page is-current">
+                  {item}
+                </span>
+              ) : (
+                <Link aria-label={`Page ${item}`} className="unave-rpt__pager-page" href={hrefFor(item)}>
+                  {item}
+                </Link>
+              )}
+            </li>
+          ),
+        )}
+      </ol>
+      {page < pageCount ? (
+        <Link className="unave-rpt__pager-step" href={hrefFor(page + 1)} rel="next">
+          Next
+          <ChevronRight aria-hidden size={16} />
+        </Link>
+      ) : (
+        <span aria-disabled="true" className="unave-rpt__pager-step is-disabled">
+          Next
+          <ChevronRight aria-hidden size={16} />
+        </span>
+      )}
+    </nav>
+  )
+}
+
+/** "Showing 9–16 of 20" when a list spans pages, otherwise the plain count. */
+const countLine = (list: { firstIndex: number; pageCount: number; rows: unknown[] }, total: number, whole: string) =>
+  list.pageCount > 1 ? `Showing ${list.firstIndex + 1}–${list.firstIndex + list.rows.length} of ${total}` : whole
+
 /** The report page's content, without the admin chrome around it. */
-export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; page?: number }> = ({
-  page: requestedPage = 1,
+export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; pages?: ReportPages }> = ({
+  pages = {},
   period,
   report,
 }) => {
@@ -90,10 +190,12 @@ export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; 
   const noun = period
   const hourly = period === 'day'
   const currentLabel = hourly ? 'Today' : `This ${noun}`
-  const pageCount = Math.max(1, Math.ceil(report.rows.length / ORDERS_PER_PAGE))
-  const page = Math.min(Math.max(1, Math.floor(requestedPage) || 1), pageCount)
-  const firstIndex = (page - 1) * ORDERS_PER_PAGE
-  const pageRows = report.rows.slice(firstIndex, firstIndex + ORDERS_PER_PAGE)
+  const orders = paginate(report.rows, pages.orders, ORDERS_PER_PAGE)
+  const products = paginate(report.products, pages.products, PRODUCTS_PER_PAGE)
+  const methods = paginate(report.methods, pages.methods, METHODS_PER_PAGE)
+  const shown: ReportPages = { methods: methods.page, orders: orders.page, products: products.page }
+  const hrefFor = (list: ReportList) => (page: number) =>
+    viewHref(period, range.key, { ...shown, [list]: page }, list)
   const busiest = Math.max(1, ...report.days.map((day) => day.revenue))
   const best = report.days.reduce((top, day) => (day.revenue > top.revenue ? day : top), report.days[0])
   const empty = totals.orders === 0
@@ -265,15 +367,19 @@ export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; 
           </section>
 
           <div className="unave-rpt__grid">
-            <section className="unave-rpt__card">
+            <section className="unave-rpt__card" id="products">
               <div className="unave-rpt__card-head">
                 <h3>Products</h3>
                 <p className="unave-rpt__muted">
-                  {report.products.length} product{report.products.length === 1 ? '' : 's'}
+                  {countLine(
+                    products,
+                    report.products.length,
+                    `${report.products.length} product${report.products.length === 1 ? '' : 's'}`,
+                  )}
                 </p>
               </div>
               <ul className="unave-rpt__list">
-                {report.products.map((product) => (
+                {products.rows.map((product) => (
                   <li className="unave-rpt__row" key={`${product.title}-${product.duration}`}>
                     <div className="unave-rpt__row-main">
                       <span className="unave-rpt__row-title">{product.title}</span>
@@ -286,15 +392,24 @@ export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; 
                   </li>
                 ))}
               </ul>
+              <Pager
+                hrefFor={hrefFor('products')}
+                label="Products pages"
+                page={products.page}
+                pageCount={products.pageCount}
+              />
             </section>
 
             <div className="unave-rpt__stack">
-              <section className="unave-rpt__card">
+              <section className="unave-rpt__card" id="methods">
                 <div className="unave-rpt__card-head">
                   <h3>Payment methods</h3>
+                  {methods.pageCount > 1 && (
+                    <p className="unave-rpt__muted">{countLine(methods, report.methods.length, '')}</p>
+                  )}
                 </div>
                 <ul className="unave-rpt__list">
-                  {report.methods.map((method) => (
+                  {methods.rows.map((method) => (
                     <li className="unave-rpt__row" key={method.method}>
                       <div className="unave-rpt__row-main">
                         <span className="unave-rpt__row-title">{method.method}</span>
@@ -308,9 +423,15 @@ export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; 
                     </li>
                   ))}
                 </ul>
+                <Pager
+                  hrefFor={hrefFor('methods')}
+                  label="Payment methods pages"
+                  page={methods.page}
+                  pageCount={methods.pageCount}
+                />
               </section>
 
-<section className="unave-rpt__card unave-rpt__note">
+              <section className="unave-rpt__card unave-rpt__note">
                 <h3>In the downloads</h3>
                 <p>
                   The PDF lists every order with its address and payment on landscape pages. The Excel
@@ -324,8 +445,8 @@ export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; 
             <div className="unave-rpt__card-head">
               <h3>Orders</h3>
               <p className="unave-rpt__muted">
-                {pageCount > 1
-                  ? `Showing ${firstIndex + 1}–${firstIndex + pageRows.length} of ${report.rows.length}, oldest first`
+                {orders.pageCount > 1
+                  ? `${countLine(orders, report.rows.length, '')}, oldest first`
                   : `${report.rows.length} paid order${report.rows.length === 1 ? '' : 's'}, oldest first`}
               </p>
             </div>
@@ -344,7 +465,7 @@ export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; 
                   </tr>
                 </thead>
                 <tbody>
-                  {pageRows.map((row) => (
+                  {orders.rows.map((row) => (
                     <tr key={row.id}>
                       <td>
                         <Link className="unave-rpt__order-link" href={`/admin/collections/orders/${row.id}`}>
@@ -397,57 +518,12 @@ export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; 
                 </tbody>
               </table>
             </div>
-            {pageCount > 1 && (
-              <nav aria-label="Orders pages" className="unave-rpt__pager">
-                {page > 1 ? (
-                  <Link className="unave-rpt__pager-step" href={viewHref(period, range.key, page - 1)} rel="prev">
-                    <ChevronLeft aria-hidden size={16} />
-                    Previous
-                  </Link>
-                ) : (
-                  <span aria-disabled="true" className="unave-rpt__pager-step is-disabled">
-                    <ChevronLeft aria-hidden size={16} />
-                    Previous
-                  </span>
-                )}
-                <ol className="unave-rpt__pager-pages">
-                  {pageList(page, pageCount).map((item, index) =>
-                    item === 'gap' ? (
-                      <li aria-hidden className="unave-rpt__pager-gap" key={`gap-${index}`}>
-                        …
-                      </li>
-                    ) : (
-                      <li key={item}>
-                        {item === page ? (
-                          <span aria-current="page" className="unave-rpt__pager-page is-current">
-                            {item}
-                          </span>
-                        ) : (
-                          <Link
-                            aria-label={`Page ${item}`}
-                            className="unave-rpt__pager-page"
-                            href={viewHref(period, range.key, item)}
-                          >
-                            {item}
-                          </Link>
-                        )}
-                      </li>
-                    ),
-                  )}
-                </ol>
-                {page < pageCount ? (
-                  <Link className="unave-rpt__pager-step" href={viewHref(period, range.key, page + 1)} rel="next">
-                    Next
-                    <ChevronRight aria-hidden size={16} />
-                  </Link>
-                ) : (
-                  <span aria-disabled="true" className="unave-rpt__pager-step is-disabled">
-                    Next
-                    <ChevronRight aria-hidden size={16} />
-                  </span>
-                )}
-              </nav>
-            )}
+            <Pager
+              hrefFor={hrefFor('orders')}
+              label="Orders pages"
+              page={orders.page}
+              pageCount={orders.pageCount}
+            />
           </section>
         </>
       )}

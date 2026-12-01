@@ -6,7 +6,7 @@ import React from 'react'
 import { isStaffRequest, loadOrderReport } from '@/collections/Orders/report'
 import { isReportPeriod, type ReportPeriod } from '@/utilities/orderReport/range'
 
-import { ReportsBody } from './ReportsBody'
+import { readReportPages, ReportsBody } from './ReportsBody'
 import './index.scss'
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
@@ -21,10 +21,10 @@ const ReportsView = async ({ initPageResult, params, searchParams }: AdminViewSe
   const periodParam = first(searchParams?.period)
   const period: ReportPeriod = isReportPeriod(periodParam) ? periodParam : 'week'
   const key = first(searchParams?.key)
-  const page = Number(first(searchParams?.page)) || 1
+  const pages = readReportPages((param) => first(searchParams?.[param]))
 
   const content = isStaffRequest(req) ? (
-    <ReportsBody page={page} period={period} report={await loadOrderReport(req, period, key)} />
+    <ReportsBody pages={pages} period={period} report={await loadOrderReport(req, period, key)} />
   ) : (
     <p>Only staff can see reports.</p>
   )

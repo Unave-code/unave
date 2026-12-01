@@ -1,4 +1,4 @@
-import { ArrowRight, Plus } from 'lucide-react'
+import { ArrowRight, Minus, Plus } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import React from 'react'
@@ -28,7 +28,7 @@ interface Props {
  * one before, in browsers that support it.
  *
  * Each question is its own rounded tile. The open one takes the soft green wash
- * and its round plus control turns green and rotates into a close mark; the
+ * and its round plus control turns green and becomes a minus; the
  * answer eases open where the browser can animate `details` (globals.css,
  * `.faq-item`). Under the list, one quiet link to ask anything else.
  *
@@ -58,9 +58,10 @@ export const Faq: React.FC<Props> = ({
                 {item.question}
                 <span
                   aria-hidden="true"
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-800 transition-[background-color,color,transform] duration-200 group-open:rotate-45 group-open:bg-green-700 group-open:text-cream motion-reduce:transition-none"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-800 transition-colors duration-200 group-open:bg-green-700 group-open:text-cream motion-reduce:transition-none"
                 >
-                  <Plus className="size-4" strokeWidth={2.25} />
+                  <Plus className="size-4 group-open:hidden" strokeWidth={2.25} />
+                  <Minus className="hidden size-4 group-open:block" strokeWidth={2.25} />
                 </span>
               </summary>
 

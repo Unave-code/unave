@@ -1,17 +1,21 @@
 import type { Metadata } from 'next'
-import { ArrowRight, CheckCircle2, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Mail, MapPin, Phone } from 'lucide-react'
+import Link from 'next/link'
 import React from 'react'
 
 import { Cta } from '@/components/Cta'
 import { JsonLd } from '@/components/JsonLd'
 import { Section } from '@/components/home/Section'
 import { Swoosh } from '@/components/Swoosh'
+import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import type { Footer } from '@/payload-types'
 import { issueFormStamp } from '@/utilities/formGuard'
 import { turnstileSiteKey } from '@/utilities/turnstile'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { DEFAULT_OG_IMAGE, mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { breadcrumbJsonLd, webPageJsonLd } from '@/utilities/structuredData'
+import { cn } from '@/utilities/ui'
+import { whatsappHref } from '@/utilities/whatsapp'
 import {
   CONTACT_FORM_HEADING,
   CONTACT_FORM_INTRO,
@@ -44,8 +48,11 @@ import {
 import { ContactForm } from './ContactForm'
 import { firstParam } from '@/utilities/searchParams'
 import { readDeliveryAreas } from '@/utilities/deliveryArea'
-import { CONTACT_AREAS_HEADING, CONTACT_AREAS_LINK, DELIVERY_AREAS_PATH } from '@/utilities/deliveryAreaCopy'
-import Link from 'next/link'
+import {
+  CONTACT_AREAS_HEADING,
+  CONTACT_AREAS_LINK,
+  DELIVERY_AREAS_PATH,
+} from '@/utilities/deliveryAreaCopy'
 
 /** The page reads the query string for the form's answer, so it is never static. */
 export const dynamic = 'force-dynamic'
@@ -71,17 +78,66 @@ export const metadata: Metadata = {
 
 type SearchParams = Record<string, string | string[] | undefined>
 
-const CARD_BASE =
-  'group block rounded-2xl border border-line bg-card p-6 transition-colors hover:border-green-600 focus-visible:ring-[3px] focus-visible:ring-green-500 focus-visible:outline-none motion-reduce:transition-none'
+interface Way {
+  action: string
+  external?: boolean
+  href: string
+  icon: React.ReactNode
+  note: string
+  title: string
+  value: string
+}
 
-const ACTION_LINE = 'text-green-700 mt-4 inline-flex items-center gap-2 font-semibold'
+/** Only the ways the kitchen has filled in on the Footer global, in this order. */
+const waysFrom = (contact: Footer['contact'] | null): Way[] => {
+  const ways: Way[] = []
 
-const ICON_CHIP = 'bg-green-100 text-green-700 grid size-11 place-items-center rounded-full'
+  if (contact?.whatsapp) {
+    ways.push({
+      action: CONTACT_WAY_WHATSAPP,
+      external: true,
+      href: whatsappHref(contact.whatsapp),
+      icon: <WhatsAppIcon className="size-5" />,
+      note: CONTACT_WAY_WHATSAPP_NOTE,
+      title: CONTACT_WAY_WHATSAPP_TITLE,
+      value: contact.whatsapp,
+    })
+  }
+
+  if (contact?.phone) {
+    ways.push({
+      action: CONTACT_WAY_CALL,
+      href: `tel:${contact.phone.replace(/[^\d+]/g, '')}`,
+      icon: <Phone aria-hidden="true" className="size-5" strokeWidth={2} />,
+      note: CONTACT_WAY_CALL_NOTE,
+      title: CONTACT_WAY_CALL_TITLE,
+      value: contact.phone,
+    })
+  }
+
+  if (contact?.email) {
+    ways.push({
+      action: CONTACT_WAY_EMAIL,
+      href: `mailto:${contact.email}`,
+      icon: <Mail aria-hidden="true" className="size-5" strokeWidth={2} />,
+      note: CONTACT_WAY_EMAIL_NOTE,
+      title: CONTACT_WAY_EMAIL_TITLE,
+      value: contact.email,
+    })
+  }
+
+  return ways
+}
+
+const PANEL = 'rounded-lg bg-card p-6 shadow-lg sm:p-8 lg:p-10'
 
 /**
- * The contact page (spec 0006). The ways to reach us come from the same contact
- * group the footer manages, so the kitchen edits them once and both surfaces
- * follow. Only the ways that are configured appear; the form is always there.
+ * The contact page (spec 0006, design.md §6.14). The form is the page's work, so
+ * it sits first, on a white panel that rises into the opening band; the other
+ * ways to reach the kitchen run beside it as one list. They come from the same
+ * contact group the footer manages, so the kitchen edits them once and both
+ * surfaces follow. Only the ways that are configured appear; the form is always
+ * there, and no account is needed to send it.
  */
 export default async function ContactPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams
@@ -90,13 +146,14 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 
   const footer = (await getCachedGlobal('footer', 1)()) as Footer | null
   const contact = footer?.contact ?? null
-  const hasWays = Boolean(contact?.phone || contact?.email || contact?.whatsapp)
+  const ways = waysFrom(contact)
   const areaNames = readDeliveryAreas(await getCachedGlobal('delivery-areas')()).map((area) => area.name)
+  const hasAside = ways.length > 0 || areaNames.length > 0
 
   return (
     <main>
       {/* This page and its trail; the kitchen with its contact facts (from the same
-          Footer global the cards below read) is in the root layout's head. */}
+          Footer global the list below reads) is in the root layout's head. */}
       <JsonLd
         data={[
           webPageJsonLd('ContactPage', '/contact', CONTACT_PAGE_TITLE, CONTACT_PAGE_DESCRIPTION, {
@@ -110,163 +167,160 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
       />
 
       <Section
-        className="opening-band overflow-hidden bg-green-900 md:py-20"
+        className="opening-band overflow-hidden bg-green-900 pb-24 md:pb-32"
         image={{ priority: true, src: CONTACT_IMAGES.hero }}
         tone="green"
       >
         <Swoosh className="-top-40 -right-32 w-[42rem] text-gold-400/[0.08]" />
 
         <div className="relative max-w-[46rem]">
-          {/* The eyebrow sits inside the h1 so the heading names the brand and the city. */}
+          {/* The line naming the brand and the city stays inside the h1, after the
+              headline, so the heading carries both. */}
           <h1 className="text-display text-balance">
-            <span className="text-eyebrow text-gold-400 mb-4 block uppercase">{CONTACT_HERO_EYEBROW}</span>
-            {CONTACT_HERO_HEADLINE}{' '}
+            {CONTACT_HERO_HEADLINE},{' '}
             <span className="text-gold-400 whitespace-nowrap italic">
               {CONTACT_HERO_HEADLINE_ACCENT}
+            </span>{' '}
+            <span className="text-caption text-cream/85 mt-2 block font-sans">
+              {CONTACT_HERO_EYEBROW}
             </span>
           </h1>
 
-          <p className="text-lead text-cream/85 mt-6 max-w-[52ch]">{CONTACT_HERO_SUB}</p>
+          <p className="text-lead text-cream/90 mt-4 max-w-[52ch]">{CONTACT_HERO_SUB}</p>
 
           {contact?.whatsapp ? (
-            <div className="mt-8">
-              <Cta
-                href={`https://wa.me/${contact.whatsapp}`}
-                rel="noopener noreferrer"
-                target="_blank"
-                variant="onDark"
-              >
-                {CONTACT_WAY_WHATSAPP}
-              </Cta>
-            </div>
+            <Cta
+              className="mt-6 w-full sm:w-auto"
+              href={whatsappHref(contact.whatsapp)}
+              rel="noopener noreferrer"
+              target="_blank"
+              variant="onDark"
+            >
+              <WhatsAppIcon className="size-5" />
+              {CONTACT_WAY_WHATSAPP}
+            </Cta>
           ) : null}
         </div>
       </Section>
 
-      {sent ? (
-        <Section id="message" tone="white">
-          <div className="max-w-[52ch]">
-            <CheckCircle2 aria-hidden="true" className="size-10 text-green-700" strokeWidth={2} />
-            <h2 className="text-h2 mt-4">{CONTACT_SENT_HEADING}</h2>
-            <p className="text-body text-ink-600 mt-3">{CONTACT_SENT_BODY}</p>
+      <div className="bg-background pb-12 md:pb-20">
+        <div
+          className={cn(
+            'container grid gap-12',
+            hasAside
+              ? 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-16'
+              : 'max-w-[48rem]',
+          )}
+        >
+          <section aria-labelledby="message-heading" className="relative z-[1] -mt-12 md:-mt-20" id="message">
+            {sent ? (
+              <div className={PANEL}>
+                <span className="grid size-14 place-items-center rounded-full bg-[var(--success-surface)] text-success">
+                  <CheckCircle2 aria-hidden="true" className="size-7" strokeWidth={2} />
+                </span>
+                <h2 className="text-h2 mt-6" id="message-heading">
+                  {CONTACT_SENT_HEADING}
+                </h2>
+                <p className="text-body text-ink-600 mt-4 max-w-[52ch]">{CONTACT_SENT_BODY}</p>
 
-            {contact?.whatsapp ? (
-              <div className="mt-8">
-                <Cta href={`https://wa.me/${contact.whatsapp}`} variant="primary">
-                  {CONTACT_WAY_WHATSAPP}
-                </Cta>
+                {contact?.whatsapp ? (
+                  <Cta
+                    className="mt-8 w-full sm:w-auto"
+                    href={whatsappHref(contact.whatsapp)}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <WhatsAppIcon className="size-5" />
+                    {CONTACT_WAY_WHATSAPP}
+                  </Cta>
+                ) : null}
               </div>
-            ) : null}
-          </div>
-        </Section>
-      ) : null}
+            ) : (
+              <div className={PANEL}>
+                <h2 className="text-h2" id="message-heading">
+                  {CONTACT_FORM_HEADING}
+                </h2>
+                <p className="text-body text-ink-600 mt-4 mb-6 max-w-[52ch]">{CONTACT_FORM_INTRO}</p>
 
-      {hasWays ? (
-        <Section tone="tint">
-          <h2 className="text-h2">{CONTACT_WAYS_HEADING}</h2>
-          <p className="text-body text-ink-600 mt-3 max-w-[60ch]">{CONTACT_WAYS_INTRO}</p>
+                <ContactForm challenge={turnstileSiteKey()} error={error} stamp={issueFormStamp()} />
+              </div>
+            )}
+          </section>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-3">
-            {contact?.whatsapp ? (
-              <a
-                className={CARD_BASE}
-                href={`https://wa.me/${contact.whatsapp}`}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <span className={ICON_CHIP}>
-                  <MessageCircle aria-hidden="true" className="size-5" strokeWidth={2} />
-                </span>
-                <h3 className="text-h3 mt-4">{CONTACT_WAY_WHATSAPP_TITLE}</h3>
-                <p className="text-body text-ink-900 mt-2 font-semibold">{contact.whatsapp}</p>
-                <p className="text-body text-ink-600 mt-2">{CONTACT_WAY_WHATSAPP_NOTE}</p>
-                <span className={ACTION_LINE}>
-                  {CONTACT_WAY_WHATSAPP}
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                    strokeWidth={2}
-                  />
-                </span>
-              </a>
-            ) : null}
+          {hasAside ? (
+            <div className="flex flex-col gap-12 lg:pt-12">
+              {ways.length > 0 ? (
+                <section aria-labelledby="ways-heading">
+                  <h2 className="text-h2" id="ways-heading">
+                    {CONTACT_WAYS_HEADING}
+                  </h2>
+                  <p className="text-body text-ink-600 mt-4 max-w-[48ch]">{CONTACT_WAYS_INTRO}</p>
 
-            {contact?.phone ? (
-              <a className={CARD_BASE} href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>
-                <span className={ICON_CHIP}>
-                  <Phone aria-hidden="true" className="size-5" strokeWidth={2} />
-                </span>
-                <h3 className="text-h3 mt-4">{CONTACT_WAY_CALL_TITLE}</h3>
-                <p className="text-body text-ink-900 mt-2 font-semibold">{contact.phone}</p>
-                <p className="text-body text-ink-600 mt-2">{CONTACT_WAY_CALL_NOTE}</p>
-                <span className={ACTION_LINE}>
-                  {CONTACT_WAY_CALL}
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                    strokeWidth={2}
-                  />
-                </span>
-              </a>
-            ) : null}
+                  <ul className="border-line divide-line mt-6 divide-y border-y">
+                    {ways.map((way) => (
+                      <li className="py-2" key={way.title}>
+                        <a
+                          className="group -mx-3 grid grid-cols-[auto_minmax(0,1fr)] gap-4 rounded-md px-3 py-4 transition-colors hover:bg-green-100 focus-visible:ring-[3px] focus-visible:ring-green-500 focus-visible:outline-none motion-reduce:transition-none"
+                          href={way.href}
+                          {...(way.external
+                            ? { rel: 'noopener noreferrer', target: '_blank' }
+                            : {})}
+                        >
+                          <span className="bg-green-700 text-cream grid size-11 place-items-center rounded-full">
+                            {way.icon}
+                          </span>
+                          <span className="flex min-w-0 flex-col">
+                            <h3 className="text-lead text-ink-900 font-bold">{way.title}</h3>
+                            <span className="text-body text-ink-900 font-semibold break-words tabular-nums">
+                              {way.value}
+                            </span>
+                            <span className="text-body text-ink-600">{way.note}</span>
+                            <span className="text-body mt-2 inline-flex items-center gap-2 font-bold text-green-700">
+                              {way.action}
+                              <ArrowRight
+                                aria-hidden="true"
+                                className="size-4 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none"
+                                strokeWidth={2}
+                              />
+                            </span>
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
 
-            {contact?.email ? (
-              <a className={CARD_BASE} href={`mailto:${contact.email}`}>
-                <span className={ICON_CHIP}>
-                  <Mail aria-hidden="true" className="size-5" strokeWidth={2} />
-                </span>
-                <h3 className="text-h3 mt-4">{CONTACT_WAY_EMAIL_TITLE}</h3>
-                <p className="text-body text-ink-900 mt-2 truncate font-semibold">
-                  {contact.email}
-                </p>
-                <p className="text-body text-ink-600 mt-2">{CONTACT_WAY_EMAIL_NOTE}</p>
-                <span className={ACTION_LINE}>
-                  {CONTACT_WAY_EMAIL}
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                    strokeWidth={2}
-                  />
-                </span>
-              </a>
-            ) : null}
-          </div>
+                  {contact?.address ? (
+                    <p className="text-body text-ink-600 mt-6 flex items-start gap-3">
+                      <MapPin
+                        aria-hidden="true"
+                        className="text-green-700 mt-1 size-4 shrink-0"
+                        strokeWidth={2}
+                      />
+                      <span className="whitespace-pre-line">{contact.address}</span>
+                    </p>
+                  ) : null}
+                </section>
+              ) : null}
 
-          {contact?.address ? (
-            <p className="text-body text-ink-600 mt-8 flex items-start gap-2">
-              <MapPin aria-hidden="true" className="text-green-700 mt-1 size-4 shrink-0" strokeWidth={2} />
-              {contact.address}
-            </p>
-          ) : null}
-        </Section>
-      ) : null}
-
-      {areaNames.length > 0 ? (
-        <Section tone="white">
-          <h2 className="text-h2">{CONTACT_AREAS_HEADING}</h2>
-          <p className="text-body text-ink-600 mt-3 max-w-[60ch]">{areaNames.join(', ')}.</p>
-          <Link
-            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-green-700 underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-green-500 focus-visible:outline-none"
-            href={DELIVERY_AREAS_PATH}
-          >
-            {CONTACT_AREAS_LINK}
-            <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
-          </Link>
-        </Section>
-      ) : null}
-
-      {!sent ? (
-        <Section id="message" tone="white">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
-            <div>
-              <h2 className="text-h2">{CONTACT_FORM_HEADING}</h2>
-              <p className="text-body text-ink-600 mt-3 max-w-[45ch]">{CONTACT_FORM_INTRO}</p>
+              {areaNames.length > 0 ? (
+                <section aria-labelledby="areas-heading">
+                  <h2 className="text-h2" id="areas-heading">
+                    {CONTACT_AREAS_HEADING}
+                  </h2>
+                  <p className="text-body text-ink-600 mt-4 max-w-[60ch]">{areaNames.join(', ')}.</p>
+                  <Link
+                    className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-sm font-bold text-green-700 underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-green-500 focus-visible:outline-none"
+                    href={DELIVERY_AREAS_PATH}
+                  >
+                    {CONTACT_AREAS_LINK}
+                    <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
+                  </Link>
+                </section>
+              ) : null}
             </div>
-
-            <ContactForm challenge={turnstileSiteKey()} error={error} stamp={issueFormStamp()} />
-          </div>
-        </Section>
-      ) : null}
+          ) : null}
+        </div>
+      </div>
     </main>
   )
 }

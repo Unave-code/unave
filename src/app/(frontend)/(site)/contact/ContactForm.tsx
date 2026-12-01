@@ -10,7 +10,7 @@ import {
   AUTH_LABEL,
   AUTH_PROBLEM,
 } from '@/components/CustomerAuth/styles'
-import { Button } from '@/components/ui/button'
+import { CTA_BASE, CTA_VARIANTS } from '@/components/Cta'
 import { FormGuardFields } from '@/components/FormGuardFields'
 import { toFieldErrors } from '@/utilities/fieldErrors'
 import { TURNSTILE_ACTIONS } from '@/utilities/turnstileActions'
@@ -59,7 +59,14 @@ export const ContactForm: React.FC<{ challenge?: string; error?: string; stamp?:
     'aria-invalid': errors[field] ? true : undefined,
   })
 
-  const inputClass = (field: string) => cn(AUTH_INPUT, 'px-4', errors[field] && AUTH_INPUT_INVALID)
+  // The auth screens' fields, kept at 52px on short screens too (this page scrolls),
+  // with a border and placeholder dark enough to meet AA on the white panel.
+  const inputClass = (field: string) =>
+    cn(
+      AUTH_INPUT,
+      'border-ink-400 placeholder:text-ink-600 hover:border-ink-600 short:h-13 px-4',
+      errors[field] && AUTH_INPUT_INVALID,
+    )
 
   return (
     <form
@@ -137,7 +144,7 @@ export const ContactForm: React.FC<{ challenge?: string; error?: string; stamp?:
         </label>
         <textarea
           {...invalid('message')}
-          className={cn(inputClass('message'), 'h-auto min-h-36 py-3')}
+          className={cn(inputClass('message'), 'short:h-auto h-auto min-h-40 py-3')}
           id="contact-message"
           maxLength={ENQUIRY_LIMITS.message.max}
           minLength={ENQUIRY_LIMITS.message.min}
@@ -156,9 +163,11 @@ export const ContactForm: React.FC<{ challenge?: string; error?: string; stamp?:
         stamp={stamp}
       />
 
-      <div>
-        <Button type="submit">{CONTACT_SUBMIT}</Button>
-        <p className="text-ink-600 mt-3 text-sm leading-6">{CONTACT_FORM_NOTE}</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+        <button className={cn(CTA_BASE, CTA_VARIANTS.primary, 'shrink-0')} type="submit">
+          {CONTACT_SUBMIT}
+        </button>
+        <p className="text-ink-600 text-sm leading-6">{CONTACT_FORM_NOTE}</p>
       </div>
     </form>
   )
