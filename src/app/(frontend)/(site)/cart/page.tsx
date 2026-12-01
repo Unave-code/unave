@@ -17,6 +17,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import { Cta } from '@/components/Cta'
+import { CartLineForm } from '@/components/Store/CartLineForm'
 import { CheckoutSteps } from '@/components/Store/CheckoutSteps'
 import { PRODUCT_PLACEHOLDER } from '@/components/Store/productPlaceholder'
 import { StoreEmptyState, StorePageHeader } from '@/components/Store/StorePage'
@@ -176,10 +177,9 @@ export default async function CartPage({
                             at one, plus at the cap, and a stale line (one the
                             menu no longer prices) shows no stepper at all. */}
                         {!line.stale && line.type !== 'plan' ? (
-                          <form
+                          <CartLineForm
                             action="/api/cart/qty"
                             className="border-line inline-flex items-center rounded-pill border bg-white"
-                            method="post"
                           >
                             <input
                               name="line"
@@ -218,10 +218,10 @@ export default async function CartPage({
                             >
                               <Plus aria-hidden="true" className="size-4" strokeWidth={2.25} />
                             </button>
-                          </form>
+                          </CartLineForm>
                         ) : null}
 
-                        <form action="/api/cart/remove" method="post">
+                        <CartLineForm action="/api/cart/remove">
                           <input
                             name="line"
                             type="hidden"
@@ -241,7 +241,7 @@ export default async function CartPage({
                             <Trash2 aria-hidden="true" className="size-4" strokeWidth={2} />
                             {CART_REMOVE}
                           </button>
-                        </form>
+                        </CartLineForm>
                       </div>
                     </div>
 

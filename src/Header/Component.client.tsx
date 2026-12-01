@@ -263,7 +263,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, fallbackWhatsa
                 titles and points, so it works with JavaScript off too. */}
             <form
               action="/products"
-              className="group/search text-primary border-current/20 bg-current/[0.06] hover:border-current/40 focus-within:border-current/50 focus-within:ring-current/30 col-span-2 row-start-2 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-pill border pr-2 pl-4 transition-colors focus-within:ring-[3px] motion-reduce:transition-none md:col-span-1 md:col-start-2 md:row-start-1 md:max-w-md md:justify-self-center xl:order-3 xl:ml-auto xl:max-w-[18rem] xl:flex-1 2xl:max-w-xs"
+              className="text-primary border-current/20 bg-current/[0.06] hover:border-current/40 focus-within:border-current/50 focus-within:ring-current/30 col-span-2 row-start-2 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-pill border px-4 transition-colors focus-within:ring-[3px] motion-reduce:transition-none md:col-span-1 md:col-start-2 md:row-start-1 md:max-w-md md:justify-self-center xl:order-3 xl:ml-auto xl:max-w-[18rem] xl:flex-1 2xl:max-w-xs"
               method="get"
               role="search"
             >
@@ -275,19 +275,14 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, fallbackWhatsa
               <input
                 aria-keyshortcuts="/"
                 aria-label={HEADER_SEARCH_LABEL}
-                className="placeholder:text-current/65 min-w-0 flex-1 bg-transparent text-sm font-medium outline-none [&::-webkit-search-cancel-button]:hidden"
+                className="placeholder:text-current/65 min-w-0 flex-1 bg-transparent text-sm font-medium caret-current outline-none autofill:[-webkit-text-fill-color:var(--primary)] autofill:[transition:background-color_0s_600000s] [&::-webkit-search-cancel-button]:hidden"
+                autoComplete="off"
                 enterKeyHint="search"
                 name="q"
                 placeholder={HEADER_SEARCH_LABEL}
                 ref={searchRef}
                 type="search"
               />
-              <kbd
-                aria-hidden="true"
-                className="border-current/25 hidden h-6 min-w-6 place-items-center rounded-md border px-1.5 font-sans text-xs font-semibold opacity-70 group-focus-within/search:hidden xl:grid"
-              >
-                /
-              </kbd>
             </form>
 
             <div className="col-start-2 row-start-1 flex items-center gap-2 justify-self-end md:col-start-3 xl:order-4">
