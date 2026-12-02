@@ -10,7 +10,7 @@ posts or pages. Make search forgiving, site-wide and visible as you type.
 ## Goals
 - Typo tolerance and prefix matching ("podii", "idly"/"idli", "pod" → podi).
 - Match descriptions (rich text, flattened), category and audience names, not just title/points.
-- Ranked results: title first, then points / category / audience, then description; paused products sink.
+- Ranked results: title first, then points / category / audience, then description. Unavailable products stay out, as the shelf already does.
 - Live suggestions under the header search box.
 - Results cover products, meal plans, posts and pages.
 
@@ -40,7 +40,7 @@ posts or pages. Make search forgiving, site-wide and visible as you type.
 - **Index** `src/search/siteIndex.ts`: loads published products, meal plans, posts, pages via the Payload
   local API; one document each: `title, points, description (plain text), category, audience, kind, url,
   image, price lead, paused`. Boosts: title ×4, points ×2, category/audience ×2, description ×1;
-  fuzzy 0.2, prefix on; paused products multiplied down.
+  fuzzy 0.2, prefix on; unavailable products are not indexed.
 - **Freshness**: index built once and cached under one tag; existing revalidate hooks for products,
   meal plans, posts and pages invalidate it on change.
 - **Endpoint** `GET /api/site-search?q=&limit=`: grouped results (products, mealPlans, articles), query
