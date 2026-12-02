@@ -99,5 +99,5 @@ export const lockOrder = (needs: StockNeed[]): StockNeed[] =>
   [...needs].sort(
     (a, b) =>
       a.productId - b.productId ||
-      (a.sizeLabel ?? '').toLowerCase().localeCompare((b.sizeLabel ?? '').toLowerCase()),
+      (a.sizeLabel ?? '').trim().toLowerCase().localeCompare((b.sizeLabel ?? '').trim().toLowerCase()),
   )

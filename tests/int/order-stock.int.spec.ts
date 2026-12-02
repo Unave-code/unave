@@ -180,6 +180,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('orders lower and restore stock'
       expect(result.recorded).toBe(true)
       expect(await stockOf(product.id)).toBe(3)
       expect(result.order?.stockShort ?? false).toBe(false)
+      expect(result.order?.stockTaken).toBe(true)
     })
 
     it('lowers stock once when the same gateway order is recorded twice', async () => {
@@ -216,6 +217,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('orders lower and restore stock'
 
       expect(result.recorded).toBe(true)
       expect(result.order.paymentState).toBe('cashDue')
+      expect(result.order.stockTaken).toBe(true)
       expect(await stockOf(product.id)).toBe(3)
     })
 
@@ -239,6 +241,42 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('orders lower and restore stock'
       expect([a.recorded, b.recorded].filter(Boolean)).toHaveLength(1)
       expect(await ordersWithKey(cashKey)).toHaveLength(1)
       expect(await stockOf(product.id)).toBe(3)
+    })
+
+    it('answers the same-key loser with the winner even when the winner took the last ones', async () => {
+      const product = await item(3)
+      const cashKey = randomUUID()
+      const [a, b] = await Promise.all([payCash(product, 2, cashKey), payCash(product, 2, cashKey)])
+
+      expect(b.order.id).toBe(a.order.id)
+      expect([a.recorded, b.recorded].filter(Boolean)).toHaveLength(1)
+      expect(await ordersWithKey(cashKey)).toHaveLength(1)
+      expect(await stockOf(product.id)).toBe(1)
+    })
+
+    it('puts nothing back for a cash order that took no stock', async () => {
+      const product = await item(5)
+      const order = (await payload.create({
+        collection: 'orders',
+        data: {
+          cashKey: randomUUID(),
+          customer: customer.id,
+          delivery,
+          items: [
+            { days: 0, durationLabel: ONE_TIME_DURATION, product: product.id, productTitle: product.title, qty: 2, unitPrice: PRICE },
+          ],
+          paymentState: 'cashDue',
+          paymentType: 'cash',
+          subtotal: PRICE * 2,
+          total: PRICE * 2,
+        },
+        depth: 0,
+        overrideAccess: true,
+      })) as Order
+      orderIDs.push(order.id)
+
+      expect((await transitionCashOrder(payload, order.id, 'cancelled', staffId)).ok).toBe(true)
+      expect(await stockOf(product.id)).toBe(5)
     })
 
     it('puts stock back when the order is cancelled', async () => {

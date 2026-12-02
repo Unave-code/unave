@@ -419,6 +419,19 @@ export const Orders: CollectionConfig = {
       admin: { position: 'sidebar', readOnly: true },
     },
     {
+      // Set when this order lowered stock, so cancelling it puts back only
+      // what it took (orders placed before stock tracking took nothing).
+      name: 'stockTaken',
+      type: 'checkbox',
+      access: {
+        create: () => false,
+        read: ({ req }) => hasStaffRole(req.user),
+        update: () => false,
+      },
+      defaultValue: false,
+      admin: { hidden: true },
+    },
+    {
       // A key the checkout page makes once per visit: a second "Place order"
       // with the same key finds the first order instead of writing another.
       name: 'cashKey',

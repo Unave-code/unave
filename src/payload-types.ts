@@ -290,6 +290,7 @@ export interface Order {
    */
   stockShort?: boolean | null;
   stockShortNote?: string | null;
+  stockTaken?: boolean | null;
   cashKey?: string | null;
   payment?: {
     method?: string | null;
@@ -1958,6 +1959,7 @@ export interface OrdersSelect<T extends boolean = true> {
   cancelledAt?: T;
   stockShort?: T;
   stockShortNote?: T;
+  stockTaken?: T;
   cashKey?: T;
   payment?:
     | T

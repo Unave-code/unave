@@ -19,7 +19,8 @@ import { orderStockNeeds } from './orderStock'
  * both win: the second finds no Cash due row and answers 409.
  *
  * Cancelling puts the order's stock back (spec 2026-12-02 product inventory),
- * only when this call's UPDATE moved the row, so a second cancel restores nothing.
+ * only when this call's UPDATE moved the row (so a second cancel restores
+ * nothing) and the order took stock when it was placed (`stockTaken`).
  */
 
 type Target = 'cancelled' | 'collected'
@@ -63,7 +64,9 @@ export const transitionCashOrder = async (
 
   if (changed.rows.length === 0) return { ok: false, status: 409 }
 
-  if (to === 'cancelled') {
+  // Only an order that lowered stock puts any back; one placed before stock
+  // tracking took nothing. A cash order takes all its needs or none.
+  if (to === 'cancelled' && order.stockTaken === true) {
     try {
       await returnStock(payload, await orderStockNeeds(payload, order.items))
     } catch (error) {

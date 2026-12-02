@@ -53,17 +53,24 @@ const lowerPaidOrderStock = async (payload: Payload, order: Order, intent: Order
     if (needs.length === 0) return order
 
     const { short } = await takeStock(payload, needs)
-    if (short.length === 0) return order
+    const taken = needs.length > short.length
 
-    payload.logger.warn({
-      msg: 'order_stock_short',
-      order: order.id,
-      short: short.map((need) => ({ product: need.productId, qty: need.qty, size: need.sizeLabel })),
-    })
+    if (short.length > 0) {
+      payload.logger.warn({
+        msg: 'order_stock_short',
+        order: order.id,
+        short: short.map((need) => ({ product: need.productId, qty: need.qty, size: need.sizeLabel })),
+      })
+    }
+
+    if (!taken && short.length === 0) return order
 
     return (await payload.update({
       collection: 'orders',
-      data: { stockShort: true, stockShortNote: stockShortNote(short) },
+      data: {
+        ...(taken ? { stockTaken: true } : {}),
+        ...(short.length > 0 ? { stockShort: true, stockShortNote: stockShortNote(short) } : {}),
+      },
       depth: 0,
       id: order.id,
       overrideAccess: true,

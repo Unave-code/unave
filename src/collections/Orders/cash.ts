@@ -101,6 +101,8 @@ export const recordCashOrder = async (
         items: intent.items,
         paymentState: 'cashDue',
         paymentType: 'cash',
+        // takeAllOrNothing took every need or threw, so any need means stock was taken.
+        stockTaken: needs.length > 0,
         subtotal: checkout.total,
         total: checkout.total,
       },
@@ -118,8 +120,8 @@ export const recordCashOrder = async (
     // Undoes any stock taken. Payload may already have rolled back on a failed insert.
     await payload.db.rollbackTransaction(transactionID)
 
-    if (error instanceof StockShortError) throw error
-
+    // A same-key submit that won the race may have taken the last ones first:
+    // its order stands, so this one answers with it rather than a shortage.
     const raced = await findByCashKey(payload, cashKey)
     if (raced) return { order: raced, recorded: false }
     throw error
