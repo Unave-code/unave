@@ -50,12 +50,14 @@ export const ProductShelf: React.FC<{
    * any, the shelf is never empty and skips its empty state.
    */
   leading?: { key: string; node: React.ReactNode }[]
+  /** At or below this many left, a card says "Only N left". */
+  lowStockAt?: number
   result: ShelfResult
   /** Category pages browse by subcategory tiles instead of the filter bar. */
   showControls?: boolean
   state: ShelfState
   whatsapp: null | string
-}> = ({ audiences, basePath, category, leading = [], result, showControls = true, state, whatsapp }) => {
+}> = ({ audiences, basePath, category, leading = [], lowStockAt, result, showControls = true, state, whatsapp }) => {
   const filtered = hasShelfFilters(state, category)
 
   const first = result.totalDocs === 0 ? 0 : (result.page - 1) * SHELF_PER_PAGE + 1
@@ -91,6 +93,7 @@ export const ProductShelf: React.FC<{
             {result.docs.map((product) => (
               <li className="min-w-0" key={product.id}>
                 <ProductCard
+                  lowStockAt={lowStockAt}
                   product={product}
                   returnPath={shelfHref(basePath, state)}
                   sizes="(min-width: 64rem) 25vw, (min-width: 48rem) 30vw, 45vw"

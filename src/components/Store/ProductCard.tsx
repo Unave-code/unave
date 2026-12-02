@@ -19,6 +19,8 @@ import { formatPaise } from '@/utilities/money'
 import { productPhotos } from '@/utilities/productPhotos'
 import {
   DEFAULT_LOW_STOCK_AT,
+  allSizesOut,
+  comboStockLeft,
   isLowStock,
   isOutOfStock,
   itemStockLeft,
@@ -68,12 +70,15 @@ const SAVE_PILL = 'rounded-pill bg-gold-100 px-2 py-0.5 text-[11px] font-bold te
  * and the name both open the product's page; only the name is a tab stop.
  */
 export const ProductCard: React.FC<{
+  /** At or below this many left, the card says "Only N left". */
+  lowStockAt?: number
   product: Product
   /** Where a plain (no JavaScript) add to cart returns to. */
   returnPath?: string
   /** The `sizes` hint for the photo; the default suits a five-up row. */
   sizes?: string
 }> = ({
+  lowStockAt = DEFAULT_LOW_STOCK_AT,
   product,
   returnPath = '/products',
   sizes = '(min-width: 64rem) 20vw, (min-width: 48rem) 30vw, 45vw',
@@ -87,8 +92,10 @@ export const ProductCard: React.FC<{
   const isCombo = kind === 'combo'
   const isAvailable = isProductSellable(product)
   const outOfStock = isOutOfStock(product)
-  const stockLeftNow = itemStockLeft(product)
-  const stockNote = stockMessage(stockLeftNow, DEFAULT_LOW_STOCK_AT)
+  /* A combo reads its scarcest item and an unsized item its own count. A sized
+     item says nothing until every size is gone, since each size has its own count. */
+  const stockLeftNow = isCombo ? comboStockLeft(product) : itemStockLeft(product)
+  const stockNote = allSizesOut(product) ? 'Out of stock' : stockMessage(stockLeftNow, lowStockAt)
 
   const flatPrice =
     !isPlan && typeof product.price === 'number' && Number.isFinite(product.price) && product.price >= 1
@@ -230,7 +237,7 @@ export const ProductCard: React.FC<{
           <p
             className={cn(
               'mt-1 text-xs font-bold',
-              isLowStock(stockLeftNow, DEFAULT_LOW_STOCK_AT) || outOfStock ? 'text-warning' : 'text-green-700',
+              isLowStock(stockLeftNow, lowStockAt) || outOfStock ? 'text-warning' : 'text-green-700',
             )}
           >
             {stockNote}

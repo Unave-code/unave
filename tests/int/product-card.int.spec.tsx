@@ -191,3 +191,64 @@ describe('the product card', () => {
     expect(screen.getByRole('heading', { name: 'Lunch plan' })).toBeTruthy()
   })
 })
+
+
+describe('the product card stock line', () => {
+  const tracked = {
+    available: true,
+    category: 'ready-to-cook',
+    id: 20,
+    price: 12000,
+    slug: 'khichdi',
+    title: 'Khichdi',
+    trackStock: true,
+    type: 'one-time',
+  }
+  const sized = (a: number, b: number) =>
+    ({
+      ...tracked,
+      sizes: [
+        { id: 's1', label: 'Small', price: 10000, stock: a },
+        { id: 's2', label: 'Large', price: 15000, stock: b },
+      ],
+    }) as unknown as Product
+
+  it('says Only 3 left for a tracked item with 3 in stock', () => {
+    render(<ProductCard product={{ ...tracked, stock: 3 } as unknown as Product} />)
+    expect(screen.getByText('Only 3 left')).toBeTruthy()
+  })
+
+  it('uses the shop low stock level', () => {
+    render(<ProductCard lowStockAt={10} product={{ ...tracked, stock: 8 } as unknown as Product} />)
+    expect(screen.getByText('Only 8 left')).toBeTruthy()
+  })
+
+  it('says N in stock above the level', () => {
+    render(<ProductCard product={{ ...tracked, stock: 40 } as unknown as Product} />)
+    expect(screen.getByText('40 in stock')).toBeTruthy()
+  })
+
+  it('calls a combo with an item at 0 out of stock, with no add button', () => {
+    const combo = {
+      available: true,
+      components: [{ id: 'c1', product: { ...tracked, stock: 0 }, quantity: 1 }],
+      id: 21,
+      price: 20000,
+      slug: 'combo',
+      title: 'Combo',
+      type: 'combo',
+    } as unknown as Product
+    render(<ProductCard product={combo} />)
+    expect(screen.getAllByText('Out of stock').length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: /add to cart/i })).toBeNull()
+  })
+
+  it('says Out of stock on a sized card only when every size is 0', () => {
+    const { unmount } = render(<ProductCard product={sized(0, 0)} />)
+    expect(screen.getAllByText('Out of stock').length).toBeGreaterThan(0)
+    unmount()
+    render(<ProductCard product={sized(0, 4)} />)
+    expect(screen.queryByText('Out of stock')).toBeNull()
+    expect(screen.queryByText(/left|in stock/)).toBeNull()
+  })
+})

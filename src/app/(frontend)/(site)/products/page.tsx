@@ -11,6 +11,7 @@ import { Section } from '@/components/home/Section'
 import { ProductShelf } from '@/components/Store/ProductShelf'
 import type { Footer } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getLowStockAt } from '@/utilities/lowStockAt'
 import {
   CATEGORY_LABEL,
   PRODUCT_CATEGORY_VALUES,
@@ -73,7 +74,11 @@ export default async function ProductsPage({
 }) {
   const state = parseShelfState(await searchParams)
 
-  const [result, audiences] = await Promise.all([fetchProductShelf(state), fetchAudiences()])
+  const [result, audiences, lowStockAt] = await Promise.all([
+    fetchProductShelf(state),
+    fetchAudiences(),
+    getLowStockAt(),
+  ])
 
   const footer = (await getCachedGlobal('footer', 1)()) as Footer | null
   const whatsapp = footer?.contact?.whatsapp ?? null
@@ -142,6 +147,7 @@ export default async function ProductsPage({
         <ProductShelf
           audiences={audiences.map((audience) => ({ label: audience.title, value: audience.slug }))}
           basePath="/products"
+          lowStockAt={lowStockAt}
           result={result}
           showControls={filtered}
           state={state}

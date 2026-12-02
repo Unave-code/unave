@@ -270,3 +270,59 @@ describe('a product page', () => {
     expect(screen.queryByRole('button', { name: 'Add to cart' })).toBeNull()
   })
 })
+
+
+describe('the product page stock display', () => {
+  const sizedProduct = (a: number, b: number) =>
+    ({
+      available: true,
+      category: 'ready-to-cook',
+      id: 30,
+      price: 10000,
+      sizes: [
+        { id: 's1', label: 'Small', price: 10000, stock: a },
+        { id: 's2', label: 'Large', price: 15000, stock: b },
+      ],
+      slug: 'khichdi',
+      title: 'Khichdi',
+      trackStock: true,
+      type: 'one-time',
+    }) as unknown as Product
+
+  it('disables a sold-out size and starts on one that is in stock', () => {
+    render(<ProductDetail product={sizedProduct(0, 3)} />)
+    const small = screen.getByRole('radio', { name: /Small — out of stock/ }) as HTMLInputElement
+    expect(small.disabled).toBe(true)
+    expect(small.getAttribute('aria-disabled')).toBe('true')
+    const large = screen.getByRole('radio', { name: /Large/ }) as HTMLInputElement
+    expect(large.checked).toBe(true)
+    expect(screen.getByText('Only 3 left')).toBeTruthy()
+  })
+
+  it('reads the chosen size against the shop low stock level', () => {
+    render(<ProductDetail lowStockAt={10} product={sizedProduct(8, 30)} />)
+    expect(screen.getByText('Only 8 left')).toBeTruthy()
+  })
+
+  it('shows Only N left on an unsized item with the shop level', () => {
+    const item = { ...sizedProduct(0, 0), sizes: [], stock: 8 } as unknown as Product
+    render(<ProductDetail lowStockAt={10} product={item} />)
+    expect(screen.getByText('Only 8 left')).toBeTruthy()
+  })
+
+  it('says a combo with an item at 2 has Only 2 left', () => {
+    const combo = {
+      available: true,
+      components: [
+        { id: 'c1', product: { ...sizedProduct(0, 0), sizes: [], stock: 2 }, quantity: 1 },
+      ],
+      id: 31,
+      price: 20000,
+      slug: 'combo',
+      title: 'Combo',
+      type: 'combo',
+    } as unknown as Product
+    render(<ProductDetail product={combo} />)
+    expect(screen.getByText('Only 2 left')).toBeTruthy()
+  })
+})

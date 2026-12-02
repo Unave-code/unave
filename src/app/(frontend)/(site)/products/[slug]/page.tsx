@@ -12,6 +12,7 @@ import { ProductDetail } from '@/components/Store/ProductDetail'
 import type { Footer, Product } from '@/payload-types'
 import { isProductSellable } from '@/utilities/combos'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getLowStockAt } from '@/utilities/lowStockAt'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { PRODUCT_BACK_LABEL, productPageDescription } from '@/utilities/productPageCopy'
 import { productPhotos } from '@/utilities/productPhotos'
@@ -136,7 +137,7 @@ export default async function ProductsSegmentPage(props: PageProps<'/products/[s
 
   const footer = (await getCachedGlobal('footer', 1)()) as Footer | null
   const whatsapp = footer?.contact?.whatsapp ?? null
-  const related = await fetchRelatedProducts(product)
+  const [related, lowStockAt] = await Promise.all([fetchRelatedProducts(product), getLowStockAt()])
 
   /* A meal plan's "How your plan works" falls back to the shared text, so
      only a plan reads the Product page global. */
@@ -173,6 +174,7 @@ export default async function ProductsSegmentPage(props: PageProps<'/products/[s
         ]}
       />
       <ProductDetail
+        lowStockAt={lowStockAt}
         planHowItWorks={planHowItWorks}
         product={product}
         related={related}

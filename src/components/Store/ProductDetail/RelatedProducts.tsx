@@ -7,7 +7,11 @@ import { productHref } from '@/utilities/productsCategoryCopy'
 import { ProductCard } from '../ProductCard'
 
 /** People also bought: the rest of the same shelf, with its buy buttons. */
-export const RelatedProducts: React.FC<{ productSlug: string; related: Product[] }> = ({ productSlug, related }) => (
+export const RelatedProducts: React.FC<{
+  lowStockAt?: number
+  productSlug: string
+  related: Product[]
+}> = ({ lowStockAt, productSlug, related }) => (
   <Section tone="tint">
     <div className="text-center">
       <h2 className="text-h2" id="also-bought-heading">
@@ -22,6 +26,7 @@ export const RelatedProducts: React.FC<{ productSlug: string; related: Product[]
       {related.slice(0, 5).map((item) => (
         <li className="min-w-0" key={item.id}>
           <ProductCard
+            lowStockAt={lowStockAt}
             product={item}
             returnPath={productHref(productSlug)}
             sizes="(min-width: 64rem) 20vw, (min-width: 48rem) 30vw, 45vw"

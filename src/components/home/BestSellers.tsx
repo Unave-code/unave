@@ -3,13 +3,14 @@ import React from 'react'
 import { Cta } from '@/components/Cta'
 import { ProductCard } from '@/components/Store/ProductCard'
 import { BEST_SELLERS_EMPTY, BEST_SELLERS_HEADING } from '@/utilities/homeCopy'
+import { getLowStockAt } from '@/utilities/lowStockAt'
 import { getFeaturedHomeProducts } from '@/utilities/products'
 import { cn } from '@/utilities/ui'
 
 import { Section } from './Section'
 
 export const BestSellers: React.FC = async () => {
-  const products = await getFeaturedHomeProducts()()
+  const [products, lowStockAt] = await Promise.all([getFeaturedHomeProducts()(), getLowStockAt()])
 
   return (
     <Section id="best-sellers" tone="tint">
@@ -26,7 +27,7 @@ export const BestSellers: React.FC = async () => {
         >
           {products.map((product) => (
             <li className="min-w-0" key={product.id}>
-              <ProductCard product={product} returnPath="/" />
+              <ProductCard lowStockAt={lowStockAt} product={product} returnPath="/" />
             </li>
           ))}
         </ul>

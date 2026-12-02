@@ -12,6 +12,7 @@ import { ProductShelf } from '@/components/Store/ProductShelf'
 import { Swoosh } from '@/components/Swoosh'
 import type { CategoryPage, Footer } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getLowStockAt } from '@/utilities/lowStockAt'
 import {
   EMPTY_SHELF,
   fetchProductShelf,
@@ -61,11 +62,12 @@ export const ProductCategoryView: React.FC<{
   const shelfState = { ...EMPTY_SHELF, page: state.page, subcategory: state.subcategory }
   const basePath = productCategoryHref(category)
 
-  const [result, categorySubcategories, mealPlanDocs] = await Promise.all([
+  const [result, categorySubcategories, mealPlanDocs, lowStockAt] = await Promise.all([
     fetchProductShelf(shelfState, category),
     fetchCategorySubcategories(category),
     // Meal plans live in their own collection; they open the shelf's grid on page one only.
     state.page > 1 ? Promise.resolve([]) : fetchCategoryMealPlans(category, shelfState.subcategory),
+    getLowStockAt(),
   ])
   const mealPlans = mealPlanDocs
     .map((doc) => normalizeMealPlan(doc))
@@ -176,6 +178,7 @@ export const ProductCategoryView: React.FC<{
           basePath={basePath}
           category={category}
           leading={mealPlans.map((plan) => ({ key: `meal-plan-${plan.slug}`, node: <MealPlanCard plan={plan} /> }))}
+          lowStockAt={lowStockAt}
           result={result}
           showControls={false}
           state={shelfState}

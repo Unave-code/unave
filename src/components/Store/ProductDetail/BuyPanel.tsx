@@ -3,13 +3,12 @@ import React from 'react'
 
 import type { Product } from '@/payload-types'
 import type { ProductAddon } from '@/utilities/addons'
-import type { ProductSize } from '@/utilities/cartLines'
 import { formatPaise } from '@/utilities/money'
 import { PRODUCT_PAUSED_INLINE } from '@/utilities/productPageCopy'
 import { PRODUCT_START_DATE_NOTE } from '@/utilities/productsCopy'
 import { productHref } from '@/utilities/productsCategoryCopy'
 
-import { type ProductDuration, ProductPurchase } from '../ProductPurchase'
+import { type ProductDuration, ProductPurchase, type PurchaseSize } from '../ProductPurchase'
 import { daysText } from './shared'
 
 /**
@@ -23,11 +22,12 @@ export const BuyPanel: React.FC<{
   durations: ProductDuration[]
   isAvailable: boolean
   isPlan: boolean
+  lowStockAt?: number
   oneTimePrice: number
   product: Pick<Product, 'slug' | 'title' | 'type'>
-  sizeOptions: ProductSize[]
+  sizeOptions: PurchaseSize[]
   whatsapp?: null | string
-}> = ({ addons = [], buyableOneTime, compareAt, durations, isAvailable, isPlan, oneTimePrice, product, sizeOptions, whatsapp }) => (
+}> = ({ addons = [], buyableOneTime, compareAt, durations, isAvailable, isPlan, lowStockAt, oneTimePrice, product, sizeOptions, whatsapp }) => (
   <section aria-label="Buy" className="border-line mt-5 border-t pt-5">
     {isAvailable && buyableOneTime ? (
       <ProductPurchase
@@ -35,6 +35,7 @@ export const BuyPanel: React.FC<{
         combo={product.type === 'combo'}
         compareAtPrice={compareAt}
         durations={[]}
+        lowStockAt={lowStockAt}
         oneTimePrice={oneTimePrice}
         productSlug={product.slug}
         productTitle={product.title}

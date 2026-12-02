@@ -20,6 +20,7 @@ const OPTION_TILE = cn(
   'peer-checked:[&_.tile-price]:text-gold-300 peer-checked:[&_.tile-sub]:text-white/80 peer-checked:[&_.tile-check]:flex',
   'peer-focus-visible:ring-[3px] peer-focus-visible:ring-green-500 peer-focus-visible:ring-offset-2',
   'motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+  'peer-disabled:opacity-60 peer-disabled:hover:translate-y-0 peer-disabled:hover:shadow-none peer-disabled:hover:before:scale-x-0',
 )
 const TILE_PRICE = 'tile-price text-sm font-extrabold text-green-700 tabular-nums'
 const TILE_SUB = 'tile-sub text-xs text-ink-600 tabular-nums'
@@ -50,7 +51,7 @@ export const OptionTiles: React.FC<{
   className?: string
   legend: React.ReactNode
   onSelect: (index: number) => void
-  options: { content: React.ReactNode; key: string; value: string }[]
+  options: { content: React.ReactNode; disabled?: boolean; key: string; value: string }[]
   selected: number
 }> = ({ className, legend, onSelect, options, selected }) => (
   <fieldset className={className}>
@@ -58,10 +59,12 @@ export const OptionTiles: React.FC<{
 
     <div className="mt-3 flex flex-wrap gap-2.5">
       {options.map((option, index) => (
-        <label className="cursor-pointer" key={option.key}>
+        <label className={option.disabled ? 'cursor-not-allowed' : 'cursor-pointer'} key={option.key}>
           <input
+            aria-disabled={option.disabled ? true : undefined}
             checked={selected === index}
             className="peer sr-only"
+            disabled={option.disabled}
             name="duration"
             onChange={() => onSelect(index)}
             type="radio"

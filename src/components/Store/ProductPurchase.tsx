@@ -9,6 +9,7 @@ import { CART_ADD_CTA, CART_ADDING } from '@/utilities/cartCopy'
 import { ONE_TIME_DURATION } from '@/utilities/cart'
 import { daysLabel } from '@/utilities/orderDisplay'
 import { formatPaise } from '@/utilities/money'
+import { DEFAULT_LOW_STOCK_AT, stockMessage } from '@/utilities/stock'
 import { cn } from '@/utilities/ui'
 import { WHATSAPP_CTA_LABEL, whatsappHref } from '@/utilities/whatsapp'
 
@@ -41,6 +42,9 @@ export type ProductDuration = {
   price: number
 }
 
+/** A size with how many are left, or `null` when its stock is not counted. */
+export type PurchaseSize = ProductSize & { stockLeft?: null | number }
+
 export type ProductPurchaseProps = {
   /** Optional extras the customer can tick, a single item or combo only. */
   addons?: ProductAddon[]
@@ -60,7 +64,9 @@ export type ProductPurchaseProps = {
    * A one-time product's sizes, when it is sold in sizes. Each size is a tile
    * with its own price and old price, and the chosen size is the cart line.
    */
-  sizes?: ProductSize[]
+  sizes?: PurchaseSize[]
+  /** At or below this many left, a size reads "Only N left". */
+  lowStockAt?: number
   /** Where a plain form post returns to, so the shopper stays put. */
   returnPath?: string
   whatsapp?: null | string
@@ -71,6 +77,7 @@ export const ProductPurchase: React.FC<ProductPurchaseProps> = ({
   combo = false,
   compareAtPrice,
   durations,
+  lowStockAt = DEFAULT_LOW_STOCK_AT,
   oneTimePrice,
   productSlug,
   productTitle,
@@ -78,7 +85,11 @@ export const ProductPurchase: React.FC<ProductPurchaseProps> = ({
   sizes = [],
   whatsapp,
 }) => {
-  const [selected, setSelected] = useState(0)
+  /* A sold-out size cannot be chosen, so the first one in stock starts chosen. */
+  const [selected, setSelected] = useState(() => {
+    const open = sizes.findIndex((option) => option.stockLeft !== 0)
+    return open > 0 ? open : 0
+  })
   const [qty, setQty] = useState(1)
   const [ticked, setTicked] = useState<number[]>([])
 
@@ -88,6 +99,7 @@ export const ProductPurchase: React.FC<ProductPurchaseProps> = ({
      line that goes into the cart. */
   const sized = isOneTime && sizes.length > 0
   const size = sized ? (sizes[selected] ?? sizes[0]) : null
+  const sizeNote = size ? stockMessage(size.stockLeft ?? null, lowStockAt) : null
   const shownPrice = size?.price ?? oneTimePrice ?? 0
   const shownCompare = sized ? (size?.compareAtPrice ?? null) : compareAtPrice
   const lineDuration = isOneTime
@@ -160,7 +172,10 @@ export const ProductPurchase: React.FC<ProductPurchaseProps> = ({
             options={sizes.map((option, index) => ({
               content: (
                 <>
-                  <span className="text-sm font-bold">{option.label}</span>
+                  <span className="text-sm font-bold">
+                    {option.label}
+                    {option.stockLeft === 0 ? ' — out of stock' : ''}
+                  </span>
                   <TileDot />
                   <span className={TILE_PRICE}>{formatPaise(option.price)}</span>
                   {option.compareAtPrice !== null ? (
@@ -168,11 +183,26 @@ export const ProductPurchase: React.FC<ProductPurchaseProps> = ({
                   ) : null}
                 </>
               ),
+              disabled: option.stockLeft === 0,
               key: `${option.label}-${index}`,
               value: option.label,
             }))}
             selected={selected}
           />
+        ) : null}
+
+        {sized && sizeNote ? (
+          <p
+            aria-live="polite"
+            className={cn(
+              '-mt-3 mb-6 text-sm font-bold',
+              size?.stockLeft !== undefined && size.stockLeft !== null && size.stockLeft < lowStockAt
+                ? 'text-warning'
+                : 'text-green-700',
+            )}
+          >
+            {sizeNote}
+          </p>
         ) : null}
 
         {/* The options as tiles, like a shop's size choice. Native radios. */}

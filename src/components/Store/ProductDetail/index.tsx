@@ -19,6 +19,7 @@ import { productPhotos } from '@/utilities/productPhotos'
 import {
   DEFAULT_LOW_STOCK_AT,
   isLowStock,
+  comboStockLeft,
   isOutOfStock,
   itemStockLeft,
   stockMessage,
@@ -67,8 +68,10 @@ export const ProductDetail: React.FC<{
   related?: Product[]
   /** The shared "How your plan works" lines, one step per line. */
   planHowItWorks?: null | string
+  /** At or below this many left, the page says "Only N left". */
+  lowStockAt?: number
   whatsapp?: null | string
-}> = ({ planHowItWorks, product, related, whatsapp }) => {
+}> = ({ lowStockAt = DEFAULT_LOW_STOCK_AT, planHowItWorks, product, related, whatsapp }) => {
   const durations: ProductDuration[] = (product.durations ?? []).map((duration) => ({
     days: Number(duration.days),
     label: duration.label,
@@ -82,9 +85,12 @@ export const ProductDetail: React.FC<{
   // A record without a kind reads as a meal plan, as it does in the cart.
   const isPlan = product.type !== 'one-time' && product.type !== 'combo'
   const isAvailable = isProductSellable(product)
-  const stockLeftNow = itemStockLeft(product)
-  const stockNote = stockMessage(stockLeftNow, DEFAULT_LOW_STOCK_AT)
-  const stockWarn = isLowStock(stockLeftNow, DEFAULT_LOW_STOCK_AT) || isOutOfStock(product)
+  /* A combo reads its scarcest item; a sized item reads each size at its own
+     picker, so up here it is only out when every size is. */
+  const stockLeftNow =
+    product.type === 'combo' ? comboStockLeft(product) : itemStockLeft(product)
+  const stockNote = stockMessage(stockLeftNow, lowStockAt)
+  const stockWarn = isLowStock(stockLeftNow, lowStockAt) || isOutOfStock(product)
   const oneTimePrice = Number(product.price)
   const buyableOneTime = !isPlan && oneTimePrice >= 1
 
@@ -152,7 +158,10 @@ export const ProductDetail: React.FC<{
   const comboSaving = isCombo ? comboSavingPaise(product) : 0
 
   /* A one-time product sold in sizes: each size has its own price. */
-  const sizeOptions = isOneTime ? productSizes(product) : []
+  const sizeOptions = (isOneTime ? productSizes(product) : []).map((size) => ({
+    ...size,
+    stockLeft: itemStockLeft(product, size.label),
+  }))
 
   /* "How your plan works": the plan's own lines, else the shared lines. */
   const howItWorksSteps = (product.howItWorks?.trim() || planHowItWorks || '')
@@ -273,6 +282,7 @@ export const ProductDetail: React.FC<{
               durations={durations}
               isAvailable={isAvailable}
               isPlan={isPlan}
+              lowStockAt={lowStockAt}
               oneTimePrice={oneTimePrice}
               product={product}
               sizeOptions={sizeOptions}
@@ -299,7 +309,7 @@ export const ProductDetail: React.FC<{
 
       {/* People also bought: the rest of the same shelf with its buy buttons. */}
       {related && related.length > 0 ? (
-        <RelatedProducts productSlug={product.slug} related={related} />
+        <RelatedProducts lowStockAt={lowStockAt} productSlug={product.slug} related={related} />
       ) : null}
     </main>
   )
