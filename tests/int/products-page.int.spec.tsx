@@ -52,10 +52,10 @@ describe('the products page', () => {
     expect(screen.queryByTestId('shelf-controls')).toBeNull()
   })
 
-  it('brings the filter bar back for a search from the header', async () => {
+  it('keeps the filter bar off a search from the header', async () => {
     await open({ q: 'dal' })
 
-    expect(screen.getByTestId('shelf-controls')).toBeTruthy()
+    expect(screen.queryByTestId('shelf-controls')).toBeNull()
     expect(
       screen.getByRole('link', { name: 'Browse all products' }).getAttribute('aria-current'),
     ).toBeNull()

@@ -54,9 +54,9 @@ import { cn } from '@/utilities/ui'
  * questions. Anyone can look, no account asked for.
  *
  * The shelf reads live product rows and its search, filters, sort and page all
- * live in the address. The header search lands here, so the filter bar appears
- * whenever a search or filter is active, and clearing it brings the tiles back
- * on their own.
+ * live in the address. The header search lands here. The page never shows the
+ * filter bar, in a search or out of one: the range tiles are the way to narrow
+ * the shelf.
  *
  * A search (`?q=`) opens like a category page without a photograph: the
  * swoosh band, a Search breadcrumb, the query as the gold headline, how many
@@ -189,7 +189,7 @@ export default async function ProductsPage({
           basePath="/products"
           lowStockAt={lowStockAt}
           result={result}
-          showControls={filtered}
+          showControls={false}
           state={state}
           whatsapp={whatsapp}
         />
