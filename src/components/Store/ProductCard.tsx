@@ -17,7 +17,13 @@ import {
 import { leadPricePaise } from '@/utilities/leadPrice'
 import { formatPaise } from '@/utilities/money'
 import { productPhotos } from '@/utilities/productPhotos'
-import { isLowStock, isOutOfStock, stockMessage } from '@/utilities/stock'
+import {
+  DEFAULT_LOW_STOCK_AT,
+  isLowStock,
+  isOutOfStock,
+  itemStockLeft,
+  stockMessage,
+} from '@/utilities/stock'
 import { productHref } from '@/utilities/productsCategoryCopy'
 import {
   PRODUCT_CHOOSE_PLAN,
@@ -81,7 +87,8 @@ export const ProductCard: React.FC<{
   const isCombo = kind === 'combo'
   const isAvailable = isProductSellable(product)
   const outOfStock = isOutOfStock(product)
-  const stockNote = stockMessage(product)
+  const stockLeftNow = itemStockLeft(product)
+  const stockNote = stockMessage(stockLeftNow, DEFAULT_LOW_STOCK_AT)
 
   const flatPrice =
     !isPlan && typeof product.price === 'number' && Number.isFinite(product.price) && product.price >= 1
@@ -223,7 +230,7 @@ export const ProductCard: React.FC<{
           <p
             className={cn(
               'mt-1 text-xs font-bold',
-              isLowStock(product) || outOfStock ? 'text-warning' : 'text-green-700',
+              isLowStock(stockLeftNow, DEFAULT_LOW_STOCK_AT) || outOfStock ? 'text-warning' : 'text-green-700',
             )}
           >
             {stockNote}

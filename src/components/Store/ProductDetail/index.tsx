@@ -16,7 +16,13 @@ import {
 import { formatPaise } from '@/utilities/money'
 import { PRODUCT_BACK_LABEL } from '@/utilities/productPageCopy'
 import { productPhotos } from '@/utilities/productPhotos'
-import { isLowStock, isOutOfStock, stockMessage } from '@/utilities/stock'
+import {
+  DEFAULT_LOW_STOCK_AT,
+  isLowStock,
+  isOutOfStock,
+  itemStockLeft,
+  stockMessage,
+} from '@/utilities/stock'
 import { hasComboItems } from '@/utilities/productKind'
 import { PRODUCT_KIND_LABEL } from '@/utilities/productsCopy'
 import {
@@ -76,8 +82,9 @@ export const ProductDetail: React.FC<{
   // A record without a kind reads as a meal plan, as it does in the cart.
   const isPlan = product.type !== 'one-time' && product.type !== 'combo'
   const isAvailable = isProductSellable(product)
-  const stockNote = stockMessage(product)
-  const stockWarn = isLowStock(product) || isOutOfStock(product)
+  const stockLeftNow = itemStockLeft(product)
+  const stockNote = stockMessage(stockLeftNow, DEFAULT_LOW_STOCK_AT)
+  const stockWarn = isLowStock(stockLeftNow, DEFAULT_LOW_STOCK_AT) || isOutOfStock(product)
   const oneTimePrice = Number(product.price)
   const buyableOneTime = !isPlan && oneTimePrice >= 1
 
