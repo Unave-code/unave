@@ -225,9 +225,55 @@ describe('the header search suggestions', () => {
     await respond('podi', PODI)
     expect(screen.getByRole('listbox')).toBeTruthy()
 
+    /* Pressing on an option keeps the list open and cancels the mousedown, which
+       is what stops the browser moving focus out of the input. */
+    const option = screen.getByRole('option', { name: /Idli Podi/ })
+    fireEvent.pointerDown(option)
+    expect(fireEvent.mouseDown(option)).toBe(false)
+    expect(screen.getByRole('listbox')).toBeTruthy()
+
     fireEvent.pointerDown(screen.getByRole('button', { name: 'Elsewhere' }))
     expect(screen.queryByRole('listbox')).toBeNull()
-    expect(document.activeElement).toBe(input())
+  })
+
+  it('typing again drops the highlight, so Enter searches the new words', async () => {
+    render(<Harness />)
+
+    await type('podi')
+    await respond('podi', PODI)
+    fireEvent.keyDown(input(), { key: 'ArrowDown' })
+    expect(input().getAttribute('aria-activedescendant')).toBeTruthy()
+
+    fireEvent.change(input(), { target: { value: 'podi masala' } })
+    expect(input().getAttribute('aria-activedescendant')).toBeNull()
+    fireEvent.keyDown(input(), { key: 'Enter' })
+
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(push).not.toHaveBeenCalled()
+  })
+
+  it('"See all results" follows the box, not the last answer', async () => {
+    render(<Harness />)
+
+    await type('podi')
+    await respond('podi', PODI)
+    fireEvent.change(input(), { target: { value: 'podi m ' } })
+
+    expect(screen.getByRole('option', { name: 'See all results for “podi m”' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('option', { name: /See all results/ }))
+    expect(push).toHaveBeenCalledWith('/products?q=podi%20m')
+  })
+
+  it('Enter while an input method is composing does nothing', async () => {
+    render(<Harness />)
+
+    await type('podi')
+    await respond('podi', PODI)
+    fireEvent.keyDown(input(), { isComposing: true, key: 'Enter' })
+
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(push).not.toHaveBeenCalled()
+    expect(screen.getByRole('listbox')).toBeTruthy()
   })
 
   it('Tab closes it', async () => {

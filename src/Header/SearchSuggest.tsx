@@ -79,7 +79,8 @@ export const SearchSuggest: React.FC<Props> = ({ inputRef, label }) => {
 
   /* Every row in reading order, "See all results" last, so the arrow keys
      and the option ids share one index. */
-  const query = results?.q ?? ''
+  /* "See all results" follows the box itself, so it never lags an answer. */
+  const query = value.trim()
   const hits: SiteSearchSuggestion[] = results
     ? GROUPS.flatMap(({ key }) => results.groups[key])
     : []
@@ -143,6 +144,8 @@ export const SearchSuggest: React.FC<Props> = ({ inputRef, label }) => {
     const next = event.target.value
     setValue(next)
     cancelPending()
+    /* The highlight belonged to the old words: Enter now searches the new ones. */
+    setActive(-1)
 
     const q = next.trim()
     if (q.length < MIN_QUERY_LENGTH) {
@@ -186,6 +189,8 @@ export const SearchSuggest: React.FC<Props> = ({ inputRef, label }) => {
         break
       }
       case 'Enter': {
+        /* An input method is still composing a word: Enter is its, not ours. */
+        if (event.nativeEvent.isComposing) return
         if (expanded && active >= 0 && rows[active]) {
           event.preventDefault()
           go(rows[active])
