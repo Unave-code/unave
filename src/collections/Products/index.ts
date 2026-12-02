@@ -12,6 +12,7 @@ import { deriveProductKind } from './hooks/deriveProductKind'
 import { setLeadPrice } from './hooks/leadPrice'
 import { normalizeProductShape } from './hooks/normalizeProductShape'
 import { prepareComboComponents } from './hooks/prepareComboComponents'
+import { preserveStockBeforeChange, stockBaselineAfterRead } from './hooks/preserveStock'
 
 
 /**
@@ -77,8 +78,14 @@ export const Products: CollectionConfig = {
   ],
   hooks: {
     afterChange: [revalidateProducts],
+    afterRead: [stockBaselineAfterRead],
     afterDelete: [revalidateProductsDelete],
-    beforeChange: [normalizeProductShape, prepareComboComponents, setLeadPrice],
+    beforeChange: [
+      normalizeProductShape,
+      prepareComboComponents,
+      setLeadPrice,
+      preserveStockBeforeChange,
+    ],
     beforeValidate: [deriveProductKind],
   },
   labels: {
