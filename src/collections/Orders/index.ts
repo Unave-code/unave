@@ -41,7 +41,7 @@ export const Orders: CollectionConfig = {
     components: {
       beforeList: ['@/components/Admin/Reports/ReportsLink'],
     },
-    defaultColumns: ['customer', 'total', 'paymentState', 'createdAt'],
+    defaultColumns: ['customer', 'total', 'paymentState', 'stockShort', 'createdAt'],
     description:
       'One row per order, holding up to ten product lines. Online orders are written once payment is captured; cash orders are written at checkout and show as Cash due until staff mark them collected. Amounts are shown in rupees.',
     group: 'Orders',
@@ -408,6 +408,15 @@ export const Orders: CollectionConfig = {
       index: true,
       admin: {
         description: 'Ticked when an item ran out of stock while the customer was paying. Untick it once sorted.',
+        position: 'sidebar',
+      },
+    },
+    {
+      // Warns staff on the order page while Needs attention is ticked.
+      name: 'stockShortWarning',
+      type: 'ui',
+      admin: {
+        components: { Field: '@/components/Admin/OrderSummary/StockShortNotice#StockShortNotice' },
         position: 'sidebar',
       },
     },

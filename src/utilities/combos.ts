@@ -145,6 +145,11 @@ export const comboProblems = (product: Product): string[] => {
     else if (!isSingleItem(source))
       problems.push(`${name} is a meal plan; only single items go inside a combo.`)
     if (!source.available) problems.push(`${name} is paused, so the combo cannot be bought.`)
+
+    const sizes = (source.sizes ?? []).map((size) => String(size?.label ?? '').trim().toLowerCase()).filter(Boolean)
+    const picked = String(component.size ?? '').trim().toLowerCase()
+    if (isSingleItem(source) && sizes.length > 0 && !sizes.includes(picked))
+      problems.push(`${name} has sizes — choose which size this combo uses.`)
   })
 
   return problems

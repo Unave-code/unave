@@ -1,0 +1,18 @@
+.stock-short-notice {
+  margin-bottom: calc(var(--base) * 0.8);
+  padding: calc(var(--base) * 0.8);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-warning-100);
+  color: var(--theme-warning-800);
+  font-size: 13px;
+  line-height: 1.5;
+
+  p {
+    margin: 0;
+  }
+
+  &__title {
+    font-weight: 800;
+    margin-bottom: 4px !important;
+  }
+}

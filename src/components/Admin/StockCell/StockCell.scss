@@ -1,0 +1,27 @@
+/* The Products list Stock column. Payload theme variables only, so one rule
+   set serves light and dark. */
+
+.stock-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--base) * 0.5);
+
+  &__badge {
+    display: inline-block;
+    padding: 1px calc(var(--base) * 0.5);
+    border-radius: var(--style-radius-s);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    &--low {
+      background: var(--theme-warning-100);
+      color: var(--theme-warning-800);
+    }
+
+    &--out {
+      background: var(--theme-error-100);
+      color: var(--theme-error-800);
+    }
+  }
+}

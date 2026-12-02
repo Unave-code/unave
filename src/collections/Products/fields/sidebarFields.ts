@@ -84,6 +84,7 @@ export const sidebarFields: Field[] = [
         Boolean((data as { trackStock?: boolean | null })?.trackStock) &&
         isSingleItem(data as PricingData) &&
         !soldBySize(data as PricingData),
+      components: { Cell: '@/components/Admin/StockCell#StockCell' },
       description: 'How many are left. Orders lower this number; at 0 the product shows Out of stock.',
       position: 'sidebar',
       step: 1,

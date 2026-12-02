@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Product } from '@/payload-types'
-import { comboComponents, isProductSellable, selectedComboDuration } from '@/utilities/combos'
+import { comboComponents, comboProblems, isProductSellable, selectedComboDuration } from '@/utilities/combos'
 
 /**
  * The rules a combo is judged by, without a database (spec 0010, AC-2 and AC-4).
@@ -160,5 +160,20 @@ describe('isProductSellable', () => {
       } as Product),
     ).toBe(false)
     expect(isProductSellable({ ...healthy, available: false } as Product)).toBe(false)
+  })
+})
+
+describe('comboProblems sizes', () => {
+  const sized = { ...oneTime, sizes: [{ label: '250 g', price: 1000 }, { label: '1 kg', price: 3000 }] } as unknown as Product
+  const message = 'Phulka box has sizes — choose which size this combo uses.'
+
+  it('flags a sized item with no size or an unknown size', () => {
+    expect(comboProblems(combo([{ product: sized }]))).toContain(message)
+    expect(comboProblems(combo([{ product: sized, size: '2 kg' }]))).toContain(message)
+  })
+
+  it('accepts a size that matches by label, ignoring case', () => {
+    expect(comboProblems(combo([{ product: sized, size: '1 KG' }]))).not.toContain(message)
+    expect(comboProblems(combo([{ product: oneTime }]))).toEqual([])
   })
 })

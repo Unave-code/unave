@@ -3,6 +3,7 @@ import { OrderSummary as OrderSummary_d3a6876e10fcd496118d490ecdd2f9d3 } from '@
 import { HiddenField as HiddenField_e6ccfc82cbf35023135a5c40655cd208 } from '@/components/Admin/HiddenField'
 import { RupeeField as RupeeField_7236db9f43dcb07d3e6c72e3d1bf6a27 } from '@/components/Admin/RupeeField'
 import { RupeeCell as RupeeCell_bd976b46085bdf8ab53e7abd04517138 } from '@/components/Admin/RupeeCell'
+import { StockShortNotice as StockShortNotice_5ba0ecacec0ae0471c11590e99ceee70 } from '@/components/Admin/OrderSummary/StockShortNotice'
 import { OrderPayment as OrderPayment_dc6d9f1fe14515efd09573ade57d6a2c } from '@/components/Admin/OrderSummary/OrderPayment'
 import { default as default_772d8bda7486936629a1ff66ada92bee } from '@/components/Admin/Reports/ReportsLink'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -14,6 +15,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ComboHealth as ComboHealth_53753c658e0cecc754671eb37b68bf73 } from '@/components/Admin/ComboHealth'
+import { StockCell as StockCell_773db007999acf0a568fdc8d72ba91c0 } from '@/components/Admin/StockCell'
 import { InlineToolbarFeatureClient as InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -60,6 +62,7 @@ export const importMap = {
   "@/components/Admin/HiddenField#HiddenField": HiddenField_e6ccfc82cbf35023135a5c40655cd208,
   "@/components/Admin/RupeeField#RupeeField": RupeeField_7236db9f43dcb07d3e6c72e3d1bf6a27,
   "@/components/Admin/RupeeCell#RupeeCell": RupeeCell_bd976b46085bdf8ab53e7abd04517138,
+  "@/components/Admin/OrderSummary/StockShortNotice#StockShortNotice": StockShortNotice_5ba0ecacec0ae0471c11590e99ceee70,
   "@/components/Admin/OrderSummary/OrderPayment#OrderPayment": OrderPayment_dc6d9f1fe14515efd09573ade57d6a2c,
   "@/components/Admin/Reports/ReportsLink#default": default_772d8bda7486936629a1ff66ada92bee,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -71,6 +74,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/Admin/ComboHealth#ComboHealth": ComboHealth_53753c658e0cecc754671eb37b68bf73,
+  "@/components/Admin/StockCell#StockCell": StockCell_773db007999acf0a568fdc8d72ba91c0,
   "@payloadcms/richtext-lexical/client#InlineToolbarFeatureClient": InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
