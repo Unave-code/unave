@@ -12,6 +12,7 @@
 
 ## Global Constraints
 - Never run DB-backed int suites or e2e without `TEST_DATABASE_URL`; `.env` is production. All new unit tests mock `payload` like `tests/int/product-shelf.int.spec.tsx`.
+- NEVER run `pnpm test:int` (the full suite) in this environment: without TEST_DATABASE_URL, vitest loads .env (PRODUCTION) and the DB-backed suites boot Payload against it. Run only the named spec files your task touches/creates, and only ones that mock `payload`/never call a real getPayload. Leave the full suite to CI.
 - No schema change, so no migration and no `payload-types.ts` change.
 - Query trimmed and capped at 80 chars (same as the shelf's `SEARCH_MAX_LENGTH`; export it and reuse it).
 - Boosts: title ×4, points ×2, category/audience ×2, description ×1. Options: `fuzzy: 0.2`, `prefix: true`, `combineWith: 'AND'`.
@@ -131,7 +132,7 @@ Response `Cache-Control: public, max-age=30`. The `hits` sent to the client are 
   - products-page: `shows meal plan and article matches under the grid`, `renders no extra sections when none match`.
 - [ ] **Step 2:** Run → FAIL.
 - [ ] **Step 3:** Implement. Update the stale comment in `shelfWhere`.
-- [ ] **Step 4:** Run the full int suite **without** `TEST_DATABASE_URL` (`pnpm test:int`) → PASS; typecheck and lint.
+- [ ] **Step 4:** Run the named product-shelf and products-page specs (both mock Payload) → PASS; typecheck and lint. Never the full suite.
 - [ ] **Step 5: Commit** "Search the shelf through the forgiving index".
 
 ### Task 4: Live suggestions in the header
