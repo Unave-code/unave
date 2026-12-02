@@ -176,7 +176,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, fallbackWhatsa
   }
 
   /* While the drawer is open: lock the page behind it, focus the close button,
-     keep Tab inside the drawer, and close on Escape. */
+     keep Tab inside the drawer, and close on Escape. The drawer shares the
+     hamburger's breakpoint (xl). Browser zoom moves a desktop window across it,
+     so once the window is wide enough for the inline menu the drawer closes too.
+     Otherwise the scroll lock would stay on behind a drawer the CSS has hidden. */
   useEffect(() => {
     if (!menuOpen) return
 
@@ -206,14 +209,21 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, fallbackWhatsa
       }
     }
 
+    // Matches --breakpoint-xl in globals.css, where the inline menu takes over.
+    const wide = window.matchMedia('(min-width: 80rem)')
+    const onWide = () => {
+      if (wide.matches) setMenuOpen(false)
+    }
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', onKeyDown)
+    wide.addEventListener('change', onWide)
     closeRef.current?.focus()
 
     return () => {
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', onKeyDown)
+      wide.removeEventListener('change', onWide)
     }
   }, [menuOpen])
 

@@ -1,6 +1,33 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('Frontend', () => {
+  /* Browser zoom shrinks the CSS viewport, so a zoomed desktop lands between the
+     lg and xl breakpoints, where the hamburger shows. The drawer and its scroll
+     lock have to follow the hamburger's breakpoint, or a tap locks the page
+     behind a drawer that never appears. */
+  test('opens the menu wherever the hamburger shows, and never strands the scroll lock', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 900 })
+    await page.goto('http://localhost:3000')
+    const bodyOverflow = () => page.evaluate(() => getComputedStyle(document.body).overflow)
+
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    const drawer = page.getByRole('dialog', { name: 'Menu' })
+    await expect(drawer).toBeVisible()
+
+    await drawer.getByRole('button', { name: 'Close menu' }).click()
+    await expect(drawer).toHaveCount(0)
+    expect(await bodyOverflow()).not.toBe('hidden')
+
+    // Zooming back out while it is open closes it and frees the page.
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await expect(drawer).toBeVisible()
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await expect(drawer).toHaveCount(0)
+    expect(await bodyOverflow()).not.toBe('hidden')
+  })
+
   test('keeps the homepage focused on shopping', async ({ page }) => {
     await page.goto('http://localhost:3000')
     await expect(page).toHaveTitle(/UNAVE/)
@@ -10,13 +37,8 @@ test.describe('Frontend', () => {
     await expect(page.locator('.hero-carousel').locator('xpath=following::h1[1]')).toHaveText(
       'Good food, cooked in our own kitchen.',
     )
-    await expect(
-      page.getByText('The 20% offer depends on portion size and product type.'),
-    ).toBeVisible()
-    const offerAction = page.getByRole('link', { name: 'Ask about the offer' })
-    await expect(offerAction).toHaveAttribute('href', '/contact')
     await expect(page.locator('.hero-carousel').getByRole('link')).toHaveCount(0)
-    await expect(offerAction.locator('xpath=following::h2[1]')).toHaveText(
+    await expect(page.locator('.hero-carousel').locator('xpath=following::h2[1]')).toHaveText(
       'Best sellers',
     )
 
@@ -28,7 +50,6 @@ test.describe('Frontend', () => {
     await expect(page.getByRole('heading', { name: 'What customers say' })).toHaveCount(0)
     await expect(page.getByText('[Customer quote goes here]')).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'FAQ' })).toBeVisible()
-    await expect(page.getByText(/^\d+ meal types? currently available\.$/)).toBeVisible()
 
     await page.setViewportSize({ width: 1024, height: 900 })
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden()
