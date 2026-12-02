@@ -97,7 +97,7 @@ export const PRODUCT_KIND_FILTER_LABEL: Record<ProductKindValue, string> = {
 }
 
 export const SHELF_SEARCH_LABEL = 'Search the shelf'
-export const SHELF_SEARCH_PLACEHOLDER = 'A name or a point, for example "dal"'
+export const SHELF_SEARCH_PLACEHOLDER = 'Search by name or ingredient, for example "dal"'
 
 export const SHELF_PRICE_LABEL = 'Price (₹)'
 export const SHELF_PRICE_FROM = 'From'
