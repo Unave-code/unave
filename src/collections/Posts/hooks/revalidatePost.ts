@@ -12,7 +12,10 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
   req: { payload, context },
 }) => {
   if (!context.disableRevalidate) {
-    refreshSiteSearch(payload)
+    /* Autosave writes drafts constantly, and a draft is never searchable. */
+    if (doc._status === 'published' || previousDoc?._status === 'published') {
+      refreshSiteSearch(payload)
+    }
 
     if (doc._status === 'published') {
       const path = collectionHref('posts', doc.slug)

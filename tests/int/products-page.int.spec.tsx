@@ -7,7 +7,13 @@ vi.mock('@/utilities/audiences', () => ({ fetchAudiences: async () => [] }))
 vi.mock('@/utilities/getGlobals', () => ({ getCachedGlobal: () => async () => null }))
 let mockTotal = 0
 let mockMore: unknown[] = []
-vi.mock('@/search/siteIndex', () => ({ searchSite: async () => mockMore }))
+let mockIndexFails = false
+vi.mock('@/search/siteIndex', () => ({
+  searchSite: async () => {
+    if (mockIndexFails) throw new Error('index down')
+    return mockMore
+  },
+}))
 vi.mock('@/utilities/productShelf', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/utilities/productShelf')>()),
   fetchProductShelf: async () => ({ docs: [], page: 1, totalDocs: mockTotal, totalPages: 1 }),
@@ -29,6 +35,8 @@ describe('the products page', () => {
     cleanup()
     mockTotal = 0
     mockMore = []
+    mockIndexFails = false
+    vi.restoreAllMocks()
   })
 
   it('stays out of search results while its links are followed', async () => {
@@ -93,6 +101,17 @@ describe('the products page', () => {
     expect(screen.getByRole('link', { name: /Why podi lasts/ }).getAttribute('href')).toBe(
       '/posts/podi',
     )
+  })
+
+  it('still shows the shelf when the search index fails', async () => {
+    mockIndexFails = true
+    mockTotal = 2
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await open({ q: 'podi' })
+
+    expect(screen.getByText(/2 products match “podi”/)).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Meal plans that match' })).toBeNull()
+    expect(logged).toHaveBeenCalled()
   })
 
   it('renders no extra sections when none match', async () => {

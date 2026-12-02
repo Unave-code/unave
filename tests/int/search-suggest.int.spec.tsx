@@ -126,6 +126,16 @@ describe('the header search suggestions', () => {
     expect(screen.queryByRole('listbox')).toBeNull()
   })
 
+  it('asks for at most 80 characters of a long box', async () => {
+    render(<Harness />)
+
+    await type('a'.repeat(100))
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const q = new URL(fetchMock.mock.calls[0][0], 'http://localhost').searchParams.get('q')
+    expect(q).toBe('a'.repeat(80))
+  })
+
   it('shows grouped suggestions after typing', async () => {
     render(<Harness />)
 

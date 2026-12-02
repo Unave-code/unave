@@ -9,8 +9,8 @@ import { collectionHref } from '@/utilities/collectionPath'
 import { formatPaise } from '@/utilities/money'
 import { mealPlanPath, normalizeMealPlan } from '@/utilities/planBuilder'
 import { CATEGORY_LABEL, productHref } from '@/utilities/productsCategoryCopy'
-import { SEARCH_MAX_LENGTH } from '@/utilities/productShelf'
 
+import { SEARCH_MAX_LENGTH } from './limits'
 import { SITE_SEARCH_TAG } from './siteSearchTag'
 
 /**
@@ -91,6 +91,21 @@ const relationTitle = (relation: unknown): string => {
   return typeof title === 'string' ? title : ''
 }
 
+/**
+ * Next's data cache silently skips an entry over 2 MB, so no one document may
+ * be large: a description is cut at this many characters, on a word boundary.
+ */
+const DESCRIPTION_MAX = 3000
+
+const clip = (text: string): string => {
+  if (text.length <= DESCRIPTION_MAX) return text
+  const cut = text.slice(0, DESCRIPTION_MAX)
+  if (text[DESCRIPTION_MAX] === ' ') return cut
+  const space = cut.lastIndexOf(' ')
+
+  return space > 0 ? cut.slice(0, space) : cut
+}
+
 const join = (parts: (null | string | undefined)[]): string =>
   parts
     .map((part) => (part ?? '').trim())
@@ -112,7 +127,7 @@ const productDoc = (product: Product): SiteSearchDoc => ({
   audience: relationTitle(product.audience),
   category: CATEGORY_LABEL[product.category] ?? '',
   dbId: product.id,
-  description: plain(product.description),
+  description: clip(plain(product.description)),
   id: `product:${product.id}`,
   image: mediaUrl(product.image),
   kind: 'product',
@@ -130,7 +145,7 @@ const mealPlanDoc = (plan: MealPlan): SiteSearchDoc => ({
   audience: relationTitle(plan.audience),
   category: plan.category ? (CATEGORY_LABEL[plan.category] ?? '') : '',
   dbId: plan.id,
-  description: join([plan.description, weekDishes(plan)]),
+  description: clip(join([plan.description, weekDishes(plan)])),
   id: `mealPlan:${plan.id}`,
   image: mediaUrl(plan.image),
   kind: 'mealPlan',
@@ -144,7 +159,7 @@ const postDoc = (post: Post): SiteSearchDoc => ({
   audience: '',
   category: '',
   dbId: post.id,
-  description: join([post.meta?.description, plain(post.content)]),
+  description: clip(join([post.meta?.description, plain(post.content)])),
   id: `post:${post.id}`,
   image: mediaUrl(post.heroImage) ?? mediaUrl(post.meta?.image),
   kind: 'post',
@@ -158,14 +173,14 @@ const pageDoc = (page: Page): SiteSearchDoc => ({
   audience: '',
   category: '',
   dbId: page.id,
-  description: join([page.meta?.description, plain(page.hero?.richText)]),
+  description: clip(join([page.meta?.description, plain(page.hero?.richText)])),
   id: `page:${page.id}`,
   image: mediaUrl(page.hero?.media) ?? mediaUrl(page.meta?.image),
   kind: 'page',
   points: '',
   priceLead: null,
   title: page.title,
-  url: collectionHref('pages', page.slug),
+  url: page.slug === 'home' ? '/' : collectionHref('pages', page.slug),
 })
 
 /**

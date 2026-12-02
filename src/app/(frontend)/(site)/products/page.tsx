@@ -104,7 +104,11 @@ export default async function ProductsPage({
     getLowStockAt(),
     /* A search also looks for meal plans, posts and pages, shown under the grid. */
     state.q
-      ? searchSite(state.q, { kinds: ['mealPlan', 'post', 'page'], limit: 6 })
+      ? searchSite(state.q, { kinds: ['mealPlan', 'post', 'page'], limit: 6 }).catch((error: unknown) => {
+          /* The shelf is the page; a broken index only costs the extra sections. */
+          console.error('Site search failed on the products page', error)
+          return []
+        })
       : Promise.resolve([]),
   ])
   const moreGroups = groupHits(more, 6)

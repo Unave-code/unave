@@ -87,6 +87,38 @@ const docs = toSearchDocs({
 const titles = (q: string, opts?: Parameters<typeof searchDocs>[2]) =>
   searchDocs(docs, q, opts).map((hit) => hit.title)
 
+describe('site search documents', () => {
+  it('cuts a long description at 3000 characters on a word boundary', () => {
+    const long = Array.from({ length: 2000 }, (_, i) => `word${i}`).join(' ')
+    const [doc] = toSearchDocs({
+      mealPlans: [],
+      pages: [],
+      posts: [post({ content: lexical(long), slug: 'long', title: 'Long' })],
+      products: [],
+    })
+
+    expect(doc.description.length).toBeLessThanOrEqual(3000)
+    expect(doc.description.length).toBeGreaterThan(2900)
+    expect(long.startsWith(doc.description)).toBe(true)
+    expect(long[doc.description.length]).toBe(' ')
+  })
+
+  it('indexes the home page at /', () => {
+    const [home, about] = toSearchDocs({
+      mealPlans: [],
+      pages: [
+        { id: nextId++, slug: 'home', title: 'Home' } as unknown as Page,
+        { id: nextId++, slug: 'about', title: 'About' } as unknown as Page,
+      ],
+      posts: [],
+      products: [],
+    })
+
+    expect(home.url).toBe('/')
+    expect(about.url).toBe(collectionHref('pages', 'about'))
+  })
+})
+
 describe('site search index', () => {
   it('finds a product with a typo', () => {
     expect(titles('podii')[0]).toBe('Idli Podi')

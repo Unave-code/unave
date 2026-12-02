@@ -3,7 +3,7 @@ import type { SiteSearchGroups } from '@/search/groupHits'
 import { searchSite } from '@/search/siteIndex'
 import type { SiteSearchHit } from '@/search/siteIndex'
 import type { SiteSearchResponse, SiteSearchSuggestion } from '@/search/suggestion'
-import { SEARCH_MAX_LENGTH } from '@/utilities/productShelf'
+import { SEARCH_MAX_LENGTH } from '@/search/limits'
 
 /**
  * The search suggestions under the header box: GET /api/site-search?q=&limit=.

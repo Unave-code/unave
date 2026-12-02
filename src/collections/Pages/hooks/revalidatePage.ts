@@ -12,7 +12,10 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
   req: { payload, context },
 }) => {
   if (!context.disableRevalidate) {
-    refreshSiteSearch(payload)
+    /* Autosave writes drafts constantly, and a draft is never searchable. */
+    if (doc._status === 'published' || previousDoc?._status === 'published') {
+      refreshSiteSearch(payload)
+    }
 
     if (doc._status === 'published') {
       const path = doc.slug === 'home' ? '/' : `/${doc.slug}`

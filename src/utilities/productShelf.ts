@@ -27,7 +27,9 @@ export const SHELF_PER_PAGE = 12
 /* ------------------------------------------------------------------ search */
 
 /** The longest search a customer can make. Anything longer is trimmed, not refused. */
-export const SEARCH_MAX_LENGTH = 80
+import { SEARCH_MAX_LENGTH } from '@/search/limits'
+
+export { SEARCH_MAX_LENGTH }
 
 /* -------------------------------------------------------------------- sort */
 

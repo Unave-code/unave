@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useId, useRef, useState } from 'react'
 
+import { SEARCH_MAX_LENGTH } from '@/search/limits'
 import type { SiteSearchResponse, SiteSearchSuggestion } from '@/search/suggestion'
 import { cn } from '@/utilities/ui'
 
@@ -16,7 +17,7 @@ import { cn } from '@/utilities/ui'
  * With JavaScript, a pause of 150 ms in typing asks `/api/site-search` for up
  * to six matches. Each new request cancels the one before, and an answer that
  * arrives after a newer question is dropped, so the list always matches the
- * box. The server trims and caps the query, so the box does not have to.
+ * box. The query is trimmed and capped at the index's limit before it is sent.
  *
  * Focus never leaves the input: the arrow keys move a highlight through the
  * options (wrapping at both ends) and `aria-activedescendant` tells assistive
@@ -147,7 +148,7 @@ export const SearchSuggest: React.FC<Props> = ({ inputRef, label }) => {
     /* The highlight belonged to the old words: Enter now searches the new ones. */
     setActive(-1)
 
-    const q = next.trim()
+    const q = next.trim().slice(0, SEARCH_MAX_LENGTH)
     if (q.length < MIN_QUERY_LENGTH) {
       setResults(null)
       setStatus('')
