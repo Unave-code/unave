@@ -28,6 +28,19 @@ export const ProductPage: GlobalConfig = {
   },
   fields: [
     {
+      name: 'lowStockAt',
+      type: 'number',
+      label: 'Low stock warning',
+      defaultValue: 5,
+      min: 1,
+      required: true,
+      admin: {
+        description:
+          'A tracked product with fewer than this many left shows "Only N left" on its card and page.',
+        step: 1,
+      },
+    },
+    {
       name: 'planHowItWorks',
       type: 'textarea',
       label: 'How your plan works',

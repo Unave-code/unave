@@ -285,6 +285,11 @@ export interface Order {
   paymentState: 'paid' | 'cashDue' | 'collected' | 'cancelled';
   collectedBy?: (number | null) | User;
   cancelledAt?: string | null;
+  /**
+   * Ticked when an item ran out of stock while the customer was paying. Untick it once sorted.
+   */
+  stockShort?: boolean | null;
+  stockShortNote?: string | null;
   cashKey?: string | null;
   payment?: {
     method?: string | null;
@@ -479,6 +484,11 @@ export interface Product {
          * Optional. Must be higher than the price.
          */
         compareAtPrice?: number | null;
+        /**
+         * How many of this size are left.
+         */
+        stock?: number | null;
+        stockBaseline?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -500,6 +510,10 @@ export interface Product {
   components?:
     | {
         product?: (number | null) | Product;
+        /**
+         * Only for a product sold in sizes: type the size this combo uses, exactly as named on that product, for example 500 g.
+         */
+        size?: string | null;
         productTitleSnapshot?: string | null;
         durationDaysSnapshot?: number | null;
         durationLabel?: string | null;
@@ -531,9 +545,14 @@ export interface Product {
    */
   available?: boolean | null;
   /**
-   * How many are left. Empty means stock is not counted. At 0 the product shows Out of stock and cannot be added to the cart; under 5 it shows "Only N left". Orders do not lower this number, so update it by hand.
+   * On counts how many are left: orders lower the number and the product shows Out of stock at 0. Off sells without a limit.
+   */
+  trackStock?: boolean | null;
+  /**
+   * How many are left. Orders lower this number; at 0 the product shows Out of stock.
    */
   stock?: number | null;
+  stockBaseline?: number | null;
   /**
    * On puts this product on the homepage shelf first. Paused products are never shown there, and if fewer than four are featured the newest open products fill the rest.
    */
@@ -1937,6 +1956,8 @@ export interface OrdersSelect<T extends boolean = true> {
   paymentState?: T;
   collectedBy?: T;
   cancelledAt?: T;
+  stockShort?: T;
+  stockShortNote?: T;
   cashKey?: T;
   payment?:
     | T
@@ -2058,6 +2079,8 @@ export interface ProductsSelect<T extends boolean = true> {
         label?: T;
         price?: T;
         compareAtPrice?: T;
+        stock?: T;
+        stockBaseline?: T;
         id?: T;
       };
   price?: T;
@@ -2067,6 +2090,7 @@ export interface ProductsSelect<T extends boolean = true> {
     | T
     | {
         product?: T;
+        size?: T;
         productTitleSnapshot?: T;
         durationDaysSnapshot?: T;
         durationLabel?: T;
@@ -2078,7 +2102,9 @@ export interface ProductsSelect<T extends boolean = true> {
   audience?: T;
   slug?: T;
   available?: T;
+  trackStock?: T;
   stock?: T;
+  stockBaseline?: T;
   featured?: T;
   fromPrice?: T;
   updatedAt?: T;
@@ -3260,6 +3286,10 @@ export interface PaymentSetting {
 export interface ProductPage {
   id: number;
   /**
+   * A tracked product with fewer than this many left shows "Only N left" on its card and page.
+   */
+  lowStockAt: number;
+  /**
    * Shown on every meal plan’s page under the buy buttons. Write one step per line. A plan can replace this with its own text on the product. Leave empty to hide the box.
    */
   planHowItWorks?: string | null;
@@ -3567,6 +3597,7 @@ export interface PaymentSettingsSelect<T extends boolean = true> {
  * via the `definition` "product-page_select".
  */
 export interface ProductPageSelect<T extends boolean = true> {
+  lowStockAt?: T;
   planHowItWorks?: T;
   updatedAt?: T;
   createdAt?: T;

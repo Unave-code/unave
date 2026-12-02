@@ -2,8 +2,10 @@ import type { Field } from 'payload'
 
 import { PRODUCT_CATEGORY_VALUES } from '../../../utilities/productsCategoryCopy'
 import { hasComboItems } from '../../../utilities/productKind'
+import { isSingleItem } from '../../../utilities/productKind'
 import { autoProductSlug } from '../hooks/autoProductSlug'
-import type { PricingData } from './pricing'
+import { type PricingData, soldBySize } from './pricing'
+import { validateTrackedStock } from './stockValidation'
 
 /** The slug, the switches and the worked-out lead price, outside the tabs. */
 export const sidebarFields: Field[] = [
@@ -60,18 +62,40 @@ export const sidebarFields: Field[] = [
     },
   },
   {
+    name: 'trackStock',
+    label: 'Track stock',
+    type: 'checkbox',
+    defaultValue: false,
+    admin: {
+      condition: (data) => isSingleItem(data as PricingData),
+      description:
+        'On counts how many are left: orders lower the number and the product shows Out of stock at 0. Off sells without a limit.',
+      position: 'sidebar',
+    },
+  },
+  {
     name: 'stock',
     label: 'Stock',
     type: 'number',
     min: 0,
-    validate: (value: null | number | undefined) =>
-      value === null || value === undefined || Number.isInteger(value) || 'Enter a whole number.',
+    validate: (value: unknown, options: { data: PricingData & { trackStock?: boolean | null }; siblingData: unknown }) =>
+      soldBySize(options.data) ? true : validateTrackedStock(value, options),
     admin: {
-      description:
-        'How many are left. Empty means stock is not counted. At 0 the product shows Out of stock and cannot be added to the cart; under 5 it shows "Only N left". Orders do not lower this number, so update it by hand.',
+      condition: (data) =>
+        Boolean((data as { trackStock?: boolean | null })?.trackStock) &&
+        isSingleItem(data as PricingData) &&
+        !soldBySize(data as PricingData),
+      description: 'How many are left. Orders lower this number; at 0 the product shows Out of stock.',
       position: 'sidebar',
       step: 1,
     },
+  },
+  {
+    // Where the count stood when staff last typed it; the stock hooks use it
+    // to tell a hand edit from an order's change.
+    name: 'stockBaseline',
+    type: 'number',
+    admin: { hidden: true },
   },
   {
     name: 'featured',

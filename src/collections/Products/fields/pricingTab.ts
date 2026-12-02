@@ -3,6 +3,7 @@ import type { PayloadRequest, Tab } from 'payload'
 import { hasComboItems, isMealPlan, isSingleItem } from '../../../utilities/productKind'
 import { validateCompareAtPrice } from '../validateCompareAtPrice'
 import { type PricingData, soldBySize } from './pricing'
+import { validateComboSize, validateTrackedStock } from './stockValidation'
 
 /** What it costs: durations for a meal plan, one price or sizes for an item, the items inside a combo. */
 export const pricingTab: Tab = {
@@ -140,6 +141,24 @@ export const pricingTab: Tab = {
             },
           ],
         },
+        {
+          name: 'stock',
+          label: 'Stock',
+          type: 'number',
+          min: 0,
+          admin: {
+            condition: (data) => Boolean((data as { trackStock?: boolean | null })?.trackStock),
+            description: 'How many of this size are left.',
+            step: 1,
+          },
+          validate: (value: unknown, options: { data: { trackStock?: boolean | null }; siblingData: unknown }) =>
+            validateTrackedStock(value, options),
+        },
+        {
+          name: 'stockBaseline',
+          type: 'number',
+          admin: { hidden: true },
+        },
       ],
       validate: (value: unknown, { siblingData }: { siblingData: PricingData }) => {
         if (!isSingleItem(siblingData) || !Array.isArray(value)) return true
@@ -255,6 +274,16 @@ export const pricingTab: Tab = {
           filterOptions: {
             type: { equals: 'one-time' },
           },
+        },
+        {
+          name: 'size',
+          label: 'Size',
+          type: 'text',
+          admin: {
+            description:
+              'Only for a product sold in sizes: type the size this combo uses, exactly as named on that product, for example 500 g.',
+          },
+          validate: validateComboSize,
         },
         {
           name: 'productTitleSnapshot',

@@ -399,6 +399,24 @@ export const Orders: CollectionConfig = {
       label: 'Cancelled at',
     },
     {
+      // Set when stock ran out between paying and the order being written.
+      name: 'stockShort',
+      type: 'checkbox',
+      label: 'Needs attention',
+      defaultValue: false,
+      index: true,
+      admin: {
+        description: 'Ticked when an item ran out of stock while the customer was paying. Untick it once sorted.',
+        position: 'sidebar',
+      },
+    },
+    {
+      name: 'stockShortNote',
+      type: 'textarea',
+      label: 'What ran short',
+      admin: { position: 'sidebar', readOnly: true },
+    },
+    {
       // A key the checkout page makes once per visit: a second "Place order"
       // with the same key finds the first order instead of writing another.
       name: 'cashKey',
