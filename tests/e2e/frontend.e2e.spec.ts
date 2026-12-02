@@ -102,7 +102,7 @@ test.describe('Frontend', () => {
 
   test('the header search finds products on the shelf', async ({ page }) => {
     await page.goto('http://localhost:3000/')
-    const search = page.getByRole('search').getByRole('searchbox', { name: 'Search products' })
+    const search = page.getByRole('search').getByRole('combobox', { name: 'Search products' })
     await search.fill('podi')
     await search.press('Enter')
     await expect(page).toHaveURL(/\/products\?q=podi/)

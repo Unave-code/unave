@@ -18,6 +18,7 @@ import { MobileMenu } from './MobileMenu'
 import { HeaderNav } from './Nav'
 import { CartNavLink } from './Nav/CartNavLink'
 import { AnnouncementBar } from './AnnouncementBar'
+import { SearchSuggest } from './SearchSuggest'
 
 /** The header search box: one name for its label and placeholder (audit S3). */
 const HEADER_SEARCH_LABEL = 'Search products'
@@ -270,10 +271,11 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, fallbackWhatsa
             </nav>
 
             {/* A real GET form onto the products shelf, which already searches
-                titles and points, so it works with JavaScript off too. */}
+                titles and points, so it works with JavaScript off too. With it,
+                SearchSuggest opens live matches under the box. */}
             <form
               action="/products"
-              className="text-primary border-current/20 bg-current/[0.06] hover:border-current/40 focus-within:border-current/50 focus-within:ring-current/30 col-span-2 row-start-2 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-pill border px-4 transition-colors focus-within:ring-[3px] motion-reduce:transition-none md:col-span-1 md:col-start-2 md:row-start-1 md:max-w-md md:justify-self-center xl:order-3 xl:ml-auto xl:max-w-[18rem] xl:flex-1 2xl:max-w-xs"
+              className="text-primary border-current/20 bg-current/[0.06] relative hover:border-current/40 focus-within:border-current/50 focus-within:ring-current/30 col-span-2 row-start-2 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-pill border px-4 transition-colors focus-within:ring-[3px] motion-reduce:transition-none md:col-span-1 md:col-start-2 md:row-start-1 md:max-w-md md:justify-self-center xl:order-3 xl:ml-auto xl:max-w-[18rem] xl:flex-1 2xl:max-w-xs"
               method="get"
               role="search"
             >
@@ -282,17 +284,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, fallbackWhatsa
                 className="size-[18px] shrink-0 opacity-80"
                 strokeWidth={2.25}
               />
-              <input
-                aria-keyshortcuts="/"
-                aria-label={HEADER_SEARCH_LABEL}
-                className="placeholder:text-current/65 min-w-0 flex-1 bg-transparent text-sm font-medium caret-current outline-none autofill:[-webkit-text-fill-color:var(--primary)] autofill:[transition:background-color_0s_600000s] [&::-webkit-search-cancel-button]:hidden"
-                autoComplete="off"
-                enterKeyHint="search"
-                name="q"
-                placeholder={HEADER_SEARCH_LABEL}
-                ref={searchRef}
-                type="search"
-              />
+              <SearchSuggest inputRef={searchRef} label={HEADER_SEARCH_LABEL} />
             </form>
 
             <div className="col-start-2 row-start-1 flex items-center gap-2 justify-self-end md:col-start-3 xl:order-4">

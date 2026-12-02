@@ -2,6 +2,7 @@ import { groupHits } from '@/search/groupHits'
 import type { SiteSearchGroups } from '@/search/groupHits'
 import { searchSite } from '@/search/siteIndex'
 import type { SiteSearchHit } from '@/search/siteIndex'
+import type { SiteSearchResponse, SiteSearchSuggestion } from '@/search/suggestion'
 import { SEARCH_MAX_LENGTH } from '@/utilities/productShelf'
 
 /**
@@ -15,7 +16,7 @@ export const dynamic = 'force-dynamic'
 const DEFAULT_LIMIT = 6
 const MAX_LIMIT = 10
 
-const trimHit = (hit: SiteSearchHit) => ({
+const trimHit = (hit: SiteSearchHit): SiteSearchSuggestion => ({
   id: hit.id,
   image: hit.image,
   kind: hit.kind,
@@ -25,7 +26,7 @@ const trimHit = (hit: SiteSearchHit) => ({
 })
 
 const respond = (q: string, groups: SiteSearchGroups): Response => {
-  const body = {
+  const body: SiteSearchResponse = {
     groups: {
       articles: groups.articles.map(trimHit),
       mealPlans: groups.mealPlans.map(trimHit),
