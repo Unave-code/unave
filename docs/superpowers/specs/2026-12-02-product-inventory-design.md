@@ -130,8 +130,10 @@ on hand.
 
 ### What puts stock back
 
-- Cancelling a cash order (`transitionCashOrder` → 'cancelled') adds each line's qty back,
-  only when the conditional UPDATE actually moved the order (no double restore).
+- Cancelling a cash order (`transitionCashOrder` → 'cancelled') returns exactly what the order
+  recorded taking (`orders.stockTakenItems`, written when stock was lowered), only when the
+  conditional UPDATE actually moved the order (no double restore). Orders placed before this
+  feature recorded nothing and return nothing.
 - Refunds: no refund state exists; staff add stock back by hand.
 - Staff can edit any stock number at any time.
 
