@@ -1,5 +1,6 @@
 import { fetchAudiences } from '@/utilities/audiences'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import React from 'react'
 
 import { Breadcrumbs } from '@/components/Breadcrumbs'
@@ -9,6 +10,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { Faq } from '@/components/home/Faq'
 import { Section } from '@/components/home/Section'
 import { ProductShelf } from '@/components/Store/ProductShelf'
+import { Swoosh } from '@/components/Swoosh'
 import type { Footer } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { getLowStockAt } from '@/utilities/lowStockAt'
@@ -36,7 +38,15 @@ import {
   PRODUCTS_HERO_SUB,
   PRODUCTS_PAGE_DESCRIPTION,
   PRODUCTS_PAGE_TITLE,
+  SEARCH_CRUMB,
+  SEARCH_CTA_BROWSE,
+  SEARCH_HERO_EYEBROW,
+  SEARCH_HERO_HEADLINE,
+  SEARCH_OTHER_SHELVES,
+  searchHeroSub,
+  searchPageTitle,
 } from '@/utilities/productsCopy'
+import { cn } from '@/utilities/ui'
 
 /**
  * The products shelf (spec 0007, AC-1 and AC-2; design.md §6.19), laid out like
@@ -47,24 +57,36 @@ import {
  * live in the address. The header search lands here, so the filter bar appears
  * whenever a search or filter is active, and clearing it brings the tiles back
  * on their own.
+ *
+ * A search (`?q=`) opens like a category page without a photograph: the
+ * swoosh band, a Search breadcrumb, the query as the gold headline, how many
+ * products matched, and the other shelves under the grid.
  */
 export const dynamic = 'force-dynamic'
 
 const HEADER_IMAGE = '/images/hero-table.jpg'
 const FAQ_IMAGE = { alt: 'A home-style meal cooked in the UNAVE kitchen', src: '/images/category-healthy.jpg' }
 
-export const metadata: Metadata = {
-  description: PRODUCTS_PAGE_DESCRIPTION,
-  openGraph: mergeOpenGraph({
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<ShelfSearchParams>
+}): Promise<Metadata> {
+  const { q } = parseShelfState(await searchParams)
+
+  return {
     description: PRODUCTS_PAGE_DESCRIPTION,
-    title: PRODUCTS_PAGE_TITLE,
-    url: '/products',
-  }),
-  /* Hidden from search engines, in every view. Links are still followed, so
-     the product pages stay discoverable. Leave it crawlable in robots.txt: a
-     blocked page's noindex is never read. */
-  robots: { follow: true, index: false },
-  title: PRODUCTS_PAGE_TITLE,
+    openGraph: mergeOpenGraph({
+      description: PRODUCTS_PAGE_DESCRIPTION,
+      title: PRODUCTS_PAGE_TITLE,
+      url: '/products',
+    }),
+    /* Hidden from search engines, in every view. Links are still followed, so
+       the product pages stay discoverable. Leave it crawlable in robots.txt: a
+       blocked page's noindex is never read. */
+    robots: { follow: true, index: false },
+    title: q ? searchPageTitle(q) : PRODUCTS_PAGE_TITLE,
+  }
 }
 
 export default async function ProductsPage({
@@ -84,9 +106,11 @@ export default async function ProductsPage({
   const whatsapp = footer?.contact?.whatsapp ?? null
 
   const filtered = hasShelfFilters(state)
+  const query = state.q
   const crumbs = [
     { href: '/', label: 'Home' },
     { href: '/products', label: 'Products' },
+    ...(query ? [{ href: `/products?q=${encodeURIComponent(query)}`, label: SEARCH_CRUMB }] : []),
   ]
   const tiles: CategoryTile[] = [
     { current: !filtered, href: '/products', key: 'all', title: 'All' },
@@ -109,33 +133,49 @@ export default async function ProductsPage({
       />
 
       <Section
-        className="opening-band relative overflow-hidden bg-green-900 md:py-32"
-        image={{ priority: true, src: HEADER_IMAGE }}
+        className={cn('opening-band relative overflow-hidden bg-green-900', query ? 'md:py-20' : 'md:py-32')}
+        image={query ? undefined : { priority: true, src: HEADER_IMAGE }}
         tone="green"
       >
+        {query ? <Swoosh className="-top-40 -right-32 w-[42rem] text-gold-400/[0.08]" /> : null}
+
         <div className="relative max-w-[46rem]">
           <Breadcrumbs
             className="mb-4"
-            items={[crumbs[0], { label: crumbs[1].label }]}
+            items={crumbs.map((crumb, index) =>
+              index === crumbs.length - 1 ? { label: crumb.label } : crumb,
+            )}
             tone="onDark"
           />
 
           {/* The eyebrow sits inside the h1 so the heading names the page's query. */}
-          <h1 className="text-display text-balance">
-            <span className="text-eyebrow text-gold-400 mb-4 block uppercase">{PRODUCTS_HERO_EYEBROW}</span>
-            {PRODUCTS_HERO_HEADLINE}{' '}
-            <span className="text-gold-400 whitespace-nowrap italic">
-              {PRODUCTS_HERO_HEADLINE_ACCENT}
-            </span>
-          </h1>
+          {query ? (
+            <h1 className="text-display text-balance">
+              <span className="text-eyebrow text-gold-400 mb-4 block uppercase">{SEARCH_HERO_EYEBROW}</span>
+              {SEARCH_HERO_HEADLINE}{' '}
+              <span className="text-gold-400 break-words italic">“{query}”</span>
+            </h1>
+          ) : (
+            <h1 className="text-display text-balance">
+              <span className="text-eyebrow text-gold-400 mb-4 block uppercase">{PRODUCTS_HERO_EYEBROW}</span>
+              {PRODUCTS_HERO_HEADLINE}{' '}
+              <span className="text-gold-400 whitespace-nowrap italic">
+                {PRODUCTS_HERO_HEADLINE_ACCENT}
+              </span>
+            </h1>
+          )}
 
-          <p className="text-lead text-cream/85 mt-6 max-w-[52ch]">{PRODUCTS_HERO_SUB}</p>
+          <p className="text-lead text-cream/85 mt-6 max-w-[52ch]">
+            {query ? searchHeroSub(query, result.totalDocs) : PRODUCTS_HERO_SUB}
+          </p>
 
-          <div className="mt-8">
-            <Cta href="#products" variant="onDark">
-              {PRODUCTS_CTA_BROWSE}
-            </Cta>
-          </div>
+          {query && result.totalDocs === 0 ? null : (
+            <div className="mt-8">
+              <Cta href="#products" variant="onDark">
+                {query ? SEARCH_CTA_BROWSE : PRODUCTS_CTA_BROWSE}
+              </Cta>
+            </div>
+          )}
         </div>
       </Section>
 
@@ -153,6 +193,25 @@ export default async function ProductsPage({
           state={state}
           whatsapp={whatsapp}
         />
+
+        {query ? (
+          <div className="border-line mt-10 border-t pt-6">
+            <p className="text-body text-ink-600">
+              {SEARCH_OTHER_SHELVES}{' '}
+              {PRODUCT_CATEGORY_VALUES.map((value, index) => (
+                <React.Fragment key={value}>
+                  <Link
+                    className="text-green-700 font-bold underline hover:text-green-600 focus-visible:ring-[3px] focus-visible:ring-green-500 focus-visible:outline-none"
+                    href={productCategoryHref(value)}
+                  >
+                    {CATEGORY_LABEL[value]}
+                  </Link>
+                  {index < PRODUCT_CATEGORY_VALUES.length - 1 ? ' · ' : ''}
+                </React.Fragment>
+              ))}
+            </p>
+          </div>
+        ) : null}
       </Section>
 
       <Faq heading={PRODUCTS_FAQ_HEADING} image={FAQ_IMAGE} items={PRODUCTS_FAQ} />

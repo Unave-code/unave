@@ -21,6 +21,25 @@ export const PRODUCTS_HERO_SUB =
   'Buy UNAVE food online in Chennai: ready-to-eat meals, ready-to-cook food and fresh produce, all from our own kitchen. Add a single item or a weekly plan to your cart and pay once for the whole basket. No account needed to look around.'
 
 export const PRODUCTS_CTA_BROWSE = 'Browse the products'
+
+/**
+ * The words on a search of the shelf (`/products?q=`), which opens like a
+ * category page: the query is the headline and the lead line says how many
+ * products it found.
+ */
+export const SEARCH_CRUMB = 'Search'
+export const SEARCH_HERO_EYEBROW = 'Search results'
+export const SEARCH_HERO_HEADLINE = 'Results for'
+export const SEARCH_CTA_BROWSE = 'Browse the results'
+export const SEARCH_OTHER_SHELVES = 'Not quite what you need? Browse a whole shelf:'
+
+/** "Search results for “podi”"; the layout adds "| UNAVE". */
+export const searchPageTitle = (query: string): string => `Search results for “${query}”`
+
+export const searchHeroSub = (query: string, total: number): string =>
+  total === 0
+    ? `Nothing on the shelves matches “${query}” yet. Try a shorter word, or browse a whole range below. Still stuck? Message us on WhatsApp and we will tell you what the kitchen has.`
+    : `${total} product${total === 1 ? '' : 's'} match “${query}” by name or by what goes into ${total === 1 ? 'it' : 'them'}. Refine the search below; no account needed to look around.`
 export const PRODUCTS_CTA_MESSAGE = WHATSAPP_CTA_LABEL
 
 /**
