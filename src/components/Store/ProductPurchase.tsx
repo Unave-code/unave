@@ -65,7 +65,7 @@ export type ProductPurchaseProps = {
    * with its own price and old price, and the chosen size is the cart line.
    */
   sizes?: PurchaseSize[]
-  /** At or below this many left, a size reads "Only N left". */
+  /** With fewer than this many left, a size reads "Only N left". */
   lowStockAt?: number
   /** Where a plain form post returns to, so the shopper stays put. */
   returnPath?: string

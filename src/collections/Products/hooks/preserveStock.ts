@@ -36,6 +36,10 @@ export const preserveStockBeforeChange: CollectionBeforeChangeHook<Product> = ({
 }) => {
   if (operation !== 'update' || !originalDoc) return data
 
+  // `originalDoc` was read a few milliseconds before this write lands. An
+  // order that lowers stock inside that window is overwritten by the count read
+  // here; the window is tiny and accepted (spec 2026-12-02 product inventory).
+
   // A partial update that leaves stock out leaves it alone.
   if (untouched(data.stock, data.stockBaseline) && typeof originalDoc.stock === 'number') {
     data.stock = originalDoc.stock

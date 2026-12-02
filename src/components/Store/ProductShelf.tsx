@@ -50,7 +50,7 @@ export const ProductShelf: React.FC<{
    * any, the shelf is never empty and skips its empty state.
    */
   leading?: { key: string; node: React.ReactNode }[]
-  /** At or below this many left, a card says "Only N left". */
+  /** With fewer than this many left, a card says "Only N left". */
   lowStockAt?: number
   result: ShelfResult
   /** Category pages browse by subcategory tiles instead of the filter bar. */

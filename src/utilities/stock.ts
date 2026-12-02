@@ -1,6 +1,6 @@
 import type { Product } from '@/payload-types'
 
-/** At or below this many left, the site says "Only N left" unless the shop sets its own. */
+/** With fewer than this many left (and at least one), the site says "Only N left" unless the shop sets its own. */
 export const DEFAULT_LOW_STOCK_AT = 5
 
 type Stocked = Pick<Product, 'components' | 'sizes' | 'stock' | 'trackStock' | 'type'>

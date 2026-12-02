@@ -239,16 +239,23 @@ describe('the product card stock line', () => {
       type: 'combo',
     } as unknown as Product
     render(<ProductCard product={combo} />)
-    expect(screen.getAllByText('Out of stock').length).toBeGreaterThan(0)
+    // Once, on the photo pill: the note under the price does not repeat it.
+    expect(screen.getAllByText('Out of stock')).toHaveLength(1)
     expect(screen.queryByRole('button', { name: /add to cart/i })).toBeNull()
   })
 
   it('says Out of stock on a sized card only when every size is 0', () => {
     const { unmount } = render(<ProductCard product={sized(0, 0)} />)
-    expect(screen.getAllByText('Out of stock').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Out of stock')).toHaveLength(1)
     unmount()
     render(<ProductCard product={sized(0, 4)} />)
     expect(screen.queryByText('Out of stock')).toBeNull()
+    expect(screen.queryByText(/left|in stock/)).toBeNull()
+  })
+
+  it('says Out of stock once on a sold-out single item, on the photo pill', () => {
+    render(<ProductCard product={{ ...tracked, stock: 0 } as unknown as Product} />)
+    expect(screen.getAllByText('Out of stock')).toHaveLength(1)
     expect(screen.queryByText(/left|in stock/)).toBeNull()
   })
 })

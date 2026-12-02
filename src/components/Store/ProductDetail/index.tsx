@@ -68,7 +68,7 @@ export const ProductDetail: React.FC<{
   related?: Product[]
   /** The shared "How your plan works" lines, one step per line. */
   planHowItWorks?: null | string
-  /** At or below this many left, the page says "Only N left". */
+  /** With fewer than this many left, the page says "Only N left". */
   lowStockAt?: number
   whatsapp?: null | string
 }> = ({ lowStockAt = DEFAULT_LOW_STOCK_AT, planHowItWorks, product, related, whatsapp }) => {

@@ -70,7 +70,7 @@ const SAVE_PILL = 'rounded-pill bg-gold-100 px-2 py-0.5 text-[11px] font-bold te
  * and the name both open the product's page; only the name is a tab stop.
  */
 export const ProductCard: React.FC<{
-  /** At or below this many left, the card says "Only N left". */
+  /** With fewer than this many left, the card says "Only N left". */
   lowStockAt?: number
   product: Product
   /** Where a plain (no JavaScript) add to cart returns to. */
@@ -95,7 +95,14 @@ export const ProductCard: React.FC<{
   /* A combo reads its scarcest item and an unsized item its own count. A sized
      item says nothing until every size is gone, since each size has its own count. */
   const stockLeftNow = isCombo ? comboStockLeft(product) : itemStockLeft(product)
-  const stockNote = allSizesOut(product) ? 'Out of stock' : stockMessage(stockLeftNow, lowStockAt)
+  /* A sold-out card already says Out of stock on its photo pill; the note
+     under the price does not repeat it. */
+  const stockNote =
+    !isAvailable && outOfStock
+      ? null
+      : allSizesOut(product)
+        ? 'Out of stock'
+        : stockMessage(stockLeftNow, lowStockAt)
 
   const flatPrice =
     !isPlan && typeof product.price === 'number' && Number.isFinite(product.price) && product.price >= 1
