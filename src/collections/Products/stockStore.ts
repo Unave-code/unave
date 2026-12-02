@@ -140,25 +140,26 @@ const takeOne = async (db: Drizzle, need: StockNeed): Promise<'short' | 'skipped
 /**
  * Takes each need on its own (the online path: payment is already in). A need
  * with too little left is not lowered at all and comes back in `short`; the
- * rest are taken. Pass `opts.db` to run inside a transaction.
+ * rest are taken and come back in `taken` (a need that is not counted is in
+ * neither). Pass `opts.db` to run inside a transaction.
  */
 export const takeStock = async (
   payload: Payload,
   needs: StockNeed[],
   opts: { db?: Drizzle } = {},
-): Promise<{ short: StockNeed[] }> => {
+): Promise<{ short: StockNeed[]; taken: StockNeed[] }> => {
   const db = opts.db ?? adapter(payload).drizzle
   const short: StockNeed[] = []
-  let changed = false
+  const taken: StockNeed[] = []
 
   for (const need of needs) {
     const outcome = await takeOne(db, need)
     if (outcome === 'short') short.push(need)
-    if (outcome === 'taken') changed = true
+    if (outcome === 'taken') taken.push(need)
   }
 
-  if (changed) revalidateStock(payload)
-  return { short }
+  if (taken.length > 0) revalidateStock(payload)
+  return { short, taken }
 }
 
 /**
@@ -168,25 +169,26 @@ export const takeStock = async (
  * caller rolls back and the needs that did go through are undone with it.
  *
  * The `products` tag is cleared on success; a caller that commits later may
- * call `revalidateStock` again after the commit.
+ * call `revalidateStock` again after the commit. `taken` lists the needs that
+ * were lowered (a need that is not counted is skipped and left out).
  */
 export const takeAllOrNothing = async (
   payload: Payload,
   needs: StockNeed[],
   db: Drizzle,
-): Promise<{ ok: true }> => {
+): Promise<{ ok: true; taken: StockNeed[] }> => {
   const short: StockNeed[] = []
-  let changed = false
+  const taken: StockNeed[] = []
 
   for (const need of needs) {
     const outcome = await takeOne(db, need)
     if (outcome === 'short') short.push(need)
-    if (outcome === 'taken') changed = true
+    if (outcome === 'taken') taken.push(need)
   }
 
   if (short.length > 0) throw new StockShortError(short)
-  if (changed) revalidateStock(payload)
-  return { ok: true }
+  if (taken.length > 0) revalidateStock(payload)
+  return { ok: true, taken }
 }
 
 /** Puts needs back (a cancelled cash order). Counted rows only; nothing is capped. */

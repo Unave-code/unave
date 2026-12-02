@@ -61,6 +61,7 @@ import * as migration_20261130_090000_footer_fssai_number from './20261130_09000
 import * as migration_20261202_090000_product_stock from './20261202_090000_product_stock';
 import * as migration_20261202_100000_product_inventory from './20261202_100000_product_inventory';
 import * as migration_20261202_110000_order_stock_taken from './20261202_110000_order_stock_taken';
+import * as migration_20261202_120000_order_stock_taken_items from './20261202_120000_order_stock_taken_items';
 
 export const migrations = [
   {
@@ -377,5 +378,10 @@ export const migrations = [
     up: migration_20261202_110000_order_stock_taken.up,
     down: migration_20261202_110000_order_stock_taken.down,
     name: '20261202_110000_order_stock_taken',
+  },
+  {
+    up: migration_20261202_120000_order_stock_taken_items.up,
+    down: migration_20261202_120000_order_stock_taken_items.down,
+    name: '20261202_120000_order_stock_taken_items',
   },
 ];

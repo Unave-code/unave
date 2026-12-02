@@ -428,16 +428,18 @@ export const Orders: CollectionConfig = {
       admin: { position: 'sidebar', readOnly: true },
     },
     {
-      // Set when this order lowered stock, so cancelling it puts back only
-      // what it took (orders placed before stock tracking took nothing).
-      name: 'stockTaken',
-      type: 'checkbox',
+      // Exactly what this order lowered, one row per item and size
+      // ({ productId, sizeLabel, qty }), so cancelling it puts back what it
+      // took and nothing else, whatever tracking or combos say by then.
+      // Written only by the server (overrideAccess); empty on orders placed
+      // before stock was counted, which took nothing.
+      name: 'stockTakenItems',
+      type: 'json',
       access: {
         create: () => false,
         read: ({ req }) => hasStaffRole(req.user),
         update: () => false,
       },
-      defaultValue: false,
       admin: { hidden: true },
     },
     {

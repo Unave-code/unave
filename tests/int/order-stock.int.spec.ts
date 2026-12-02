@@ -180,7 +180,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('orders lower and restore stock'
       expect(result.recorded).toBe(true)
       expect(await stockOf(product.id)).toBe(3)
       expect(result.order?.stockShort ?? false).toBe(false)
-      expect(result.order?.stockTaken).toBe(true)
+      expect(result.order?.stockTakenItems).toEqual([{ productId: product.id, qty: 2, sizeLabel: null }])
     })
 
     it('lowers stock once when the same gateway order is recorded twice', async () => {
@@ -217,7 +217,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('orders lower and restore stock'
 
       expect(result.recorded).toBe(true)
       expect(result.order.paymentState).toBe('cashDue')
-      expect(result.order.stockTaken).toBe(true)
+      expect(result.order.stockTakenItems).toEqual([{ productId: product.id, qty: 2, sizeLabel: null }])
       expect(await stockOf(product.id)).toBe(3)
     })
 

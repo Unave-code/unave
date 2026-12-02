@@ -90,6 +90,32 @@ export const orderStockNeeds = async (
   return stockNeeds(needLines, products)
 }
 
+/** One row of `orders.stockTakenItems`: exactly what an order lowered. */
+export type StockTakenItem = { productId: number; qty: number; sizeLabel: null | string }
+
+/** What to store on an order for the needs it took. */
+export const stockTakenItems = (taken: readonly StockNeed[]): StockTakenItem[] =>
+  taken.map(({ productId, qty, sizeLabel }) => ({ productId, qty, sizeLabel }))
+
+/**
+ * The needs to put back for an order, read from its stored `stockTakenItems`.
+ * Anything malformed is skipped; an order that took nothing (or was placed
+ * before stock was counted) gives none.
+ */
+export const readStockTakenItems = (value: unknown): StockNeed[] => {
+  if (!Array.isArray(value)) return []
+
+  return value.flatMap((row): StockNeed[] => {
+    if (!row || typeof row !== 'object') return []
+    const { productId, qty, sizeLabel } = row as Record<string, unknown>
+    const id = Number(productId)
+    const amount = Number(qty)
+    if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(amount) || amount <= 0) return []
+    const label = typeof sizeLabel === 'string' && sizeLabel.trim() !== '' ? sizeLabel.trim() : null
+    return [{ productId: id, qty: amount, sizeLabel: label, title: '' }]
+  })
+}
+
 /** The note on a paid order that stock could not cover: one line per short item, size in brackets. */
 export const stockShortNote = (short: StockNeed[]): string =>
   short.map((need) => `${need.title} ×${need.qty}${need.sizeLabel ? ` (${need.sizeLabel})` : ''}`).join('\n')

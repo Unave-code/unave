@@ -6,9 +6,10 @@ import type { OrderPaymentDetails } from '@/utilities/razorpayPaymentDetails'
 
 import { deleteCheckoutIntent, type OrderIntent } from './intent'
 import { sendOrderMails } from './mail'
-import { orderStockNeeds, stockShortNote } from './orderStock'
+import { orderStockNeeds, stockShortNote, stockTakenItems } from './orderStock'
 import { takeStock } from '@/collections/Products/stockStore'
 import { errorMessage } from '@/utilities/errorMessage'
+import type { StockNeed } from '@/utilities/stock'
 
 /**
  * Writing the paid order, which happens exactly once (spec 0007).
@@ -44,41 +45,61 @@ const findByGatewayOrder = async (
 
 /**
  * Lowers stock for a paid order that was just written. Payment is already in,
- * so a shortfall never refuses the order: what stock covers is taken, the rest
- * is noted on the order for staff (`stockShort`), and nothing here throws.
+ * so a shortfall never refuses the order: what stock covers is taken and
+ * recorded (`stockTakenItems`), the rest is noted on the order for staff
+ * (`stockShort`), and nothing here throws.
  */
 const lowerPaidOrderStock = async (payload: Payload, order: Order, intent: OrderIntent): Promise<Order> => {
+  let short: StockNeed[]
+  let taken: StockNeed[]
+
   try {
     const needs = await orderStockNeeds(payload, intent.items)
     if (needs.length === 0) return order
-
-    const { short } = await takeStock(payload, needs)
-    const taken = needs.length > short.length
-
-    if (short.length > 0) {
-      payload.logger.warn({
-        msg: 'order_stock_short',
-        order: order.id,
-        short: short.map((need) => ({ product: need.productId, qty: need.qty, size: need.sizeLabel })),
-      })
-    }
-
-    if (!taken && short.length === 0) return order
-
-    return (await payload.update({
-      collection: 'orders',
-      data: {
-        ...(taken ? { stockTaken: true } : {}),
-        ...(short.length > 0 ? { stockShort: true, stockShortNote: stockShortNote(short) } : {}),
-      },
-      depth: 0,
-      id: order.id,
-      overrideAccess: true,
-    })) as Order
+    ;({ short, taken } = await takeStock(payload, needs))
   } catch (error) {
     payload.logger.error({ err: errorMessage(error), msg: 'order_stock_lower_failed', order: order.id })
     return order
   }
+
+  const shortLines = short.map((need) => ({ product: need.productId, qty: need.qty, size: need.sizeLabel }))
+
+  if (short.length > 0) {
+    payload.logger.warn({ msg: 'order_stock_short', order: order.id, short: shortLines })
+  }
+
+  if (taken.length === 0 && short.length === 0) return order
+
+  const data = {
+    ...(taken.length > 0 ? { stockTakenItems: stockTakenItems(taken) } : {}),
+    ...(short.length > 0 ? { stockShort: true, stockShortNote: stockShortNote(short) } : {}),
+  }
+
+  // The stock has moved; the flag must land or staff never hear of the
+  // shortage and a cancel cannot return what was taken. One retry, then log.
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      return (await payload.update({
+        collection: 'orders',
+        data,
+        depth: 0,
+        id: order.id,
+        overrideAccess: true,
+      })) as Order
+    } catch (error) {
+      if (attempt === 2) {
+        payload.logger.error({
+          err: errorMessage(error),
+          msg: 'order_stock_flag_failed',
+          order: order.id,
+          short: shortLines,
+          taken: stockTakenItems(taken),
+        })
+      }
+    }
+  }
+
+  return order
 }
 
 export type RecordOrderOptions = {

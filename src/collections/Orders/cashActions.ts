@@ -8,7 +8,7 @@ import { errorMessage } from '@/utilities/errorMessage'
 import { isSameOriginPost } from '@/utilities/formPost'
 
 import { CROSS_SITE, json } from './checkout'
-import { orderStockNeeds } from './orderStock'
+import { readStockTakenItems } from './orderStock'
 
 /**
  * Staff moving a cash order on (spec 2026-11-28 cash on delivery). Cash due
@@ -20,7 +20,8 @@ import { orderStockNeeds } from './orderStock'
  *
  * Cancelling puts the order's stock back (spec 2026-12-02 product inventory),
  * only when this call's UPDATE moved the row (so a second cancel restores
- * nothing) and the order took stock when it was placed (`stockTaken`).
+ * nothing), and exactly what the order recorded taking (`stockTakenItems`),
+ * never a recount from today's tracking or combo contents.
  */
 
 type Target = 'cancelled' | 'collected'
@@ -64,11 +65,13 @@ export const transitionCashOrder = async (
 
   if (changed.rows.length === 0) return { ok: false, status: 409 }
 
-  // Only an order that lowered stock puts any back; one placed before stock
-  // tracking took nothing. A cash order takes all its needs or none.
-  if (to === 'cancelled' && order.stockTaken === true) {
+  // Only what the order lowered goes back; one placed before stock tracking
+  // took nothing and stores nothing.
+  const taken = to === 'cancelled' ? readStockTakenItems(order.stockTakenItems) : []
+
+  if (taken.length > 0) {
     try {
-      await returnStock(payload, await orderStockNeeds(payload, order.items))
+      await returnStock(payload, taken)
     } catch (error) {
       // The order is cancelled either way; staff can correct the count by hand.
       payload.logger.error({ err: errorMessage(error), msg: 'cash_order_stock_return_failed', order: orderId })

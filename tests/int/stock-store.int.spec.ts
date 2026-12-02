@@ -82,7 +82,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('stock store', () => {
   it('takes from a counted item', async () => {
     const product = await item({ stock: 3, trackStock: true })
 
-    expect(await takeStock(payload, [need(product.id, 2)])).toEqual({ short: [] })
+    expect(await takeStock(payload, [need(product.id, 2)])).toMatchObject({ short: [] })
     expect((await read(product.id)).stock).toBe(1)
   })
 
@@ -90,7 +90,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('stock store', () => {
     const product = await item({ stock: 1, trackStock: true })
     const short = need(product.id, 5)
 
-    expect(await takeStock(payload, [short])).toEqual({ short: [short] })
+    expect(await takeStock(payload, [short])).toEqual({ short: [short], taken: [] })
     expect((await read(product.id)).stock).toBe(1)
   })
 
@@ -103,7 +103,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('stock store', () => {
       trackStock: true,
     })
 
-    expect(await takeStock(payload, [need(product.id, 1, '500 G ')])).toEqual({ short: [] })
+    expect(await takeStock(payload, [need(product.id, 1, '500 G ')])).toMatchObject({ short: [] })
     const after = await read(product.id)
     expect(after.sizes?.map((size) => size.stock)).toEqual([6, 3])
   })
@@ -111,7 +111,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('stock store', () => {
   it('leaves an untracked item alone without calling it short', async () => {
     const product = await item({ stock: 2, trackStock: false })
 
-    expect(await takeStock(payload, [need(product.id, 5)])).toEqual({ short: [] })
+    expect(await takeStock(payload, [need(product.id, 5)])).toMatchObject({ short: [] })
     expect((await read(product.id)).stock).toBe(2)
   })
 

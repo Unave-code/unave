@@ -59,7 +59,7 @@ describe('stock store SQL', () => {
   it('lowers an unsized count only when enough is left and the item is counted', async () => {
     const { payload, statements } = stubPayload(() => [{ id: 7 }])
 
-    expect(await takeStock(payload, [loose])).toEqual({ short: [] })
+    expect(await takeStock(payload, [loose])).toEqual({ short: [], taken: [loose] })
 
     const update = statements[0]
     expect(update).toContain('UPDATE "products"')
@@ -75,7 +75,7 @@ describe('stock store SQL', () => {
   it('lowers a size row by its label, case-insensitively, under a counted parent', async () => {
     const { payload, statements } = stubPayload(() => [{ id: 'row' }])
 
-    expect(await takeStock(payload, [sized])).toEqual({ short: [] })
+    expect(await takeStock(payload, [sized])).toEqual({ short: [], taken: [sized] })
 
     const update = statements[0]
     expect(update).toContain('UPDATE "products_sizes"')
@@ -88,14 +88,14 @@ describe('stock store SQL', () => {
   it('calls a need short when the update returns no row', async () => {
     const { payload } = stubPayload(() => [])
 
-    expect(await takeStock(payload, [loose, sized])).toEqual({ short: [loose, sized] })
+    expect(await takeStock(payload, [loose, sized])).toEqual({ short: [loose, sized], taken: [] })
     expect(revalidateTag).not.toHaveBeenCalled()
   })
 
   it('leaves an uncounted need alone: neither taken nor short', async () => {
     const { payload } = stubPayload((text) => (text.startsWith('UPDATE') ? [] : [{ untracked: true }]))
 
-    expect(await takeStock(payload, [loose])).toEqual({ short: [] })
+    expect(await takeStock(payload, [loose])).toEqual({ short: [], taken: [] })
     expect(revalidateTag).not.toHaveBeenCalled()
   })
 
@@ -103,7 +103,7 @@ describe('stock store SQL', () => {
     cache.fail = true
     const { payload } = stubPayload(() => [{ id: 7 }])
 
-    expect(await takeStock(payload, [loose])).toEqual({ short: [] })
+    expect(await takeStock(payload, [loose])).toEqual({ short: [], taken: [loose] })
     expect(revalidateTag).toHaveBeenCalledTimes(1)
     expect(payload.logger.warn).toHaveBeenCalledTimes(1)
   })
@@ -124,8 +124,22 @@ describe('stock store SQL', () => {
     const { payload } = stubPayload(() => [])
     const tx = { execute: vi.fn(async () => ({ rows: [{ id: 1 }] as unknown[] })) }
 
-    expect(await takeAllOrNothing(payload, [loose, sized], tx)).toEqual({ ok: true })
+    expect(await takeAllOrNothing(payload, [loose, sized], tx)).toEqual({ ok: true, taken: [loose, sized] })
     expect(tx.execute).toHaveBeenCalledTimes(2)
+  })
+
+  it('leaves a skipped (uncounted) need out of what an all-or-nothing take reports', async () => {
+    const { payload } = stubPayload(() => [])
+    const tx = {
+      execute: vi.fn(async (query: unknown) => {
+        const text = flat(query)
+        if (text.startsWith('UPDATE "products" ')) return { rows: [{ id: 7 }] as unknown[] }
+        if (text.startsWith('UPDATE')) return { rows: [] as unknown[] }
+        return { rows: [{ untracked: true }] as unknown[] }
+      }),
+    }
+
+    expect(await takeAllOrNothing(payload, [loose, sized], tx)).toEqual({ ok: true, taken: [loose] })
   })
 
   it('finds the transaction executor Payload keeps for a transaction id', async () => {
@@ -137,5 +151,19 @@ describe('stock store SQL', () => {
     expect(await txExecutor(payload, Promise.resolve('abc'))).toBe(tx)
     expect(await txExecutor(payload, 'missing')).toBeNull()
     expect(await txExecutor(payload, undefined)).toBeNull()
+  })
+
+  it('reads the executor from payload.db.sessions[id].db and fails safe when any part is missing', async () => {
+    const tx = { execute: vi.fn() }
+    const at = (db: unknown) => ({ db, logger: { warn: vi.fn() } }) as unknown as Payload
+
+    // Exactly where @payloadcms/db-postgres keeps an open transaction.
+    expect(await txExecutor(at({ drizzle: {}, sessions: { 7: { db: tx } } }), 7)).toBe(tx)
+    // Never the pool: no session map, no session, or a session without a handle is null.
+    expect(await txExecutor(at({ drizzle: { execute: vi.fn() } }), 7)).toBeNull()
+    expect(await txExecutor(at({ drizzle: {}, sessions: {} }), 7)).toBeNull()
+    expect(await txExecutor(at({ drizzle: {}, sessions: { 7: {} } }), 7)).toBeNull()
+    expect(await txExecutor(at({ drizzle: {}, sessions: { 7: undefined } }), 7)).toBeNull()
+    expect(await txExecutor(at({ drizzle: {}, sessions: { 7: { db: tx } } }), null)).toBeNull()
   })
 })

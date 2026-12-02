@@ -8,6 +8,7 @@ import {
   txExecutor,
 } from '@/collections/Products/stockStore'
 import type { CheckoutIntent, Order } from '@/payload-types'
+import type { StockNeed } from '@/utilities/stock'
 import { runAfterReply } from '@/utilities/afterReply'
 import { clearCartCookie } from '@/utilities/cart'
 import { errorMessage } from '@/utilities/errorMessage'
@@ -16,7 +17,7 @@ import { formatPaise } from '@/utilities/money'
 import { BASKET_CHANGED, json, prepareCheckout, type PreparedCheckout, STOCK_SHORT } from './checkout'
 import { readCheckoutIntent } from './intent'
 import { sendOrderMails } from './mail'
-import { lockOrder, orderStockNeeds } from './orderStock'
+import { lockOrder, orderStockNeeds, stockTakenItems } from './orderStock'
 import { orderCashSchema } from './schema'
 
 /**
@@ -85,11 +86,13 @@ export const recordCashOrder = async (
   }
 
   try {
+    let taken: StockNeed[] = []
+
     if (needs.length > 0) {
       const db = await txExecutor(payload, transactionID)
       // Never fall back to the pool: the take must roll back with the insert.
       if (!db) throw new Error('cash_order_transaction_unavailable')
-      await takeAllOrNothing(payload, needs, db)
+      ;({ taken } = await takeAllOrNothing(payload, needs, db))
     }
 
     const order = (await payload.create({
@@ -101,8 +104,8 @@ export const recordCashOrder = async (
         items: intent.items,
         paymentState: 'cashDue',
         paymentType: 'cash',
-        // takeAllOrNothing took every need or threw, so any need means stock was taken.
-        stockTaken: needs.length > 0,
+        // Exactly what was lowered, so a cancel returns this and nothing else.
+        ...(taken.length > 0 ? { stockTakenItems: stockTakenItems(taken) } : {}),
         subtotal: checkout.total,
         total: checkout.total,
       },
@@ -113,7 +116,7 @@ export const recordCashOrder = async (
 
     await payload.db.commitTransaction(transactionID)
     // The take cleared the cache before the commit; clear it again now the counts are real.
-    if (needs.length > 0) revalidateStock(payload)
+    if (taken.length > 0) revalidateStock(payload)
 
     return { order, recorded: true }
   } catch (error) {
