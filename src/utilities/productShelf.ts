@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import type { Where } from 'payload'
 
 import type { Product } from '@/payload-types'
+import { searchSite } from '@/search/siteIndex'
 import { PRODUCT_KIND_ORDER, type ProductKindValue } from '@/utilities/productsCopy'
 import { isProductCategory, type ProductCategoryValue } from '@/utilities/productsCategoryCopy'
 
@@ -203,6 +204,7 @@ export const shelfWhere = (
   state: ShelfState,
   fixedCategory?: ProductCategoryValue,
   subcategoryId?: number,
+  matchedIds?: number[],
 ): Where => {
   /* A paused product (Available off) is left off the site altogether. */
   const and: Where[] = [{ available: { equals: true } }]
@@ -215,14 +217,12 @@ export const shelfWhere = (
   if (state.from !== null) and.push({ fromPrice: { greater_than_equal: state.from * 100 } })
   if (state.to !== null) and.push({ fromPrice: { less_than_equal: state.to * 100 } })
 
-  /* The words search the product's name and its points. The description is a
-     rich text column and Postgres cannot pattern match it without raw SQL, so
-     the field says "name or a point" rather than promising more. */
-  if (state.q) {
-    and.push({
-      or: [{ title: { like: state.q } }, { 'points.point': { like: state.q } }],
-    })
-  }
+  /* The words are not matched by the database. The site search index finds the
+     products (forgiving of typos, reading the name, points, description,
+     category and audience) and hands their ids here, so the database only
+     applies the rest of the filters to those ids. An empty list matches
+     nothing. */
+  if (state.q) and.push({ id: { in: matchedIds ?? [] } })
 
   return { and }
 }
@@ -256,12 +256,53 @@ export const fetchProductShelf = async (
     subcategoryId = match.id
   }
 
+  /* A search asks the index which products it means, best match first. */
+  let rank: number[] | undefined
+
+  if (state.q) {
+    const hits = await searchSite(state.q, { kinds: ['product'], limit: 200 })
+
+    rank = hits.map((hit) => hit.dbId)
+
+    if (rank.length === 0) return { docs: [], page: 1, totalDocs: 0, totalPages: 0 }
+  }
+
+  const where = shelfWhere(state, fixedCategory, subcategoryId, rank)
+
+  /* With no sort chosen, a search reads best match first, which only the index
+     knows. So the database returns every product that passed the filters (the
+     index caps a search at 200) and the shelf orders and pages them itself. An
+     explicit sort is the customer's choice and uses the normal paged query. */
+  if (rank && state.sort === 'newest') {
+    const all = await payload.find({
+      collection: 'products',
+      depth: 1,
+      pagination: false,
+      where,
+    })
+    const position = new Map(rank.map((id, index) => [id, index]))
+    const ordered = (all.docs as Product[]).sort(
+      (a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0),
+    )
+    const totalDocs = ordered.length
+    const totalPages = Math.ceil(totalDocs / SHELF_PER_PAGE)
+    /* A page past the end steps back to the last real one, as below. */
+    const page = Math.max(1, Math.min(state.page, totalPages))
+
+    return {
+      docs: ordered.slice((page - 1) * SHELF_PER_PAGE, page * SHELF_PER_PAGE),
+      page,
+      totalDocs,
+      totalPages,
+    }
+  }
+
   const query = {
     collection: 'products' as const,
     depth: 1 as const,
     limit: SHELF_PER_PAGE,
     sort: SHELF_SORT_QUERY[state.sort],
-    where: shelfWhere(state, fixedCategory, subcategoryId),
+    where,
   }
 
   let result = await payload.find({ ...query, page: state.page })

@@ -10,6 +10,9 @@ import { JsonLd } from '@/components/JsonLd'
 import { Faq } from '@/components/home/Faq'
 import { Section } from '@/components/home/Section'
 import { ProductShelf } from '@/components/Store/ProductShelf'
+import { SearchMoreResults } from '@/components/Store/SearchMoreResults'
+import { groupHits } from '@/search/groupHits'
+import { searchSite } from '@/search/siteIndex'
 import type { Footer } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { getLowStockAt } from '@/utilities/lowStockAt'
@@ -95,11 +98,16 @@ export default async function ProductsPage({
 }) {
   const state = parseShelfState(await searchParams)
 
-  const [result, audiences, lowStockAt] = await Promise.all([
+  const [result, audiences, lowStockAt, more] = await Promise.all([
     fetchProductShelf(state),
     fetchAudiences(),
     getLowStockAt(),
+    /* A search also looks for meal plans, posts and pages, shown under the grid. */
+    state.q
+      ? searchSite(state.q, { kinds: ['mealPlan', 'post', 'page'], limit: 6 })
+      : Promise.resolve([]),
   ])
+  const moreGroups = groupHits(more, 6)
 
   const footer = (await getCachedGlobal('footer', 1)()) as Footer | null
   const whatsapp = footer?.contact?.whatsapp ?? null
@@ -190,6 +198,8 @@ export default async function ProductsPage({
           state={state}
           whatsapp={whatsapp}
         />
+
+        {query ? <SearchMoreResults groups={moreGroups} /> : null}
 
         {query ? (
           <div className="border-line mt-10 border-t pt-6">

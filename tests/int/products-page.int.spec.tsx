@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@/utilities/audiences', () => ({ fetchAudiences: async () => [] }))
 vi.mock('@/utilities/getGlobals', () => ({ getCachedGlobal: () => async () => null }))
 let mockTotal = 0
+let mockMore: unknown[] = []
+vi.mock('@/search/siteIndex', () => ({ searchSite: async () => mockMore }))
 vi.mock('@/utilities/productShelf', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/utilities/productShelf')>()),
   fetchProductShelf: async () => ({ docs: [], page: 1, totalDocs: mockTotal, totalPages: 1 }),
@@ -26,6 +28,7 @@ describe('the products page', () => {
   afterEach(() => {
     cleanup()
     mockTotal = 0
+    mockMore = []
   })
 
   it('stays out of search results while its links are followed', async () => {
@@ -73,6 +76,30 @@ describe('the products page', () => {
     expect(screen.getByRole('link', { name: 'Fresh from produce' }).getAttribute('href')).toBe(
       '/products/fresh-from-produce',
     )
+  })
+
+  it('shows meal plan and article matches under the grid', async () => {
+    mockMore = [
+      { dbId: 1, kind: 'mealPlan', title: 'Weekly millet plan', url: '/meal-plans/millet' },
+      { dbId: 2, kind: 'post', title: 'Why podi lasts', url: '/posts/podi' },
+    ]
+    await open({ q: 'podi' })
+
+    expect(screen.getByRole('heading', { name: 'Meal plans that match' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Weekly millet plan/ }).getAttribute('href')).toBe(
+      '/meal-plans/millet',
+    )
+    expect(screen.getByRole('heading', { name: 'From the blog and pages' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Why podi lasts/ }).getAttribute('href')).toBe(
+      '/posts/podi',
+    )
+  })
+
+  it('renders no extra sections when none match', async () => {
+    await open({ q: 'podi' })
+
+    expect(screen.queryByRole('heading', { name: 'Meal plans that match' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'From the blog and pages' })).toBeNull()
   })
 
   it('says plainly when a search finds nothing, with no button to an empty grid', async () => {

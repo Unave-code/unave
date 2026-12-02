@@ -16,6 +16,9 @@ import {
 } from '@/utilities/productShelf'
 
 const payloadFind = vi.hoisted(() => vi.fn())
+const searchSite = vi.hoisted(() => vi.fn())
+
+vi.mock('@/search/siteIndex', () => ({ searchSite }))
 
 vi.mock('payload', async (importOriginal) => {
   const actual = await importOriginal<typeof import('payload')>()
@@ -50,6 +53,7 @@ vi.mock('next/image', () => ({
 afterEach(() => {
   cleanup()
   payloadFind.mockReset()
+  searchSite.mockReset()
 })
 
 const renderControls = (
@@ -250,12 +254,15 @@ describe('the query the shelf reads by', () => {
     })
   })
 
-  it('searches the name and the points, because the description is rich text', () => {
-    expect(shelfWhere({ ...EMPTY_SHELF, q: 'dal' })).toEqual({
-      and: [
-        { available: { equals: true } },
-        { or: [{ title: { like: 'dal' } }, { 'points.point': { like: 'dal' } }] },
-      ],
+  it('searches by the ids the site index matched, not by a like clause', () => {
+    expect(shelfWhere({ ...EMPTY_SHELF, q: 'dal' }, undefined, undefined, [3, 1])).toEqual({
+      and: [{ available: { equals: true } }, { id: { in: [3, 1] } }],
+    })
+  })
+
+  it('matches nothing when the index matched nothing', () => {
+    expect(shelfWhere({ ...EMPTY_SHELF, q: 'dal' }, undefined, undefined, [])).toEqual({
+      and: [{ available: { equals: true } }, { id: { in: [] } }],
     })
   })
 
@@ -326,6 +333,83 @@ describe('fetching a subcategory shelf', () => {
         },
       }),
     )
+  })
+})
+
+describe('searching the shelf through the index', () => {
+  const hit = (dbId: number) => ({ dbId, kind: 'product' })
+
+  it('searches through the index', async () => {
+    searchSite.mockResolvedValue([hit(3), hit(1)])
+    payloadFind.mockResolvedValue({ docs: [] })
+
+    await fetchProductShelf({ ...EMPTY_SHELF, q: 'podii' })
+
+    expect(searchSite).toHaveBeenCalledWith('podii', { kinds: ['product'], limit: 200 })
+    const { where } = payloadFind.mock.calls[0][0]
+    expect(where.and).toContainEqual({ id: { in: [3, 1] } })
+    expect(JSON.stringify(where)).not.toContain('like')
+  })
+
+  it('orders by relevance on the default sort', async () => {
+    searchSite.mockResolvedValue([hit(3), hit(1)])
+    payloadFind.mockResolvedValue({ docs: [{ id: 1 }, { id: 3 }] })
+
+    const result = await fetchProductShelf({ ...EMPTY_SHELF, q: 'podi' })
+
+    expect(result.docs.map((doc) => doc.id)).toEqual([3, 1])
+    expect(result).toMatchObject({ page: 1, totalDocs: 2, totalPages: 1 })
+    expect(payloadFind.mock.calls[0][0].pagination).toBe(false)
+  })
+
+  it('pages the ranked list itself and steps back from a page past the end', async () => {
+    const ids = Array.from({ length: 14 }, (_, i) => i + 1)
+
+    searchSite.mockResolvedValue(ids.map(hit))
+    payloadFind.mockResolvedValue({ docs: [...ids].reverse().map((id) => ({ id })) })
+
+    const result = await fetchProductShelf({ ...EMPTY_SHELF, page: 9, q: 'podi' })
+
+    expect(result.page).toBe(2)
+    expect(result.totalPages).toBe(2)
+    expect(result.docs.map((doc) => doc.id)).toEqual([13, 14])
+  })
+
+  it('keeps an explicit sort', async () => {
+    searchSite.mockResolvedValue([hit(3), hit(1)])
+    payloadFind.mockResolvedValue({ docs: [], page: 1, totalDocs: 0, totalPages: 0 })
+
+    await fetchProductShelf({ ...EMPTY_SHELF, page: 2, q: 'podi', sort: 'price-asc' })
+
+    expect(payloadFind).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 2, sort: ['fromPrice', '-createdAt'] }),
+    )
+  })
+
+  it('keeps filters with q', async () => {
+    searchSite.mockResolvedValue([hit(3)])
+    payloadFind.mockResolvedValue({ docs: [] })
+
+    await fetchProductShelf({ ...EMPTY_SHELF, category: 'ready-to-eat', q: 'podi' })
+
+    expect(payloadFind.mock.calls[0][0].where.and).toEqual(
+      expect.arrayContaining([
+        { category: { equals: 'ready-to-eat' } },
+        { id: { in: [3] } },
+      ]),
+    )
+  })
+
+  it('returns an empty shelf without a query when the index matches nothing', async () => {
+    searchSite.mockResolvedValue([])
+
+    await expect(fetchProductShelf({ ...EMPTY_SHELF, q: 'zzzz' })).resolves.toEqual({
+      docs: [],
+      page: 1,
+      totalDocs: 0,
+      totalPages: 0,
+    })
+    expect(payloadFind).not.toHaveBeenCalled()
   })
 })
 

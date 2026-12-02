@@ -31,6 +31,9 @@ export const SEARCH_CRUMB = 'Search'
 export const SEARCH_HERO_EYEBROW = 'Search results'
 export const SEARCH_HERO_HEADLINE = 'Results for'
 export const SEARCH_CTA_BROWSE = 'Browse the results'
+export const SEARCH_MEAL_PLANS_HEADING = 'Meal plans that match'
+export const SEARCH_ARTICLES_HEADING = 'From the blog and pages'
+export const SEARCH_KIND_LABEL = { mealPlan: 'Meal plan', page: 'Page', post: 'Blog post' } as const
 export const SEARCH_OTHER_SHELVES = 'Not quite what you need? Browse a whole shelf:'
 
 /** "Search results for “podi”"; the layout adds "| UNAVE". */
