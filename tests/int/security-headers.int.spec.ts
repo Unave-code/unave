@@ -10,7 +10,7 @@ describe('script policy', () => {
 
   it('names the outside script hosts the site loads and no wildcard', () => {
     expect(scriptPolicy.value).toBe(
-      "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://challenges.cloudflare.com",
+      "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://challenges.cloudflare.com https://www.googletagmanager.com",
     )
   })
 })

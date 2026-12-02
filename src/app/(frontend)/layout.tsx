@@ -1,3 +1,4 @@
+import { GoogleTagManager } from '@next/third-parties/google'
 import type { Metadata, Viewport } from 'next'
 
 import { cn } from '@/utilities/ui'
@@ -16,6 +17,10 @@ import { readDeliveryAreas } from '@/utilities/deliveryArea'
 import { kitchenJsonLd, organizationJsonLd, websiteJsonLd } from '@/utilities/structuredData'
 
 import { fraunces, inter } from './fonts'
+
+/** The site's Google Tag Manager container. Tags, GA4 and the rest are set up
+    in GTM itself, not in code. Production only, so local runs never send hits. */
+const GTM_ID = 'GTM-MQLB779W'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // The kitchen's contact details for the site-wide structured data. A failed
@@ -40,6 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             Each page adds its own nodes (WebPage, FAQ, breadcrumb) in its body. */}
         <JsonLd data={[organizationJsonLd(), websiteJsonLd(), kitchenJsonLd(footer?.contact, areaNames)]} />
       </head>
+      {process.env.NODE_ENV === 'production' && <GoogleTagManager gtmId={GTM_ID} />}
       <body>
         <Providers>{children}</Providers>
       </body>
