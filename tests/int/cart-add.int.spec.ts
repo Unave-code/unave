@@ -128,3 +128,77 @@ describe('Buy now from the featured-product card', () => {
     expect(response.headers.get('location')).toBe('/cart?notice=duplicate')
   })
 })
+
+describe('Counted stock', () => {
+  const cookieLines = (response: Response) => {
+    const value = response.headers
+      .getSetCookie()
+      .find((entry) => entry.startsWith('unave-cart='))
+      ?.split(';')[0]
+      ?.slice('unave-cart='.length)
+    return value ? JSON.parse(decodeURIComponent(value)) : null
+  }
+
+  const counted = { ...oneTimeProduct, stock: 2, trackStock: true }
+
+  it('caps the quantity to what is left and shows the stock notice', async () => {
+    payloadFind.mockResolvedValue({ docs: [counted] })
+
+    const response = await post({ duration: ONE_TIME_DURATION, product: 'rice-box', qty: '3' })
+
+    expect(response.headers.get('location')).toBe('/cart?notice=stock')
+    expect(cookieLines(response)).toEqual([{ duration: ONE_TIME_DURATION, product: 'rice-box', qty: 2 }])
+  })
+
+  it('counts what is already in the cart for the same line', async () => {
+    payloadFind.mockResolvedValue({ docs: [counted] })
+
+    const response = await post({ duration: ONE_TIME_DURATION, product: 'rice-box', qty: '2' }, [
+      { duration: ONE_TIME_DURATION, product: 'rice-box', qty: 1 },
+    ])
+
+    expect(response.headers.get('location')).toBe('/cart?notice=stock')
+    expect(cookieLines(response)).toEqual([{ duration: ONE_TIME_DURATION, product: 'rice-box', qty: 2 }])
+  })
+
+  it('adds nothing when none are left', async () => {
+    // One size sold out while another still has stock, so the product stays on sale.
+    payloadFind.mockResolvedValue({
+      docs: [
+        {
+          ...counted,
+          sizes: [
+            { label: 'Small', price: 4000, stock: 0 },
+            { label: 'Large', price: 5000, stock: 3 },
+          ],
+          stock: undefined,
+        },
+      ],
+    })
+
+    const response = await post({ duration: 'Small', product: 'rice-box' })
+
+    expect(response.headers.get('location')).toBe('/cart?notice=stock')
+    expect(response.headers.getSetCookie()).toHaveLength(0)
+  })
+
+  it('caps a sized product by the size chosen', async () => {
+    payloadFind.mockResolvedValue({
+      docs: [{ ...counted, sizes: [{ label: 'Large', price: 5000, stock: 1 }], stock: undefined }],
+    })
+
+    const response = await post({ duration: 'large', product: 'rice-box', qty: '4' })
+
+    expect(response.headers.get('location')).toBe('/cart?notice=stock')
+    expect(cookieLines(response)).toEqual([{ duration: 'Large', product: 'rice-box', qty: 1 }])
+  })
+
+  it('leaves an untracked product alone', async () => {
+    payloadFind.mockResolvedValue({ docs: [{ ...oneTimeProduct, stock: 1 }] })
+
+    const response = await post({ duration: ONE_TIME_DURATION, product: 'rice-box', qty: '3', return: '/products' })
+
+    expect(response.headers.get('location')).toBe('/products')
+    expect(cookieLines(response)).toEqual([{ duration: ONE_TIME_DURATION, product: 'rice-box', qty: 3 }])
+  })
+})

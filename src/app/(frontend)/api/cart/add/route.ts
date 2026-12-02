@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 
 import {
   addCartLine,
+  cartLineKey,
   addOneTimeCartLine,
   cartCookie,
   ONE_TIME_DURATION,
@@ -11,6 +12,7 @@ import {
 import { cleanAddonIds, pickAddons } from '@/utilities/addons'
 import { productDuration, productSize, productSizes } from '@/utilities/cartLines'
 import { isProductSellable } from '@/utilities/combos'
+import { comboStockLeft, itemStockLeft } from '@/utilities/stock'
 import { isSameOriginRequest, safeReturnPath, seeOther } from '@/utilities/formPost'
 
 /**
@@ -35,7 +37,7 @@ export const dynamic = 'force-dynamic'
 
 const back = (path: string, cookies: string[] = []): Response => seeOther(path, cookies)
 
-const noticeBack = (reason: 'duplicate' | 'full' | 'quantity'): Response =>
+const noticeBack = (reason: 'duplicate' | 'full' | 'quantity' | 'stock'): Response =>
   back(`/cart?notice=${reason}`)
 
 export async function POST(request: Request): Promise<Response> {
@@ -94,20 +96,35 @@ export async function POST(request: Request): Promise<Response> {
     if (pickAddons(product, addonIds) === null) return back('/cart?notice=changed')
 
     // The product page's stepper may send a quantity; the card never does.
-    const qty = Number.parseInt(String(form.get('qty') ?? '1'), 10)
-    const result = addOneTimeCartLine(
-      cart,
-      product.slug,
-      Number.isFinite(qty) ? qty : 1,
-      size?.label ?? ONE_TIME_DURATION,
-      addonIds,
-    )
+    let qty = Number.parseInt(String(form.get('qty') ?? '1'), 10)
+    if (!Number.isFinite(qty)) qty = 1
+    const lineLabel = size?.label ?? ONE_TIME_DURATION
+
+    /* Counted stock caps what the line may reach: what is already in the cart
+       for this same line plus this add stays within what is left. */
+    const left =
+      product.type === 'combo' ? comboStockLeft(product) : itemStockLeft(product, size?.label ?? null)
+    let capped = false
+
+    if (left !== null) {
+      const key = cartLineKey({ addons: addonIds, duration: lineLabel, product: product.slug })
+      const inCart = cart.find((line) => cartLineKey(line) === key)?.qty ?? 0
+      const room = left - inCart
+
+      if (room <= 0) return noticeBack('stock')
+      if (qty > room) {
+        qty = room
+        capped = true
+      }
+    }
+
+    const result = addOneTimeCartLine(cart, product.slug, qty, lineLabel, addonIds)
 
     if (!result.ok) {
       return buyNow && result.reason === 'quantity' ? back(returnPath) : noticeBack(result.reason)
     }
 
-    return back(returnPath, [cartCookie(result.lines)])
+    return back(capped ? '/cart?notice=stock' : returnPath, [cartCookie(result.lines)])
   }
 
   // A meal plan prices by duration and takes no add-ons.

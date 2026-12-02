@@ -6,6 +6,7 @@ import type { Product } from '@/payload-types'
 import { pickAddons, type ProductAddon } from './addons'
 import type { CartLine } from './cart'
 import { cartLineKey, lineAddons, ONE_TIME_DURATION } from './cart'
+import { comboStockLeft, itemStockLeft } from './stock'
 import { comboComponents, isProductSellable, type ComboComponentSnapshot } from './combos'
 import {
   decodePlanSelection,
@@ -69,6 +70,8 @@ export type ResolvedCartLine = {
   size?: null | string
   slug: string
   stale: boolean
+  /** How many are left of what the line names, or null when stock is not counted. */
+  stockLeft: null | number
   /** What the record says the product is. A line with no record reads as a plan. */
   type: 'combo' | 'one-time' | 'plan'
 }
@@ -195,6 +198,7 @@ export const resolveCartLines = async ({
         size: null,
         slug: line.product,
         stale: !priced,
+        stockLeft: null,
         type: 'plan',
       }
     }
@@ -262,6 +266,13 @@ export const resolveCartLines = async ({
       size: size?.label ?? null,
       slug: line.product,
       stale: reason !== null,
+      stockLeft: !product
+        ? null
+        : type === 'combo'
+          ? comboStockLeft(product)
+          : type === 'one-time'
+            ? itemStockLeft(product, size?.label ?? null)
+            : null,
       type,
     }
   })

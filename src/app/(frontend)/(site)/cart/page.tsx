@@ -163,6 +163,12 @@ export default async function CartPage({
                         <p className="text-ink-600 mt-0.5 text-sm">With: {addonsLabel(line.addons)}</p>
                       ) : null}
 
+                      {!line.stale && line.stockLeft !== null && line.qty >= line.stockLeft ? (
+                        <p className="text-warning mt-2 text-sm font-semibold">
+                          {line.stockLeft === 0 ? 'Out of stock' : `Only ${line.stockLeft} left`}
+                        </p>
+                      ) : null}
+
                       {line.stale ? (
                         <p className="text-gold-600 mt-2 inline-flex items-center gap-1.5 text-sm font-semibold">
                           <TriangleAlert aria-hidden="true" className="size-4" strokeWidth={2} />
@@ -211,7 +217,7 @@ export default async function CartPage({
                             <button
                               aria-label={`${CART_QUANTITY_ADD_ONE} ${line.productTitle}`}
                               className={STEPPER_BUTTON}
-                              disabled={line.qty >= CART_MAX_QTY}
+                              disabled={line.qty >= CART_MAX_QTY || (line.stockLeft !== null && line.qty >= line.stockLeft)}
                               name="delta"
                               type="submit"
                               value="1"

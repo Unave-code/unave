@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 import { vi } from 'vitest'
 
 import type { Order, Product } from '@/payload-types'
+import { ONE_TIME_DURATION } from '@/utilities/cart'
 
 /**
  * Customers and orders for the cash-on-delivery suites. Each suite passes its
@@ -137,7 +138,7 @@ let ipCounter = 0
 export const endpointRequest = (
   payload: Payload,
   body: unknown,
-  options: { cart?: Product[]; crossSite?: boolean; token?: string; user?: unknown } = {},
+  options: { cart?: Product[]; crossSite?: boolean; qty?: number; token?: string; user?: unknown } = {},
 ) => {
   const headers = new Headers()
   headers.set('x-forwarded-for', `198.51.100.${(ipCounter = (ipCounter % 250) + 1)}`)
@@ -146,8 +147,9 @@ export const endpointRequest = (
   if (options.token) cookies.push(`unave-customer=${options.token}`)
   if (options.cart) {
     const lines = options.cart.map((product) => ({
-      duration: product.durations?.[0]?.label ?? '',
+      duration: product.durations?.[0]?.label ?? (product.type === 'one-time' ? ONE_TIME_DURATION : ''),
       product: product.slug,
+      ...(options.qty ? { qty: options.qty } : {}),
     }))
     cookies.push(`unave-cart=${encodeURIComponent(JSON.stringify(lines))}`)
   }

@@ -58,11 +58,15 @@ export const CART_NOTICE_CHANGED =
 export const CART_NOTICE_GENERIC =
   'That could not be added to your cart. Please pick a product from the products page.'
 
+export const CART_NOTICE_STOCK =
+  'We have fewer of that left than you asked for, so the cart holds what is left. Message the kitchen if you need more.'
+
 export const CART_NOTICES: Record<string, string> = {
   changed: CART_NOTICE_CHANGED,
   duplicate: CART_NOTICE_DUPLICATE,
   full: CART_NOTICE_FULL,
   paused: CART_NOTICE_PAUSED,
+  stock: CART_NOTICE_STOCK,
   quantity: CART_NOTICE_QUANTITY,
   unknown: CART_NOTICE_UNKNOWN,
 }

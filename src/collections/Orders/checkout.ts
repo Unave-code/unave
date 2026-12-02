@@ -1,8 +1,9 @@
-import type { PayloadRequest } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 import type { z } from 'zod'
 
 import { authenticateCustomerToken } from '@/auth/customerSession'
-import type { CheckoutIntent, Customer } from '@/payload-types'
+import { checkStock } from '@/collections/Products/stockStore'
+import type { CheckoutIntent, Customer, Product } from '@/payload-types'
 import {
   CART_COOKIE,
   CART_MAX_LINES,
@@ -11,12 +12,13 @@ import {
   normalizeCartLines,
   parseCartEntries,
 } from '@/utilities/cart'
-import { resolveCartLines } from '@/utilities/cartLines'
+import { type ResolvedCartLine, resolveCartLines } from '@/utilities/cartLines'
 import { CUSTOMER_SESSION_COOKIE, readCookie } from '@/utilities/customerSession'
 import { deliveryCheck } from '@/utilities/deliveryArea'
 import { CHECKOUT_PINCODE_NOT_SERVED } from '@/utilities/deliveryAreaCopy'
 import { isSameOriginPost } from '@/utilities/formPost'
 import { checkOrderIpLimit, getClientIp } from '@/utilities/rateLimit'
+import { stockNeeds } from '@/utilities/stock'
 
 import type { OrderIntent } from './intent'
 import { orderCreateSchema } from './schema'
@@ -46,6 +48,60 @@ export const BAD_QUANTITY =
   'One of the products in your cart has a quantity we cannot deliver. Please review your cart and try again.'
 export const BASKET_CHANGED =
   'One of the products in your cart has changed or left the menu. Please review your cart and try again.'
+
+export const STOCK_SHORT = (title: string, left: number): string =>
+  left === 0
+    ? `${title} is out of stock. Remove it to continue.`
+    : `Only ${left} of ${title} left. Lower the quantity to continue.`
+
+/**
+ * The first counted item the lines ask more of than is left, as a message, or
+ * `null` when stock covers them all. Loads each line's product (and a combo's
+ * items) at depth 1, then reads the live counts; nothing is taken here.
+ */
+export const stockShortMessage = async (
+  payload: Payload,
+  lines: Pick<ResolvedCartLine, 'productId' | 'productTitle' | 'qty' | 'size' | 'type'>[],
+): Promise<null | string> => {
+  const ids = [
+    ...new Set(
+      lines.filter((line) => line.type !== 'plan' && line.productId !== null).map((l) => Number(l.productId)),
+    ),
+  ]
+  if (ids.length === 0) return null
+
+  const found = await payload.find({
+    collection: 'products',
+    depth: 1,
+    limit: ids.length,
+    overrideAccess: true,
+    pagination: false,
+    where: { id: { in: ids } },
+  })
+
+  const products = new Map<number, Product>()
+  for (const product of found.docs as Product[]) {
+    products.set(product.id, product)
+    for (const row of product.components ?? []) {
+      if (row.product && typeof row.product === 'object') products.set(row.product.id, row.product)
+    }
+  }
+
+  const needs = stockNeeds(
+    lines.map((line) => ({
+      productId: line.productId === null ? null : Number(line.productId),
+      productTitle: line.productTitle,
+      qty: line.qty,
+      size: line.size,
+      type: line.type,
+    })),
+    products,
+  )
+  if (needs.length === 0) return null
+
+  const [short] = await checkStock(payload, needs)
+  return short ? STOCK_SHORT(short.need.title, short.left) : null
+}
 
 export const json = (message: string, status: number): Response =>
   Response.json({ message }, { status })
@@ -147,6 +203,12 @@ export async function prepareCheckout(
 
   if (cart.stale.length > 0 || cart.usable.length === 0) {
     return refuse(json(BASKET_CHANGED, 422))
+  }
+
+  const stockMessage = await stockShortMessage(req.payload, cart.usable)
+
+  if (stockMessage) {
+    return refuse(Response.json({ message: stockMessage, reason: 'stock-short' }, { status: 422 }))
   }
 
   const items: CheckoutIntent['items'] = cart.usable.map((line) => ({
