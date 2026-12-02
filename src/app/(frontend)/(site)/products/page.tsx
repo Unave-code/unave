@@ -10,7 +10,6 @@ import { JsonLd } from '@/components/JsonLd'
 import { Faq } from '@/components/home/Faq'
 import { Section } from '@/components/home/Section'
 import { ProductShelf } from '@/components/Store/ProductShelf'
-import { Swoosh } from '@/components/Swoosh'
 import type { Footer } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { getLowStockAt } from '@/utilities/lowStockAt'
@@ -58,8 +57,8 @@ import { cn } from '@/utilities/ui'
  * filter bar, in a search or out of one: the range tiles are the way to narrow
  * the shelf.
  *
- * A search (`?q=`) opens like a category page without a photograph: the
- * swoosh band, a Search breadcrumb, the query as the gold headline, how many
+ * A search (`?q=`) opens like a category page over the same photograph: a
+ * Search breadcrumb, the query as the gold headline, how many
  * products matched, and the other shelves under the grid.
  */
 export const dynamic = 'force-dynamic'
@@ -134,11 +133,9 @@ export default async function ProductsPage({
 
       <Section
         className={cn('opening-band relative overflow-hidden bg-green-900', query ? 'md:py-20' : 'md:py-32')}
-        image={query ? undefined : { priority: true, src: HEADER_IMAGE }}
+        image={{ priority: true, src: HEADER_IMAGE }}
         tone="green"
       >
-        {query ? <Swoosh className="-top-40 -right-32 w-[42rem] text-gold-400/[0.08]" /> : null}
-
         <div className="relative max-w-[46rem]">
           <Breadcrumbs
             className="mb-4"

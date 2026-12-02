@@ -59,4 +59,4 @@ export const CHECKOUT_STALE_CTA = 'Review your cart'
 
 export const CHECKOUT_SUMMARY_HEADING = 'Your order'
 export const CHECKOUT_SUMMARY_TOTAL = 'To pay'
-export const CHECKOUT_DELIVERY_NOTE_HEADING = 'Delivery note'
+export const CHECKOUT_DELIVERY_NOTE_HEADING = 'Delivery Note'

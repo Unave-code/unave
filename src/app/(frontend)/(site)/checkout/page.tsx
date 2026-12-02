@@ -234,13 +234,13 @@ export default async function CheckoutPage() {
           {deliveryNote ? (
             <section
               aria-labelledby="checkout-delivery-note"
-              className="border-gold-300 bg-gold-100 mt-5 rounded-xl border p-4"
+              className="mt-5 rounded-sm border border-green-200 bg-green-50 p-4"
             >
               <h3
                 className="text-ink-900 flex items-center gap-2 text-sm font-bold"
                 id="checkout-delivery-note"
               >
-                <Truck aria-hidden="true" className="size-4 shrink-0 text-gold-600" strokeWidth={2} />
+                <Truck aria-hidden="true" className="size-4 shrink-0 text-green-700" strokeWidth={2} />
                 {CHECKOUT_DELIVERY_NOTE_HEADING}
               </h3>
               <p className="text-ink-900/90 mt-1.5 text-sm leading-6 break-words whitespace-pre-line">
