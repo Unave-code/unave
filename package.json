@@ -19,6 +19,7 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "reinstall": "cross-env NODE_OPTIONS=--no-deprecation rm -rf node_modules && rm pnpm-lock.yaml && pnpm --ignore-workspace install",
     "compress:media": "cross-env NODE_OPTIONS=--no-deprecation tsx src/scripts/compress-media.ts",
+    "seed:e2e": "cross-env NODE_OPTIONS=--no-deprecation tsx src/scripts/seed-e2e.ts",
     "seed:catalogue": "cross-env NODE_OPTIONS=--no-deprecation tsx src/scripts/seed-catalogue.ts",
     "seed:meal-plans": "cross-env NODE_OPTIONS=--no-deprecation tsx src/scripts/seed-catalogue.ts --meal-plans",
     "seed:orders": "cross-env NODE_OPTIONS=--no-deprecation tsx src/scripts/seed-orders.ts",

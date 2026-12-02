@@ -32,6 +32,9 @@ const eslintConfig = defineConfig([
   },
   globalIgnores([
     '.next/**',
+    '.claude/**',
+    '.codex/**',
+    '.impeccable/**',
     'out/**',
     'build/**',
     'next-env.d.ts',
