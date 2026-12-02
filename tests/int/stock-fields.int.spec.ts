@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { pricingTab } from '@/collections/Products/fields/pricingTab'
+import { sidebarFields } from '@/collections/Products/fields/sidebarFields'
 import {
   validateComboSize,
   validateTrackedStock,
@@ -54,5 +56,48 @@ describe('validateComboSize', () => {
 
   it('accepts anything when no product is chosen yet', async () => {
     expect(await validateComboSize(undefined, { req: reqWith([]), siblingData: {} })).toBe(true)
+  })
+})
+
+type Validate = (value: unknown, options: { data: Record<string, unknown>; siblingData: unknown }) => unknown
+
+const findField = (fields: unknown[], name: string): null | { validate?: Validate } => {
+  for (const field of fields as { fields?: unknown[]; name?: string; tabs?: { fields: unknown[] }[] }[]) {
+    if (field.name === name) return field as { validate?: Validate }
+    const nested = [...(field.fields ? [field.fields] : []), ...(field.tabs ?? []).map((tab) => tab.fields)]
+    for (const inner of nested) {
+      const found = findField(inner, name)
+      if (found) return found
+    }
+  }
+  return null
+}
+
+describe('stock validation follows the product kind', () => {
+  const productStock = findField(sidebarFields, 'stock')!.validate!
+  const sizes = findField([pricingTab], 'sizes') as unknown as { fields: unknown[] }
+  const sizeStock = findField(sizes.fields, 'stock')!.validate!
+
+  it('asks a tracked single item for its count', () => {
+    expect(productStock(undefined, { data: { trackStock: true, type: 'one-time' }, siblingData: {} })).toBe(
+      'Enter how many are in stock (0 or more).',
+    )
+  })
+
+  it('never blocks a tracked item turned into a combo or plan on the hidden count', () => {
+    for (const data of [
+      { combo: true, trackStock: true, type: 'one-time' },
+      { mealPlan: true, trackStock: true },
+      { trackStock: true, type: 'combo' },
+    ]) {
+      expect(productStock(undefined, { data, siblingData: {} })).toBe(true)
+      expect(sizeStock(undefined, { data, siblingData: {} })).toBe(true)
+    }
+  })
+
+  it('leaves a sized item to its size counts', () => {
+    const data = { sizes: [{ label: '500 g', price: 100 }], trackStock: true, type: 'one-time' }
+    expect(productStock(undefined, { data, siblingData: {} })).toBe(true)
+    expect(sizeStock(undefined, { data, siblingData: {} })).toBe('Enter how many are in stock (0 or more).')
   })
 })

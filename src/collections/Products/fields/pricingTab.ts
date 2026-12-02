@@ -151,8 +151,9 @@ export const pricingTab: Tab = {
             description: 'How many of this size are left.',
             step: 1,
           },
-          validate: (value: unknown, options: { data: { trackStock?: boolean | null }; siblingData: unknown }) =>
-            validateTrackedStock(value, options),
+          validate: (value: unknown, options: { data: PricingData & { trackStock?: boolean | null }; siblingData: unknown }) =>
+            // Size counts belong to single items; a combo or plan keeps no stock.
+            isSingleItem(options.data) ? validateTrackedStock(value, options) : true,
         },
         {
           name: 'stockBaseline',

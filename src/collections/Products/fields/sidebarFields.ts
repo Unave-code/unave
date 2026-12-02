@@ -78,7 +78,9 @@ export const sidebarFields: Field[] = [
     type: 'number',
     min: 0,
     validate: (value: unknown, options: { data: PricingData & { trackStock?: boolean | null }; siblingData: unknown }) =>
-      soldBySize(options.data) ? true : validateTrackedStock(value, options),
+      // Only a single item sold without sizes uses this count; on a combo, a
+      // plan or a sized item the field is hidden, so a stale value never blocks a save.
+      !isSingleItem(options.data) || soldBySize(options.data) ? true : validateTrackedStock(value, options),
     admin: {
       condition: (data) =>
         Boolean((data as { trackStock?: boolean | null })?.trackStock) &&
