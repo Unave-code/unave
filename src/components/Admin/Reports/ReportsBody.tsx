@@ -15,7 +15,9 @@ import { formatPaise } from '@/utilities/money'
 import type { OrderReport } from '@/utilities/orderReport/build'
 import {
   istFormat,
+  isFinancialPeriod,
   periodAdjective,
+  periodNoun,
   REPORT_PERIODS,
   reportRange,
   shiftRange,
@@ -187,8 +189,9 @@ export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; 
   const current = reportRange(period)
   const isCurrent = range.key === current.key
   const nextIsFuture = next.from.getTime() > current.from.getTime()
-  const noun = period
-  const hourly = period === 'day'
+  const noun = periodNoun(period)
+  const hourly = range.slot === 'hour'
+  const monthly = range.slot === 'month'
   const currentLabel = hourly ? 'Today' : `This ${noun}`
   const orders = paginate(report.rows, pages.orders, ORDERS_PER_PAGE)
   const products = paginate(report.products, pages.products, PRODUCTS_PER_PAGE)
@@ -224,7 +227,8 @@ export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; 
           <p className="unave-rpt__eyebrow">Reports</p>
           <h1 className="unave-rpt__title">Sales and orders</h1>
           <p className="unave-rpt__lede">
-            Paid orders, counted on the day they were paid in Indian time. Weeks run Monday to Sunday.
+            Paid orders, counted on the day they were paid in Indian time. Weeks run Monday to Sunday;
+            quarters, halves and years follow the financial year from April to March.
           </p>
         </div>
         <nav aria-label="Report length" className="unave-rpt__seg">
@@ -251,7 +255,7 @@ export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; 
             <ChevronLeft aria-hidden size={20} />
           </Link>
           <div className="unave-rpt__period-text">
-            <span className="unave-rpt__period-kind">{isCurrent ? currentLabel : hourly ? 'Day' : period === 'week' ? 'Week' : 'Month'}</span>
+            <span className="unave-rpt__period-kind">{isCurrent ? currentLabel : noun.charAt(0).toUpperCase() + noun.slice(1)}</span>
             <h2 className="unave-rpt__period-label">{range.label}</h2>
           </div>
           {nextIsFuture ? (
@@ -305,29 +309,34 @@ export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; 
         <div className="unave-rpt__card unave-rpt__empty">
           <h3>No paid orders {hourly ? 'on this day' : `this ${noun}`}</h3>
           <p>
-            Step back to an earlier {noun}, or switch to the {period === 'month' ? 'weekly' : 'monthly'} view.
+            Step back to an earlier {noun}, or switch to the{' '}
+            {period === 'year' ? 'quarterly' : period === 'month' ? 'weekly' : isFinancialPeriod(period) ? 'annual' : 'monthly'}{' '}
+            view.
           </p>
         </div>
       ) : (
         <>
           <section className="unave-rpt__card unave-rpt__chart-card">
             <div className="unave-rpt__card-head">
-              <h3>{hourly ? 'Hour by hour' : 'Day by day'}</h3>
+              <h3>{hourly ? 'Hour by hour' : monthly ? 'Month by month' : 'Day by day'}</h3>
               {best && best.revenue > 0 && (
                 <p className="unave-rpt__muted">
-                  {hourly ? 'Busiest hour' : 'Best day'} {best.label}, {formatPaise(best.revenue)}
+                  {hourly ? 'Busiest hour' : monthly ? 'Best month' : 'Best day'} {best.label}, {formatPaise(best.revenue)}
                 </p>
               )}
             </div>
             <ol
-              aria-label={hourly ? 'Revenue per hour' : 'Revenue per day'}
+              aria-label={hourly ? 'Revenue per hour' : monthly ? 'Revenue per month' : 'Revenue per day'}
               className={`unave-rpt__chart unave-rpt__chart--${period}`}
               style={{ gridTemplateColumns: `repeat(${report.days.length}, minmax(0, 1fr))` }}
             >
               {report.days.map((day, index) => {
                 const [weekday, ...rest] = day.label.split(', ')
+                // Columns wide enough to carry their figure: a week, or a quarter or half by month.
+                const showValue = period === 'week' || (monthly && report.days.length <= 6)
                 const showLabel =
                   period === 'week' ||
+                  monthly ||
                   (hourly ? index % 3 === 0 : index % 5 === 0 || index === report.days.length - 1)
                 return (
                   <li
@@ -348,11 +357,13 @@ export const ReportsBody: React.FC<{ report: OrderReport; period: ReportPeriod; 
                         </>
                       ) : hourly ? (
                         day.label
+                      ) : monthly ? (
+                        report.days.length > 6 ? day.label.split(' ')[0] : day.label
                       ) : (
                         rest.join(', ').split(' ')[0]
                       )}
                     </span>
-                    {period === 'week' && (
+                    {showValue && (
                       <span aria-hidden className="unave-rpt__col-value">
                         {formatPaise(day.revenue)}
                       </span>

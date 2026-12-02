@@ -57,7 +57,8 @@ export const renderReportPdf = async (
   const bold = await doc.embedFont(StandardFonts.HelveticaBold)
   const safe = makeSafe(regular)
   const kind = periodAdjective(report.range.period)
-  const hourly = report.range.period === 'day'
+  const { slot } = report.range
+  const hourly = slot === 'hour'
 
   doc.setTitle(`UNAVE ${kind.toLowerCase()} orders report, ${safe(report.range.label)}`)
   doc.setAuthor('UNAVE')
@@ -269,14 +270,14 @@ export const renderReportPdf = async (
     y -= 18
   }
 
-  heading(hourly ? 'Hour by hour' : 'Day by day')
+  heading(hourly ? 'Hour by hour' : slot === 'month' ? 'Month by month' : 'Day by day')
   drawTable(
     [
-      { header: hourly ? 'Hour (IST)' : 'Date', width: 3 },
+      { header: hourly ? 'Hour (IST)' : slot === 'month' ? 'Month' : 'Date', width: 3 },
       { align: 'right', header: 'Orders', width: 1 },
       { align: 'right', header: 'Revenue', width: 2 },
     ],
-    (hourly ? report.days.filter((slot) => slot.orders > 0) : report.days).map((day) => [
+    (hourly ? report.days.filter((entry) => entry.orders > 0) : report.days).map((day) => [
       day.label,
       String(day.orders),
       money(day.revenue),

@@ -60,7 +60,7 @@ export const renderReportXlsx = async (
   book.created = report.generatedAt
 
   const kind = periodAdjective(report.range.period)
-  const hourly = report.range.period === 'day'
+  const { slot } = report.range
   const { totals } = report
 
   // Summary
@@ -112,13 +112,13 @@ export const renderReportXlsx = async (
     row.getCell(2).numFmt = RUPEES
   }
 
-  // Daily, or hourly for a day report
-  const daily = book.addWorksheet(hourly ? 'Hourly' : 'Daily')
+  // Daily; hourly for a day report, monthly for a quarter, half or year
+  const daily = book.addWorksheet(slot === 'hour' ? 'Hourly' : slot === 'month' ? 'Monthly' : 'Daily')
   table(daily, [
     {
-      header: hourly ? 'Hour (IST)' : 'Date',
+      header: slot === 'hour' ? 'Hour (IST)' : slot === 'month' ? 'Month' : 'Date',
       key: 'date',
-      numFmt: hourly ? 'h AM/PM' : 'ddd dd mmm yyyy',
+      numFmt: slot === 'hour' ? 'h AM/PM' : slot === 'month' ? 'mmm yyyy' : 'ddd dd mmm yyyy',
       width: 18,
     },
     { header: 'Orders', key: 'orders', width: 10 },

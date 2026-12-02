@@ -1,6 +1,6 @@
 import { formatPaise } from '@/utilities/money'
 
-import { istFormat, type ReportRange } from './range'
+import { istFormat, periodNoun, type ReportRange } from './range'
 
 type Maybe<T> = T | null | undefined
 
@@ -137,7 +137,7 @@ export type OrderReport = {
   totals: ReportTotals
   /** The period before, for the "up / down" comparison. */
   previous: { orders: number; revenue: number } | null
-  /** One slot per hour for a day report, else one per day. */
+  /** One slot per hour for a day report, one per month for a quarter, half or year, else one per day. */
   days: { date: Date; label: string; orders: number; revenue: number }[]
   products: { title: string; duration: string; qty: number; orders: number; revenue: number }[]
   methods: { method: string; orders: number; revenue: number }[]
@@ -238,9 +238,11 @@ export const buildOrderReport = ({
   const days = range.days.map((date) => ({
     date,
     label:
-      range.period === 'day'
+      range.slot === 'hour'
         ? istFormat(date, { hour: 'numeric', hour12: true })
-        : istFormat(date, { day: 'numeric', month: 'short', weekday: 'short' }),
+        : range.slot === 'month'
+          ? istFormat(date, { month: 'short', year: 'numeric' })
+          : istFormat(date, { day: 'numeric', month: 'short', weekday: 'short' }),
     orders: 0,
     revenue: 0,
   }))
@@ -262,7 +264,10 @@ export const buildOrderReport = ({
     const total = order.total ?? 0
     revenue += total
 
-    const day = days[Math.floor((at.getTime() - range.from.getTime()) / range.step)]
+    // The last slot that starts at or before the payment; months differ in length.
+    let slotIndex = days.length - 1
+    while (slotIndex > 0 && days[slotIndex].date > at) slotIndex -= 1
+    const day = days[slotIndex]
     if (day) {
       day.orders += 1
       day.revenue += total
@@ -412,7 +417,7 @@ export const buildOrderReport = ({
 export const changeText = (report: OrderReport): string | null => {
   if (!report.previous) return null
   const before = report.previous.revenue
-  const noun = report.range.period
+  const noun = periodNoun(report.range.period)
   if (before <= 0) return `No sales the ${noun} before`
   const now = report.totals.revenue
   const pct = Math.abs(Math.round(((now - before) / before) * 100))
@@ -420,6 +425,6 @@ export const changeText = (report: OrderReport): string | null => {
   return `${now > before ? 'Up' : 'Down'} ${pct}% on the ${noun} before (${formatPaise(before)})`
 }
 
-/** "unave-orders-day-2026-11-25", "unave-orders-week-2026-11-23" — the download's file name, without extension. */
+/** "unave-orders-day-2026-11-25", "unave-orders-quarter-2026-10" — the download's file name, without extension. */
 export const reportFileName = (report: OrderReport): string =>
   `unave-orders-${report.range.period}-${report.range.key}`

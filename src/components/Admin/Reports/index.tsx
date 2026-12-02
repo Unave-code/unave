@@ -12,7 +12,7 @@ import './index.scss'
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
 
 /**
- * /admin/reports — the weekly and monthly orders report. The page previews the
+ * /admin/reports — the orders report, from a single day up to a financial year. The page previews the
  * same figures the PDF and the spreadsheet carry, so staff can check a period
  * before downloading it.
  */
