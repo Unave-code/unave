@@ -137,4 +137,40 @@ describe('prepareCheckout', () => {
       expect(body.message).toBe('Only 2 of Counted box left. Lower the quantity to continue.')
     }
   })
+
+  it('names a sold-out item with reason stock-short rather than saying the cart changed', async () => {
+    const customer = await signedIn()
+    const product = (await payload.create({
+      collection: 'products',
+      context: { disableRevalidate: true },
+      data: {
+        audience: refs.audienceId,
+        available: true,
+        category: 'ready-to-eat',
+        price: 5000,
+        slug: `${run}-sold-${Math.random().toString(36).slice(2, 8)}`,
+        stock: 0,
+        subcategory: refs.subcategoryId,
+        title: 'Sold box',
+        trackStock: true,
+        type: 'one-time' as const,
+      },
+      depth: 0,
+      overrideAccess: true,
+    })) as Product
+    const request = endpointRequest(
+      payload,
+      { delivery: checkoutDelivery },
+      { cart: [product], qty: 1, token: customer.token },
+    )
+    const result = await prepareCheckout(request)
+
+    expect(result.ok).toBe(false)
+    if (!result.ok) {
+      expect(result.response.status).toBe(422)
+      const body = (await result.response.json()) as { message: string; reason?: string }
+      expect(body.reason).toBe('stock-short')
+      expect(body.message).toBe('Sold box is out of stock. Remove it to continue.')
+    }
+  })
 })

@@ -22,7 +22,7 @@ import { CheckoutSteps } from '@/components/Store/CheckoutSteps'
 import { PRODUCT_PLACEHOLDER } from '@/components/Store/productPlaceholder'
 import { StoreEmptyState, StorePageHeader } from '@/components/Store/StorePage'
 import { CART_COOKIE, CART_MAX_QTY, encodeCartLine, readCart } from '@/utilities/cart'
-import { resolveCartLines } from '@/utilities/cartLines'
+import { cartLineStockNote, resolveCartLines } from '@/utilities/cartLines'
 import {
   CART_CHECKOUT_CTA,
   CART_EMPTY_BODY,
@@ -164,10 +164,8 @@ export default async function CartPage({
                         <p className="text-ink-600 mt-0.5 text-sm">With: {addonsLabel(line.addons)}</p>
                       ) : null}
 
-                      {!line.stale && line.stockLeft !== null && line.qty >= line.stockLeft ? (
-                        <p className="text-warning mt-2 text-sm font-semibold">
-                          {line.stockLeft === 0 ? 'Out of stock' : `Only ${line.stockLeft} left`}
-                        </p>
+                      {cartLineStockNote(line) ? (
+                        <p className="text-warning mt-2 text-sm font-semibold">{cartLineStockNote(line)}</p>
                       ) : null}
 
                       {line.stale ? (

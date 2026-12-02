@@ -128,6 +128,20 @@ export const productSize = (
 /** A quantity a page or a sum can trust, whatever the caller handed over. */
 const safeQty = (qty: number): number => (Number.isFinite(qty) && qty >= 1 ? Math.round(qty) : 1)
 
+/**
+ * The warning under a cart line that asks for all or more of what is left, or
+ * `null`. A line with nothing left is stale instead and says Out of stock.
+ */
+export const cartLineStockNote = (
+  line: Pick<ResolvedCartLine, 'qty' | 'stale' | 'stockLeft'>,
+): null | string => {
+  if (line.stale || line.stockLeft === null || line.stockLeft <= 0 || line.qty < line.stockLeft) return null
+
+  return line.qty > line.stockLeft
+    ? `Only ${line.stockLeft} left — lower the quantity to continue.`
+    : `Only ${line.stockLeft} left`
+}
+
 export const resolveCartLines = async ({
   lines,
   payload,
@@ -238,12 +252,23 @@ export const resolveCartLines = async ({
     const basePrice = price
     if (price !== null && addons) price += addons.reduce((sum, addon) => sum + addon.price, 0)
 
+    const stockLeft = !product
+      ? null
+      : type === 'combo'
+        ? comboStockLeft(product)
+        : type === 'one-time'
+          ? itemStockLeft(product, size?.label ?? null)
+          : null
+
     let reason: null | StaleReason = null
 
     if (!product) reason = 'unknown-product'
     else if (!isProductSellable(product))
       reason = product.available === true && isOutOfStock(product) ? 'out-of-stock' : 'paused'
     else if (price === null) reason = 'missing-duration'
+    /* Nothing left of what the line names (its size, or a combo's scarcest
+       item) leaves the total, even while the product's other sizes sell. */
+    else if (stockLeft === 0) reason = 'out-of-stock'
     else if (addons === null || (type === 'plan' && ids.length > 0)) reason = 'addon-unavailable'
 
     return {
@@ -267,13 +292,7 @@ export const resolveCartLines = async ({
       size: size?.label ?? null,
       slug: line.product,
       stale: reason !== null,
-      stockLeft: !product
-        ? null
-        : type === 'combo'
-          ? comboStockLeft(product)
-          : type === 'one-time'
-            ? itemStockLeft(product, size?.label ?? null)
-            : null,
+      stockLeft,
       type,
     }
   })

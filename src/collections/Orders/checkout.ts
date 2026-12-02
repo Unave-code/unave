@@ -12,7 +12,7 @@ import {
   normalizeCartLines,
   parseCartEntries,
 } from '@/utilities/cart'
-import { type ResolvedCartLine, resolveCartLines } from '@/utilities/cartLines'
+import { type ResolvedCart, type ResolvedCartLine, resolveCartLines } from '@/utilities/cartLines'
 import { CUSTOMER_SESSION_COOKIE, readCookie } from '@/utilities/customerSession'
 import { deliveryCheck } from '@/utilities/deliveryArea'
 import { CHECKOUT_PINCODE_NOT_SERVED } from '@/utilities/deliveryAreaCopy'
@@ -101,6 +101,31 @@ export const stockShortMessage = async (
 
   const [short] = await checkStock(payload, needs)
   return short ? STOCK_SHORT(short.need.title, short.left) : null
+}
+
+/**
+ * Why a resolved cart cannot be ordered, or `null` when it can. A cart whose
+ * only stale lines are sold out names the first of them (`stock-short`), as
+ * does a usable line asking for more than is left; any other stale line gets
+ * the general "has changed" message.
+ */
+export const cartProblem = async (
+  payload: Payload,
+  cart: Pick<ResolvedCart, 'stale' | 'usable'>,
+): Promise<null | { message: string; reason?: 'stock-short' }> => {
+  const [firstStale] = cart.stale
+
+  if (firstStale) {
+    if (!cart.stale.every((line) => line.reason === 'out-of-stock')) return { message: BASKET_CHANGED }
+
+    const named = await stockShortMessage(payload, [firstStale]).catch(() => null)
+    return { message: named ?? STOCK_SHORT(firstStale.productTitle, 0), reason: 'stock-short' }
+  }
+
+  if (cart.usable.length === 0) return { message: BASKET_CHANGED }
+
+  const message = await stockShortMessage(payload, cart.usable)
+  return message ? { message, reason: 'stock-short' } : null
 }
 
 export const json = (message: string, status: number): Response =>
@@ -201,14 +226,14 @@ export async function prepareCheckout(
 
   const cart = await resolveCartLines({ lines: normalizeCartLines(entries), payload: req.payload })
 
-  if (cart.stale.length > 0 || cart.usable.length === 0) {
-    return refuse(json(BASKET_CHANGED, 422))
-  }
+  const problem = await cartProblem(req.payload, cart)
 
-  const stockMessage = await stockShortMessage(req.payload, cart.usable)
-
-  if (stockMessage) {
-    return refuse(Response.json({ message: stockMessage, reason: 'stock-short' }, { status: 422 }))
+  if (problem) {
+    return refuse(
+      problem.reason
+        ? Response.json({ message: problem.message, reason: problem.reason }, { status: 422 })
+        : json(problem.message, 422),
+    )
   }
 
   const items: CheckoutIntent['items'] = cart.usable.map((line) => ({

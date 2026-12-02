@@ -20,7 +20,7 @@ import {
   readCartFromHeaders,
   removeCartLine,
 } from '@/utilities/cart'
-import { productDuration, resolveCartLines } from '@/utilities/cartLines'
+import { cartLineStockNote, productDuration, resolveCartLines } from '@/utilities/cartLines'
 
 /**
  * The cart's rules (spec 0007, AC-2, AC-3 and AC-5, plus the one-time build).
@@ -402,6 +402,69 @@ describe('resolving the cart against the live records', () => {
     expect(result.stale[0]?.stockLeft).toBe(0)
   })
 
+  it('marks a line out-of-stock when its chosen size is sold out, while other sizes still sell', async () => {
+    const sizedItem = {
+      ...oneTimeProduct,
+      id: 30,
+      sizes: [
+        { id: 's1', label: '500 g', price: 9000, stock: 0 },
+        { id: 's2', label: '1 kg', price: 16000, stock: 4 },
+      ],
+      slug: 'millet-mix',
+      stock: null,
+      title: 'Millet mix',
+      trackStock: true,
+    } as unknown as Product
+
+    const result = await resolveCartLines({
+      lines: [
+        { duration: '500 G', product: 'millet-mix', qty: 1 },
+        { duration: '1 kg', product: 'millet-mix', qty: 5 },
+      ],
+      payload: payloadServing([sizedItem]),
+    })
+
+    expect(result.stale).toHaveLength(1)
+    expect(result.stale[0]).toMatchObject({ reason: 'out-of-stock', size: '500 g', stockLeft: 0 })
+    expect(result.usable).toHaveLength(1)
+    expect(result.usable[0]).toMatchObject({ size: '1 kg', stockLeft: 4 })
+    // The sold-out size leaves the total; the over-asked one stays and warns.
+    expect(result.total).toBe(80000)
+    expect(cartLineStockNote(result.usable[0]!)).toBe('Only 4 left — lower the quantity to continue.')
+    expect(cartLineStockNote(result.stale[0]!)).toBeNull()
+  })
+
+  it('marks a combo line out-of-stock when an item inside it has none left', async () => {
+    const emptyItem = { ...oneTimeProduct, id: 31, stock: 0, trackStock: true } as Product
+    const combo = {
+      ...comboProduct,
+      components: [{ product: emptyItem }, { product: { ...oneTimeProduct, id: 77, slug: 'dal-tin', title: 'Dal tin' } }],
+      id: 32,
+      slug: 'empty-combo',
+    } as unknown as Product
+
+    const result = await resolveCartLines({
+      lines: [{ duration: ONE_TIME_DURATION, product: 'empty-combo', qty: 1 }],
+      payload: payloadServing([combo]),
+    })
+
+    expect(result.stale.map((line) => line.reason)).toEqual(['out-of-stock'])
+    expect(result.stale[0]?.stockLeft).toBe(0)
+    expect(result.total).toBe(0)
+  })
+
+  it('keeps an untracked line usable whatever its stock field says', async () => {
+    const untracked = { ...oneTimeProduct, stock: 0, trackStock: false } as Product
+
+    const result = await resolveCartLines({
+      lines: [{ duration: ONE_TIME_DURATION, product: untracked.slug, qty: 3 }],
+      payload: payloadServing([untracked]),
+    })
+
+    expect(result.usable).toHaveLength(1)
+    expect(result.usable[0]?.stockLeft).toBeNull()
+  })
+
   it('asks for each slug once, even when a product appears at two durations', async () => {    const payload = payloadServing([product])
 
     await resolveCartLines({
@@ -493,5 +556,20 @@ describe('resolving the cart against the live records', () => {
     expect(result.usable).toHaveLength(0)
     expect(result.stale.map((line) => line.reason)).toEqual(['missing-duration', 'paused'])
     expect(result.total).toBe(0)
+  })
+})
+
+describe('the stock note under a cart line', () => {
+  it('warns when the line takes the last ones and asks to lower it when it asks for more', () => {
+    expect(cartLineStockNote({ qty: 3, stale: false, stockLeft: 3 })).toBe('Only 3 left')
+    expect(cartLineStockNote({ qty: 5, stale: false, stockLeft: 3 })).toBe(
+      'Only 3 left — lower the quantity to continue.',
+    )
+  })
+
+  it('says nothing when there is room, stock is not counted, or the line is stale', () => {
+    expect(cartLineStockNote({ qty: 2, stale: false, stockLeft: 3 })).toBeNull()
+    expect(cartLineStockNote({ qty: 9, stale: false, stockLeft: null })).toBeNull()
+    expect(cartLineStockNote({ qty: 1, stale: true, stockLeft: 0 })).toBeNull()
   })
 })
