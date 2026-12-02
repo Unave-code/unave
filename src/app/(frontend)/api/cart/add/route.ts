@@ -12,7 +12,7 @@ import {
 import { cleanAddonIds, pickAddons } from '@/utilities/addons'
 import { productDuration, productSize, productSizes } from '@/utilities/cartLines'
 import { isProductSellable } from '@/utilities/combos'
-import { comboStockLeft, itemStockLeft } from '@/utilities/stock'
+import { comboStockLeft, isOutOfStock, itemStockLeft } from '@/utilities/stock'
 import { isSameOriginRequest, safeReturnPath, seeOther } from '@/utilities/formPost'
 
 /**
@@ -70,7 +70,10 @@ export async function POST(request: Request): Promise<Response> {
   const product = found.docs[0]
 
   if (!product) return back('/cart?notice=unknown')
-  if (!isProductSellable(product)) return back('/cart?notice=paused')
+  if (!isProductSellable(product)) {
+    // A sold-out product is never called paused.
+    return back(product.available === true && isOutOfStock(product) ? '/cart?notice=stock' : '/cart?notice=paused')
+  }
 
   const cart = readCartFromHeaders(request.headers.get('cookie'))
 

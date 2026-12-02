@@ -386,6 +386,22 @@ describe('resolving the cart against the live records', () => {
     expect(result.total).toBe(150000)
   })
 
+  it('marks a sold-out product out-of-stock, not paused', async () => {
+    const soldOut = { ...oneTimeProduct, stock: 0, trackStock: true } as Product
+    const off = { ...oneTimeProduct, available: false, id: 99, slug: 'off-box', stock: 0, trackStock: true } as Product
+
+    const result = await resolveCartLines({
+      lines: [
+        { duration: ONE_TIME_DURATION, product: soldOut.slug, qty: 1 },
+        { duration: ONE_TIME_DURATION, product: 'off-box', qty: 1 },
+      ],
+      payload: payloadServing([soldOut, off]),
+    })
+
+    expect(result.stale.map((line) => line.reason)).toEqual(['out-of-stock', 'paused'])
+    expect(result.stale[0]?.stockLeft).toBe(0)
+  })
+
   it('asks for each slug once, even when a product appears at two durations', async () => {    const payload = payloadServing([product])
 
     await resolveCartLines({

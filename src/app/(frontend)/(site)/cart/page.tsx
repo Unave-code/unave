@@ -32,6 +32,7 @@ import {
   CART_PAGE_DESCRIPTION,
   CART_PAGE_HEADING,
   CART_PAGE_INTRO,
+  CART_OUT_OF_STOCK_LABEL,
   CART_PAGE_TITLE,
   CART_QUANTITY_ADD_ONE,
   CART_QUANTITY_LABEL,
@@ -172,7 +173,7 @@ export default async function CartPage({
                       {line.stale ? (
                         <p className="text-gold-600 mt-2 inline-flex items-center gap-1.5 text-sm font-semibold">
                           <TriangleAlert aria-hidden="true" className="size-4" strokeWidth={2} />
-                          {CART_STALE_LABEL}
+                          {line.reason === 'out-of-stock' ? CART_OUT_OF_STOCK_LABEL : CART_STALE_LABEL}
                         </p>
                       ) : null}
 

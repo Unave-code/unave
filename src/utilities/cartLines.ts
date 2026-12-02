@@ -6,7 +6,7 @@ import type { Product } from '@/payload-types'
 import { pickAddons, type ProductAddon } from './addons'
 import type { CartLine } from './cart'
 import { cartLineKey, lineAddons, ONE_TIME_DURATION } from './cart'
-import { comboStockLeft, itemStockLeft } from './stock'
+import { comboStockLeft, isOutOfStock, itemStockLeft } from './stock'
 import { comboComponents, isProductSellable, type ComboComponentSnapshot } from './combos'
 import {
   decodePlanSelection,
@@ -40,7 +40,7 @@ export type CartDuration = {
   price: number
 }
 
-export type StaleReason = 'addon-unavailable' | 'missing-duration' | 'paused' | 'unknown-product'
+export type StaleReason = 'addon-unavailable' | 'missing-duration' | 'out-of-stock' | 'paused' | 'unknown-product'
 
 export type ResolvedCartLine = {
   /** The ticked extras, priced from the live records; empty when none. */
@@ -241,7 +241,8 @@ export const resolveCartLines = async ({
     let reason: null | StaleReason = null
 
     if (!product) reason = 'unknown-product'
-    else if (!isProductSellable(product)) reason = 'paused'
+    else if (!isProductSellable(product))
+      reason = product.available === true && isOutOfStock(product) ? 'out-of-stock' : 'paused'
     else if (price === null) reason = 'missing-duration'
     else if (addons === null || (type === 'plan' && ids.length > 0)) reason = 'addon-unavailable'
 

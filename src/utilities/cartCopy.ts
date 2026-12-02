@@ -26,6 +26,7 @@ export const CART_PAGE_DESCRIPTION =
   'The products and durations in your basket, at their live prices, before one payment at checkout.'
 
 export const CART_STALE_LABEL = 'No longer available'
+export const CART_OUT_OF_STOCK_LABEL = 'Out of stock'
 export const CART_STALE_NOTE =
   'The marked products have changed or left the menu. Remove them to keep checking out; they are not included in the total.'
 export const CART_REMOVE = 'Remove'
@@ -59,7 +60,7 @@ export const CART_NOTICE_GENERIC =
   'That could not be added to your cart. Please pick a product from the products page.'
 
 export const CART_NOTICE_STOCK =
-  'We have fewer of that left than you asked for, so the cart holds what is left. Message the kitchen if you need more.'
+  'Some of that is out of stock, so your cart holds only what is left. Message the kitchen if you need more.'
 
 export const CART_NOTICES: Record<string, string> = {
   changed: CART_NOTICE_CHANGED,

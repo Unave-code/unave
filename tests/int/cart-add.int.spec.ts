@@ -182,6 +182,23 @@ describe('Counted stock', () => {
     expect(response.headers.getSetCookie()).toHaveLength(0)
   })
 
+  it('calls a sold-out product out of stock, never paused', async () => {
+    payloadFind.mockResolvedValue({ docs: [{ ...counted, stock: 0 }] })
+
+    const response = await post({ duration: ONE_TIME_DURATION, product: 'rice-box' })
+
+    expect(response.headers.get('location')).toBe('/cart?notice=stock')
+    expect(response.headers.getSetCookie()).toHaveLength(0)
+  })
+
+  it('still calls an unavailable product paused', async () => {
+    payloadFind.mockResolvedValue({ docs: [{ ...counted, available: false, stock: 0 }] })
+
+    const response = await post({ duration: ONE_TIME_DURATION, product: 'rice-box' })
+
+    expect(response.headers.get('location')).toBe('/cart?notice=paused')
+  })
+
   it('caps a sized product by the size chosen', async () => {
     payloadFind.mockResolvedValue({
       docs: [{ ...counted, sizes: [{ label: 'Large', price: 5000, stock: 1 }], stock: undefined }],
