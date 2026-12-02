@@ -60,6 +60,20 @@ export const sidebarFields: Field[] = [
     },
   },
   {
+    name: 'stock',
+    label: 'Stock',
+    type: 'number',
+    min: 0,
+    validate: (value: null | number | undefined) =>
+      value === null || value === undefined || Number.isInteger(value) || 'Enter a whole number.',
+    admin: {
+      description:
+        'How many are left. Empty means stock is not counted. At 0 the product shows Out of stock and cannot be added to the cart; under 5 it shows "Only N left". Orders do not lower this number, so update it by hand.',
+      position: 'sidebar',
+      step: 1,
+    },
+  },
+  {
     name: 'featured',
     label: 'Featured',
     type: 'checkbox',

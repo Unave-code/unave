@@ -53,6 +53,7 @@ export const Products: CollectionConfig = {
       'category',
       'fromPrice',
       'available',
+      'stock',
       'featured',
       'updatedAt',
     ],

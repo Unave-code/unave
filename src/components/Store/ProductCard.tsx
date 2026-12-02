@@ -17,6 +17,7 @@ import {
 import { leadPricePaise } from '@/utilities/leadPrice'
 import { formatPaise } from '@/utilities/money'
 import { productPhotos } from '@/utilities/productPhotos'
+import { isLowStock, isOutOfStock, stockMessage } from '@/utilities/stock'
 import { productHref } from '@/utilities/productsCategoryCopy'
 import {
   PRODUCT_CHOOSE_PLAN,
@@ -79,6 +80,8 @@ export const ProductCard: React.FC<{
   const isOneTime = kind === 'one-time'
   const isCombo = kind === 'combo'
   const isAvailable = isProductSellable(product)
+  const outOfStock = isOutOfStock(product)
+  const stockNote = stockMessage(product)
 
   const flatPrice =
     !isPlan && typeof product.price === 'number' && Number.isFinite(product.price) && product.price >= 1
@@ -167,7 +170,7 @@ export const ProductCard: React.FC<{
 
         {!isAvailable ? (
           <span className={`${PHOTO_PILL} bg-gold-400 absolute top-2 left-2 text-green-900`}>
-            Paused
+            {outOfStock ? 'Out of stock' : 'Paused'}
           </span>
         ) : null}
       </Link>
@@ -213,6 +216,17 @@ export const ProductCard: React.FC<{
             {comboSaving > 0 ? (
               <span className={cn(SAVE_PILL, 'tabular-nums')}>Save {formatPaise(comboSaving)}</span>
             ) : null}
+          </p>
+        ) : null}
+
+        {stockNote ? (
+          <p
+            className={cn(
+              'mt-1 text-xs font-bold',
+              isLowStock(product) || outOfStock ? 'text-warning' : 'text-green-700',
+            )}
+          >
+            {stockNote}
           </p>
         ) : null}
 

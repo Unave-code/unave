@@ -16,6 +16,7 @@ import {
 import { formatPaise } from '@/utilities/money'
 import { PRODUCT_BACK_LABEL } from '@/utilities/productPageCopy'
 import { productPhotos } from '@/utilities/productPhotos'
+import { isLowStock, isOutOfStock, stockMessage } from '@/utilities/stock'
 import { hasComboItems } from '@/utilities/productKind'
 import { PRODUCT_KIND_LABEL } from '@/utilities/productsCopy'
 import {
@@ -75,6 +76,8 @@ export const ProductDetail: React.FC<{
   // A record without a kind reads as a meal plan, as it does in the cart.
   const isPlan = product.type !== 'one-time' && product.type !== 'combo'
   const isAvailable = isProductSellable(product)
+  const stockNote = stockMessage(product)
+  const stockWarn = isLowStock(product) || isOutOfStock(product)
   const oneTimePrice = Number(product.price)
   const buyableOneTime = !isPlan && oneTimePrice >= 1
 
@@ -222,14 +225,14 @@ export const ProductDetail: React.FC<{
               <span
                 className={cn(
                   'inline-flex items-center gap-1.5 font-bold',
-                  isAvailable ? 'text-green-700' : 'text-warning',
+                  isAvailable && !stockWarn ? 'text-green-700' : 'text-warning',
                 )}
               >
                 <span
                   aria-hidden="true"
-                  className={cn('size-2 rounded-full', isAvailable ? 'bg-success' : 'bg-gold-500')}
+                  className={cn('size-2 rounded-full', isAvailable && !stockWarn ? 'bg-success' : 'bg-gold-500')}
                 />
-                {isAvailable ? 'In stock' : 'Paused for now'}
+                {isOutOfStock(product) ? 'Out of stock' : isAvailable ? (stockNote ?? 'In stock') : 'Paused for now'}
               </span>
               {product.packSize ? (
                 <>

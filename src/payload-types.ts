@@ -531,6 +531,10 @@ export interface Product {
    */
   available?: boolean | null;
   /**
+   * How many are left. Empty means stock is not counted. At 0 the product shows Out of stock and cannot be added to the cart; under 5 it shows "Only N left". Orders do not lower this number, so update it by hand.
+   */
+  stock?: number | null;
+  /**
    * On puts this product on the homepage shelf first. Paused products are never shown there, and if fewer than four are featured the newest open products fill the rest.
    */
   featured?: boolean | null;
@@ -2074,6 +2078,7 @@ export interface ProductsSelect<T extends boolean = true> {
   audience?: T;
   slug?: T;
   available?: T;
+  stock?: T;
   featured?: T;
   fromPrice?: T;
   updatedAt?: T;

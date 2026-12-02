@@ -1,6 +1,7 @@
 import type { Product } from '@/payload-types'
 import { hasComboItems, isSingleItem } from '@/utilities/productKind'
 import { relationId } from './relationId'
+import { isOutOfStock } from './stock'
 
 export type ComboComponentSnapshot = {
   days?: number
@@ -59,7 +60,9 @@ export const comboComponents = (product: Product): ComboComponentSnapshot[] | nu
 }
 
 export const isProductSellable = (product: Product): boolean =>
-  product.available === true && (!hasComboItems(product) || comboComponents(product) !== null)
+  product.available === true &&
+  !isOutOfStock(product) &&
+  (!hasComboItems(product) || comboComponents(product) !== null)
 
 /**
  * What a combo's items would cost bought one by one, in paise. The items must

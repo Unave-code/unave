@@ -58,6 +58,7 @@ import * as migration_20261128_160000_delivery_area_photos from './20261128_1600
 import * as migration_20261128_180000_cash_on_delivery from './20261128_180000_cash_on_delivery';
 import * as migration_20261129_090000_staff_role_default from './20261129_090000_staff_role_default';
 import * as migration_20261130_090000_footer_fssai_number from './20261130_090000_footer_fssai_number';
+import * as migration_20261202_090000_product_stock from './20261202_090000_product_stock';
 
 export const migrations = [
   {
@@ -359,5 +360,10 @@ export const migrations = [
     up: migration_20261130_090000_footer_fssai_number.up,
     down: migration_20261130_090000_footer_fssai_number.down,
     name: '20261130_090000_footer_fssai_number',
+  },
+  {
+    up: migration_20261202_090000_product_stock.up,
+    down: migration_20261202_090000_product_stock.down,
+    name: '20261202_090000_product_stock',
   },
 ];
