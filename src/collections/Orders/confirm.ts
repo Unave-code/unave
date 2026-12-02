@@ -6,6 +6,8 @@ import type { OrderPaymentDetails } from '@/utilities/razorpayPaymentDetails'
 
 import { deleteCheckoutIntent, type OrderIntent } from './intent'
 import { sendOrderMails } from './mail'
+import { orderStockNeeds, stockShortNote } from './orderStock'
+import { takeStock } from '@/collections/Products/stockStore'
 import { errorMessage } from '@/utilities/errorMessage'
 
 /**
@@ -38,6 +40,38 @@ const findByGatewayOrder = async (
   })
 
   return (found.docs[0] as Order | undefined) ?? null
+}
+
+/**
+ * Lowers stock for a paid order that was just written. Payment is already in,
+ * so a shortfall never refuses the order: what stock covers is taken, the rest
+ * is noted on the order for staff (`stockShort`), and nothing here throws.
+ */
+const lowerPaidOrderStock = async (payload: Payload, order: Order, intent: OrderIntent): Promise<Order> => {
+  try {
+    const needs = await orderStockNeeds(payload, intent.items)
+    if (needs.length === 0) return order
+
+    const { short } = await takeStock(payload, needs)
+    if (short.length === 0) return order
+
+    payload.logger.warn({
+      msg: 'order_stock_short',
+      order: order.id,
+      short: short.map((need) => ({ product: need.productId, qty: need.qty, size: need.sizeLabel })),
+    })
+
+    return (await payload.update({
+      collection: 'orders',
+      data: { stockShort: true, stockShortNote: stockShortNote(short) },
+      depth: 0,
+      id: order.id,
+      overrideAccess: true,
+    })) as Order
+  } catch (error) {
+    payload.logger.error({ err: errorMessage(error), msg: 'order_stock_lower_failed', order: order.id })
+    return order
+  }
 }
 
 export type RecordOrderOptions = {
@@ -102,6 +136,9 @@ export const recordPaidOrder = async (
 
     throw error
   }
+
+  // Only the signal that wrote the row lowers stock, so a repeat never takes twice.
+  order = await lowerPaidOrderStock(payload, order, input.intent)
 
   await deleteCheckoutIntent(payload, input.intent.id, input.gatewayOrderId)
 

@@ -2,10 +2,13 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Endpoint, Payload, PayloadRequest } from 'payload'
 
 import { hasStaffRole } from '@/access/isStaff'
+import { returnStock } from '@/collections/Products/stockStore'
 import type { Order } from '@/payload-types'
+import { errorMessage } from '@/utilities/errorMessage'
 import { isSameOriginPost } from '@/utilities/formPost'
 
 import { CROSS_SITE, json } from './checkout'
+import { orderStockNeeds } from './orderStock'
 
 /**
  * Staff moving a cash order on (spec 2026-11-28 cash on delivery). Cash due
@@ -14,6 +17,9 @@ import { CROSS_SITE, json } from './checkout'
  *
  * The change is one conditional UPDATE, so two staff clicking at once can never
  * both win: the second finds no Cash due row and answers 409.
+ *
+ * Cancelling puts the order's stock back (spec 2026-12-02 product inventory),
+ * only when this call's UPDATE moved the row, so a second cancel restores nothing.
  */
 
 type Target = 'cancelled' | 'collected'
@@ -56,6 +62,15 @@ export const transitionCashOrder = async (
   }
 
   if (changed.rows.length === 0) return { ok: false, status: 409 }
+
+  if (to === 'cancelled') {
+    try {
+      await returnStock(payload, await orderStockNeeds(payload, order.items))
+    } catch (error) {
+      // The order is cancelled either way; staff can correct the count by hand.
+      payload.logger.error({ err: errorMessage(error), msg: 'cash_order_stock_return_failed', order: orderId })
+    }
+  }
 
   payload.logger.info({ msg: `cash_order_${to}`, order: orderId, staff: staffId })
   return { ok: true, order }

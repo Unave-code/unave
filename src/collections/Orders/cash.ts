@@ -1,14 +1,22 @@
-import type { Endpoint, Payload } from 'payload'
+import type { Endpoint, Payload, PayloadRequest } from 'payload'
 
+import {
+  checkStock,
+  revalidateStock,
+  StockShortError,
+  takeAllOrNothing,
+  txExecutor,
+} from '@/collections/Products/stockStore'
 import type { CheckoutIntent, Order } from '@/payload-types'
 import { runAfterReply } from '@/utilities/afterReply'
 import { clearCartCookie } from '@/utilities/cart'
 import { errorMessage } from '@/utilities/errorMessage'
 import { formatPaise } from '@/utilities/money'
 
-import { json, prepareCheckout, type PreparedCheckout } from './checkout'
+import { BASKET_CHANGED, json, prepareCheckout, type PreparedCheckout, STOCK_SHORT } from './checkout'
 import { readCheckoutIntent } from './intent'
 import { sendOrderMails } from './mail'
+import { lockOrder, orderStockNeeds } from './orderStock'
 import { orderCashSchema } from './schema'
 
 /**
@@ -41,6 +49,11 @@ const findByCashKey = async (payload: Payload, cashKey: string): Promise<Order |
  * Writes the cash order once per key. Two racing submits both try to insert;
  * the unique key refuses the second, which reads the winner's row instead and
  * reports `recorded: false` so it sends no mail.
+ *
+ * Stock is taken in the same transaction as the insert (spec 2026-12-02
+ * product inventory): every counted item or none, and the order row only when
+ * all were there. A shortfall rolls back and throws `StockShortError`, so
+ * nothing is written; the race loser's rollback puts back what it took.
  */
 export const recordCashOrder = async (
   payload: Payload,
@@ -63,7 +76,22 @@ export const recordCashOrder = async (
 
   if (!intent) throw new Error('cash_order_snapshot_unreadable')
 
+  // Same lock order in every transaction, so two baskets never deadlock.
+  const needs = lockOrder(await orderStockNeeds(payload, intent.items))
+
+  const transactionID = await payload.db.beginTransaction()
+  if (transactionID === null || transactionID === undefined) {
+    throw new Error('cash_order_transaction_unavailable')
+  }
+
   try {
+    if (needs.length > 0) {
+      const db = await txExecutor(payload, transactionID)
+      // Never fall back to the pool: the take must roll back with the insert.
+      if (!db) throw new Error('cash_order_transaction_unavailable')
+      await takeAllOrNothing(payload, needs, db)
+    }
+
     const order = (await payload.create({
       collection: 'orders',
       data: {
@@ -78,13 +106,36 @@ export const recordCashOrder = async (
       },
       depth: 0,
       overrideAccess: true,
+      req: { transactionID } as Partial<PayloadRequest>,
     })) as Order
+
+    await payload.db.commitTransaction(transactionID)
+    // The take cleared the cache before the commit; clear it again now the counts are real.
+    if (needs.length > 0) revalidateStock(payload)
 
     return { order, recorded: true }
   } catch (error) {
+    // Undoes any stock taken. Payload may already have rolled back on a failed insert.
+    await payload.db.rollbackTransaction(transactionID)
+
+    if (error instanceof StockShortError) throw error
+
     const raced = await findByCashKey(payload, cashKey)
     if (raced) return { order: raced, recorded: false }
     throw error
+  }
+}
+
+/** The checkout's stock-short message for the first item a cash order could not take. */
+const stockShortCopy = async (payload: Payload, error: StockShortError): Promise<string> => {
+  const [first] = error.short
+  if (!first) return BASKET_CHANGED
+
+  try {
+    const [over] = await checkStock(payload, [first])
+    return STOCK_SHORT(first.title, over?.left ?? 0)
+  } catch {
+    return STOCK_SHORT(first.title, 0)
   }
 }
 
@@ -119,6 +170,13 @@ export const cashOrderEndpoint: Endpoint = {
     try {
       result = await recordCashOrder(req.payload, checkout, body.cashKey)
     } catch (error) {
+      if (error instanceof StockShortError) {
+        return Response.json(
+          { message: await stockShortCopy(req.payload, error), reason: 'stock-short' },
+          { status: 422 },
+        )
+      }
+
       req.payload.logger.error({ err: errorMessage(error), msg: 'cash_order_write_failed' })
       return json(ORDER_NOT_SAVED, 503)
     }
