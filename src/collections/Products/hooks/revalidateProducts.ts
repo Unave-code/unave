@@ -3,6 +3,7 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
 import { revalidateTag } from 'next/cache'
 
 import type { Product } from '@/payload-types'
+import { refreshSiteSearch } from '@/search/siteSearchTag'
 
 /**
  * Clearing the homepage Best sellers shelf when a product changes.
@@ -19,6 +20,7 @@ export const revalidateProducts: CollectionAfterChangeHook<Product> = ({
 
     revalidateTag('products', 'max')
     revalidateTag('pages-sitemap', 'max')
+    refreshSiteSearch(payload)
   }
 
   return doc
@@ -33,6 +35,7 @@ export const revalidateProductsDelete: CollectionAfterDeleteHook<Product> = ({
 
     revalidateTag('products', 'max')
     revalidateTag('pages-sitemap', 'max')
+    refreshSiteSearch(payload)
   }
 
   return doc

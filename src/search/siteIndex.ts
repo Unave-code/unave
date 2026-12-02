@@ -11,6 +11,8 @@ import { mealPlanPath, normalizeMealPlan } from '@/utilities/planBuilder'
 import { CATEGORY_LABEL, productHref } from '@/utilities/productsCategoryCopy'
 import { SEARCH_MAX_LENGTH } from '@/utilities/productShelf'
 
+import { SITE_SEARCH_TAG } from './siteSearchTag'
+
 /**
  * The site search index: one small in-memory index over everything a customer
  * might look for, namely products, meal plans, blog posts and pages.
@@ -53,7 +55,7 @@ export interface SiteSearchOptions {
   limit?: number
 }
 
-export const SITE_SEARCH_TAG = 'site-search'
+export { SITE_SEARCH_TAG }
 
 /** How many hits a search returns when the caller does not say. */
 const DEFAULT_LIMIT = 20

@@ -1,4 +1,4 @@
-import type { CollectionAfterChangeHook, CollectionBeforeValidateHook, CollectionConfig, FieldHook, PayloadRequest, TextFieldSingleValidation, Where } from 'payload'
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionBeforeValidateHook, CollectionConfig, FieldHook, PayloadRequest, TextFieldSingleValidation, Where } from 'payload'
 
 import { revalidatePath } from 'next/cache'
 import { ValidationError } from 'payload'
@@ -16,6 +16,7 @@ import {
   TRIAL_DAYS,
   unpricedMeals,
 } from '../../utilities/planBuilder'
+import { refreshSiteSearch } from '../../search/siteSearchTag'
 import { CATEGORY_LABEL, PRODUCT_CATEGORY_VALUES } from '../../utilities/productsCategoryCopy'
 
 /**
@@ -93,8 +94,19 @@ const priceField = (key: PriceKey, label: string, description?: string) =>
 
 const ADDS_UP = 'Leave empty to charge breakfast plus the other meals.'
 
-const revalidate: CollectionAfterChangeHook = ({ doc, req: { context } }) => {
-  if (!context.disableRevalidate) revalidatePath('/meal-subscription', 'layout')
+const revalidate: CollectionAfterChangeHook = ({ doc, req: { context, payload } }) => {
+  if (!context.disableRevalidate) {
+    revalidatePath('/meal-subscription', 'layout')
+    refreshSiteSearch(payload)
+  }
+  return doc
+}
+
+const revalidateDelete: CollectionAfterDeleteHook = ({ doc, req: { context, payload } }) => {
+  if (!context.disableRevalidate) {
+    revalidatePath('/meal-subscription', 'layout')
+    refreshSiteSearch(payload)
+  }
   return doc
 }
 
@@ -366,6 +378,7 @@ export const MealPlans: CollectionConfig = {
   ],
   hooks: {
     afterChange: [revalidate],
+    afterDelete: [revalidateDelete],
     beforeValidate: [offeredMealsPriced],
   },
   labels: {

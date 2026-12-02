@@ -2,6 +2,7 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
 
 import { revalidatePath, revalidateTag } from 'next/cache'
 
+import { refreshSiteSearch } from '@/search/siteSearchTag'
 import { collectionHref } from '@/utilities/collectionPath'
 import type { Post } from '../../../payload-types'
 
@@ -11,6 +12,8 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
   req: { payload, context },
 }) => {
   if (!context.disableRevalidate) {
+    refreshSiteSearch(payload)
+
     if (doc._status === 'published') {
       const path = collectionHref('posts', doc.slug)
 
@@ -33,8 +36,10 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
   return doc
 }
 
-export const revalidateDelete: CollectionAfterDeleteHook<Post> = ({ doc, req: { context } }) => {
+export const revalidateDelete: CollectionAfterDeleteHook<Post> = ({ doc, req: { context, payload } }) => {
   if (!context.disableRevalidate) {
+    refreshSiteSearch(payload)
+
     const path = collectionHref('posts', doc?.slug ?? '')
 
     revalidatePath(path)
