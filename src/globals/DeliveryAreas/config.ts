@@ -49,6 +49,16 @@ export const DeliveryAreas: GlobalConfig = {
       },
     },
     {
+      name: 'checkoutNote',
+      type: 'textarea',
+      label: 'Checkout delivery note',
+      maxLength: 500,
+      admin: {
+        description:
+          'Optional. Shown in the order summary beside the checkout form, for example delivery times or a holiday break. Leave empty to show nothing.',
+      },
+    },
+    {
       name: 'intro',
       type: 'textarea',
       label: 'Intro line',

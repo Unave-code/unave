@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
-import { ShieldCheck, ShoppingBag, TriangleAlert } from 'lucide-react'
+import { ShieldCheck, ShoppingBag, TriangleAlert, Truck } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -23,6 +23,7 @@ import { cartLineKind, daysLabel } from '@/utilities/orderDisplay'
 
 import { CheckoutForm } from './CheckoutForm'
 import {
+  CHECKOUT_DELIVERY_NOTE_HEADING,
   CHECKOUT_EMPTY_BODY,
   CHECKOUT_EMPTY_CTA,
   CHECKOUT_EMPTY_HEADING,
@@ -137,6 +138,8 @@ export default async function CheckoutPage() {
     },
     cart.total,
   )
+  // Staff write this under Website → Delivery areas; empty shows nothing.
+  const deliveryNote = deliveryAreas.checkoutNote?.trim() || null
   const contact = {
     email: footer?.contact?.email ?? null,
     phone: footer?.contact?.phone ?? null,
@@ -227,6 +230,24 @@ export default async function CheckoutPage() {
               {formatPaise(cart.total)}
             </p>
           </div>
+
+          {deliveryNote ? (
+            <section
+              aria-labelledby="checkout-delivery-note"
+              className="border-gold-300 bg-gold-100 mt-5 rounded-xl border p-4"
+            >
+              <h3
+                className="text-ink-900 flex items-center gap-2 text-sm font-bold"
+                id="checkout-delivery-note"
+              >
+                <Truck aria-hidden="true" className="size-4 shrink-0 text-gold-600" strokeWidth={2} />
+                {CHECKOUT_DELIVERY_NOTE_HEADING}
+              </h3>
+              <p className="text-ink-900/90 mt-1.5 text-sm leading-6 break-words whitespace-pre-line">
+                {deliveryNote}
+              </p>
+            </section>
+          ) : null}
 
           <p className="text-ink-600 mt-4 flex items-start gap-2 text-sm leading-6">
             <ShieldCheck

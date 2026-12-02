@@ -3220,6 +3220,10 @@ export interface DeliveryArea {
    */
   enforce?: boolean | null;
   /**
+   * Optional. Shown in the order summary beside the checkout form, for example delivery times or a holiday break. Leave empty to show nothing.
+   */
+  checkoutNote?: string | null;
+  /**
    * The short line under the heading on /delivery-areas.
    */
   intro?: string | null;
@@ -3568,6 +3572,7 @@ export interface TestimonialsSelect<T extends boolean = true> {
  */
 export interface DeliveryAreasSelect<T extends boolean = true> {
   enforce?: T;
+  checkoutNote?: T;
   intro?: T;
   heroImage?: T;
   kitchenPin?: T;
