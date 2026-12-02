@@ -87,8 +87,12 @@ export const ProductDetail: React.FC<{
   const isAvailable = isProductSellable(product)
   /* A combo reads its scarcest item; a sized item reads each size at its own
      picker, so up here it is only out when every size is. */
-  const stockLeftNow =
-    product.type === 'combo' ? comboStockLeft(product) : itemStockLeft(product)
+  const sizedItem = isOneTime && productSizes(product).length > 0
+  const stockLeftNow = sizedItem
+    ? null
+    : product.type === 'combo'
+      ? comboStockLeft(product)
+      : itemStockLeft(product)
   const stockNote = stockMessage(stockLeftNow, lowStockAt)
   const stockWarn = isLowStock(stockLeftNow, lowStockAt) || isOutOfStock(product)
   const oneTimePrice = Number(product.price)

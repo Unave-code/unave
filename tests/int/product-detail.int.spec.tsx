@@ -325,4 +325,21 @@ describe('the product page stock display', () => {
     render(<ProductDetail product={combo} />)
     expect(screen.getByText('Only 2 left')).toBeTruthy()
   })
+
+  it('shows Out of stock with nothing to buy when every size is at 0', () => {
+    render(<ProductDetail product={sizedProduct(0, 0)} />)
+    expect(screen.getAllByText('Out of stock').length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: /add to cart/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /buy now/i })).toBeNull()
+    const enabledChecked = screen
+      .queryAllByRole('radio')
+      .filter((radio) => (radio as HTMLInputElement).checked && !(radio as HTMLInputElement).disabled)
+    expect(enabledChecked).toHaveLength(0)
+  })
+
+  it('shows no count on the top line of a sized item, only under the picker', () => {
+    render(<ProductDetail product={sizedProduct(2, 30)} />)
+    expect(screen.getAllByText(/Only 2 left/)).toHaveLength(1)
+    expect(screen.getByText('In stock')).toBeTruthy()
+  })
 })

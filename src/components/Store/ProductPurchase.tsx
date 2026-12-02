@@ -9,7 +9,7 @@ import { CART_ADD_CTA, CART_ADDING } from '@/utilities/cartCopy'
 import { ONE_TIME_DURATION } from '@/utilities/cart'
 import { daysLabel } from '@/utilities/orderDisplay'
 import { formatPaise } from '@/utilities/money'
-import { DEFAULT_LOW_STOCK_AT, stockMessage } from '@/utilities/stock'
+import { DEFAULT_LOW_STOCK_AT, isLowStock, stockMessage } from '@/utilities/stock'
 import { cn } from '@/utilities/ui'
 import { WHATSAPP_CTA_LABEL, whatsappHref } from '@/utilities/whatsapp'
 
@@ -196,7 +196,7 @@ export const ProductPurchase: React.FC<ProductPurchaseProps> = ({
             aria-live="polite"
             className={cn(
               '-mt-3 mb-6 text-sm font-bold',
-              size?.stockLeft !== undefined && size.stockLeft !== null && size.stockLeft < lowStockAt
+              isLowStock(size?.stockLeft ?? null, lowStockAt)
                 ? 'text-warning'
                 : 'text-green-700',
             )}
