@@ -222,21 +222,46 @@ export const loadSearchDocs: () => Promise<SiteSearchDoc[]> = unstable_cache(
 
 /* ------------------------------------------------------------------ search */
 
-/** One index per set of documents, so a fresh set rebuilds and an old set is collected. */
-const indexes = new WeakMap<SiteSearchDoc[], MiniSearch<SiteSearchDoc>>()
+interface BuiltIndex {
+  byId: Map<string, SiteSearchDoc>
+  fingerprint: string
+  index: MiniSearch<SiteSearchDoc>
+}
 
-const indexFor = (docs: SiteSearchDoc[]): MiniSearch<SiteSearchDoc> => {
-  const known = indexes.get(docs)
-  if (known) return known
+/** The index for the latest documents; a changed set replaces it. */
+let built: BuiltIndex | null = null
+
+let builds = 0
+
+/** How many times an index has been built. Tests use it to prove reuse. */
+export const siteIndexBuilds = (): number => builds
+
+/**
+ * A cheap fingerprint of a set of documents (a 32-bit hash of their JSON plus
+ * the count). Next hands back a freshly parsed array on every cache hit, so
+ * the array's identity cannot tell whether the content changed; its content can.
+ */
+const fingerprintOf = (docs: SiteSearchDoc[]): string => {
+  const json = JSON.stringify(docs)
+  let hash = 5381
+  for (let i = 0; i < json.length; i += 1) hash = ((hash << 5) + hash + json.charCodeAt(i)) | 0
+
+  return `${docs.length}:${json.length}:${hash}`
+}
+
+const indexFor = (docs: SiteSearchDoc[]): BuiltIndex => {
+  const fingerprint = fingerprintOf(docs)
+  if (built?.fingerprint === fingerprint) return built
 
   const index = new MiniSearch<SiteSearchDoc>({
     fields: ['title', 'points', 'category', 'audience', 'description'],
     storeFields: [],
   })
   index.addAll(docs)
-  indexes.set(docs, index)
+  builds += 1
+  built = { byId: new Map(docs.map((doc) => [doc.id, doc])), fingerprint, index }
 
-  return index
+  return built
 }
 
 /**
@@ -247,24 +272,28 @@ export const searchDocs = (docs: SiteSearchDoc[], q: string, opts: SiteSearchOpt
   const query = q.trim().slice(0, SEARCH_MAX_LENGTH).trim()
   if (query.length < MIN_QUERY_LENGTH) return []
 
-  const byId = new Map(docs.map((doc) => [doc.id, doc]))
-  const kinds = opts.kinds?.length ? new Set(opts.kinds) : null
+  const { byId, index } = indexFor(docs)
+  const kinds = opts.kinds?.length ? new Set<SiteSearchKind>(opts.kinds) : null
 
-  const results = indexFor(docs).search(query, {
+  const results = index.search(query, {
     boost: { audience: 2, category: 2, description: 1, points: 2, title: 4 },
     combineWith: 'AND',
-    filter: kinds ? (result) => kinds.has(byId.get(result.id)?.kind as SiteSearchKind) : undefined,
+    filter: kinds
+      ? (result) => {
+          const doc = byId.get(result.id)
+
+          return doc !== undefined && kinds.has(doc.kind)
+        }
+      : undefined,
     fuzzy: 0.2,
     prefix: true,
   })
 
-  return results
-    .slice(0, opts.limit ?? DEFAULT_LIMIT)
-    .flatMap((result) => {
-      const doc = byId.get(result.id)
+  return results.slice(0, opts.limit ?? DEFAULT_LIMIT).flatMap((result) => {
+    const doc = byId.get(result.id)
 
-      return doc ? [{ ...doc, score: result.score }] : []
-    })
+    return doc ? [{ ...doc, score: result.score }] : []
+  })
 }
 
 /** The whole site search: the cached documents, searched. */

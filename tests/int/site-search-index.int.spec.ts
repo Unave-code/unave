@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import type { MealPlan, Page, Post, Product } from '@/payload-types'
-import { searchDocs, toSearchDocs } from '@/search/siteIndex'
+import { searchDocs, siteIndexBuilds, toSearchDocs } from '@/search/siteIndex'
 import { collectionHref } from '@/utilities/collectionPath'
 
 // The index is pure once it is handed documents, but the module also holds the
@@ -140,6 +140,35 @@ describe('site search index', () => {
     expect(byTitle('Everyday plan').priceLead).toBeNull()
     expect(byTitle('Millet guide').url).toBe(collectionHref('posts', 'millets'))
     expect(byTitle('About us').url).toBe(collectionHref('pages', 'about'))
+  })
+
+  it('reuses the index for an equal copy of the documents and rebuilds for changed ones', () => {
+    searchDocs(docs, 'ragi')
+    const before = siteIndexBuilds()
+
+    searchDocs(structuredClone(docs), 'podi')
+    expect(siteIndexBuilds()).toBe(before)
+
+    const changed = structuredClone(docs)
+    changed[0].title = 'Idli Gunpowder'
+    expect(searchDocs(changed, 'gunpowder')[0]?.title).toBe('Idli Gunpowder')
+    expect(siteIndexBuilds()).toBe(before + 1)
+  })
+
+  it('caps a long query at 80 characters', () => {
+    // Words past the 80th character are dropped, so they cannot spoil an AND match.
+    expect(titles(`idli podi${' '.repeat(80)}zzzz`)).toContain('Idli Podi')
+  })
+
+  it('does not index a meal plan with no sellable length', () => {
+    const none = toSearchDocs({
+      mealPlans: [mealPlan({ slug: 'empty', title: 'Empty plan' })],
+      pages: [],
+      posts: [],
+      products: [],
+    })
+
+    expect(none).toEqual([])
   })
 
   it('respects the limit', () => {
