@@ -402,6 +402,7 @@ export const Orders: CollectionConfig = {
       // Set when stock ran out between paying and the order being written.
       name: 'stockShort',
       type: 'checkbox',
+      access: { read: ({ req }) => hasStaffRole(req.user) },
       label: 'Needs attention',
       defaultValue: false,
       index: true,
@@ -413,6 +414,7 @@ export const Orders: CollectionConfig = {
     {
       name: 'stockShortNote',
       type: 'textarea',
+      access: { read: ({ req }) => hasStaffRole(req.user) },
       label: 'What ran short',
       admin: { position: 'sidebar', readOnly: true },
     },

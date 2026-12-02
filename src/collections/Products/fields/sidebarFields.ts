@@ -1,8 +1,7 @@
 import type { Field } from 'payload'
 
 import { PRODUCT_CATEGORY_VALUES } from '../../../utilities/productsCategoryCopy'
-import { hasComboItems } from '../../../utilities/productKind'
-import { isSingleItem } from '../../../utilities/productKind'
+import { hasComboItems, isSingleItem } from '../../../utilities/productKind'
 import { autoProductSlug } from '../hooks/autoProductSlug'
 import { type PricingData, soldBySize } from './pricing'
 import { validateTrackedStock } from './stockValidation'

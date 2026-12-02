@@ -34,13 +34,13 @@ export const validateComboSize = async (
 
   if (typeof id !== 'number' && typeof id !== 'string') return true
 
-  const product = await req.payload.findByID({
-    id,
-    collection: 'products',
-    depth: 0,
-    overrideAccess: true,
-  })
-  const labels = (product?.sizes ?? []).map((size) => String(size.label ?? '').trim().toLowerCase())
+  // A deleted product cannot be checked; do not block the save on it.
+  const product = await req.payload
+    .findByID({ id, collection: 'products', depth: 0, overrideAccess: true })
+    .catch(() => null)
+  if (!product) return true
+
+  const labels = (product.sizes ?? []).map((size) => String(size.label ?? '').trim().toLowerCase())
   if (labels.length === 0) return true
 
   const size = typeof value === 'string' ? value.trim().toLowerCase() : ''
