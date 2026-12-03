@@ -35,6 +35,11 @@ export const metadata: Metadata = {
     images: [{ alt: 'UNAVE cloud kitchen in Chennai', url: '/og.png' }],
     title: HOME_TITLE,
   },
+  // Search Console ownership check; Next renders it as
+  // <meta name="google-site-verification" content="…" /> in the head.
+  verification: {
+    google: 'ldkRgy4yStGtLEe52dkQdclTjoU_EP5a6PeIJTenmtg',
+  },
 }
 
 export default function HomePage() {
