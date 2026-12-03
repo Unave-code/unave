@@ -622,7 +622,7 @@ main section h2.text-h2.text-center::after {
 @media (prefers-reduced-motion: no-preference) {
   .site-header :is(a, button):active,
   #mobile-menu :is(a, button):active,
-  .whatsapp-fab:active {
+  .scroll-top:active {
     transform: scale(0.97);
   }
 }

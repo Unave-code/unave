@@ -8,11 +8,9 @@ import React, { useEffect, useRef, useState } from 'react'
 import type { Header as HeaderType } from '@/payload-types'
 
 import { Logo } from '@/components/Logo/Logo'
-import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import { useHeaderTheme } from '@/providers/HeaderTheme'
 import { cn } from '@/utilities/ui'
 import { CART_LINK_LABEL } from '@/utilities/cartCopy'
-import { whatsappHref } from '@/utilities/whatsapp'
 import { AccountLinks } from './AccountLinks'
 import { MobileMenu } from './MobileMenu'
 import { HeaderNav } from './Nav'
@@ -30,10 +28,9 @@ interface HeaderClientProps {
    * floating button uses it when the header's own number is left empty, so the
    * button shows wherever the site has a number at all.
    */
-  fallbackWhatsapp?: null | string
 }
 
-export const HeaderClient: React.FC<HeaderClientProps> = ({ data, fallbackWhatsapp }) => {
+export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
   /* Storing the value in a useState to avoid hydration errors */
   const [theme, setTheme] = useState<string | null>(null)
   /* Past the top of the page the bar turns green and the logo gold (design.md §6.2) */
@@ -69,9 +66,6 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, fallbackWhatsa
         { link: { type: 'custom', label: CART_LINK_LABEL, newTab: false, url: '/cart' } },
       ]
   const announcement = data?.announcement
-  const whatsappNumber = data?.whatsapp?.number?.trim() || fallbackWhatsapp?.trim() || null
-  // An empty message falls back to the site's shared opening line.
-  const whatsappMessage = data?.whatsapp?.message?.trim() || undefined
 
   useEffect(() => {
     setHeaderTheme(null)
@@ -322,17 +316,6 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, fallbackWhatsa
         />
       ) : null}
 
-      {whatsappNumber ? (
-        <a
-          aria-label="Message UNAVE on WhatsApp"
-          className="whatsapp-fab bg-green-600 text-cream hover:bg-green-700 rounded-pill focus-visible:ring-gold-400 fixed right-4 bottom-4 z-30 inline-flex size-13 items-center justify-center shadow-md transition-colors focus-visible:ring-[3px] focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none"
-          href={whatsappHref(whatsappNumber, whatsappMessage)}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          <WhatsAppIcon className="size-6" />
-        </a>
-      ) : null}
     </>
   )
 }

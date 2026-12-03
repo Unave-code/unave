@@ -5,6 +5,8 @@ import { cn } from '@/utilities/ui'
 import React from 'react'
 
 import { JsonLd } from '@/components/JsonLd'
+import { ScrollToTop } from '@/components/ScrollToTop'
+import { TawkChat } from '@/components/TawkChat'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -48,6 +50,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       {process.env.NODE_ENV === 'production' && <GoogleTagManager gtmId={GTM_ID} />}
       <body>
         <Providers>{children}</Providers>
+        <ScrollToTop />
+        <TawkChat />
       </body>
     </html>
   )
