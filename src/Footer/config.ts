@@ -112,10 +112,8 @@ export const Footer: GlobalConfig = {
       name: 'notice',
       type: 'textarea',
       label: 'Disclaimer',
-      defaultValue:
-        'Our meals are food options and are not a substitute for medical or nutritional advice.',
       admin: {
-        description: 'The small line at the very bottom of the footer (design.md §6.15).',
+        description: 'Optional small line under the copyright at the very bottom of the footer. Leave empty to hide it.',
       },
     },
     {

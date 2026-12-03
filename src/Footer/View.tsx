@@ -172,14 +172,9 @@ export const FooterView: React.FC<{ contact: SiteContact | null; data: FooterTyp
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-green-900/15 py-8 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-          {data?.notice ? (
-            <p className="text-caption text-cream font-bold max-w-[70ch]">{data.notice}</p>
-          ) : (
-            <span />
-          )}
+        <div className="flex flex-col gap-4 border-t border-green-900/15 py-8">
           {data?.copyright || data?.credit ? (
-            <div className="text-caption text-cream flex shrink-0 flex-col gap-1 font-bold sm:items-end sm:pr-16">
+            <div className="text-caption text-cream flex flex-col items-start gap-1 font-bold">
               {data?.copyright ? <p>{data.copyright}</p> : null}
               {data?.credit ? (
                 <p>
@@ -198,6 +193,9 @@ export const FooterView: React.FC<{ contact: SiteContact | null; data: FooterTyp
                 </p>
               ) : null}
             </div>
+          ) : null}
+          {data?.notice ? (
+            <p className="text-caption text-cream font-bold max-w-[70ch]">{data.notice}</p>
           ) : null}
         </div>
       </div>
