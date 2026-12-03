@@ -178,8 +178,26 @@ export const FooterView: React.FC<{ contact: SiteContact | null; data: FooterTyp
           ) : (
             <span />
           )}
-          {data?.copyright ? (
-            <p className="text-caption text-cream font-bold shrink-0 sm:pr-16">{data.copyright}</p>
+          {data?.copyright || data?.credit ? (
+            <div className="text-caption text-cream flex shrink-0 flex-col gap-1 font-bold sm:items-end sm:pr-16">
+              {data?.copyright ? <p>{data.copyright}</p> : null}
+              {data?.credit ? (
+                <p>
+                  {data.creditUrl ? (
+                    <a
+                      className="inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-gold-400 focus-visible:outline-none"
+                      href={data.creditUrl}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      {data.credit}
+                    </a>
+                  ) : (
+                    data.credit
+                  )}
+                </p>
+              ) : null}
+            </div>
           ) : null}
         </div>
       </div>

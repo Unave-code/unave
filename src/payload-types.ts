@@ -3111,6 +3111,14 @@ export interface Footer {
    */
   notice?: string | null;
   copyright?: string | null;
+  /**
+   * The small line under the copyright naming who built the site. Leave empty to hide it.
+   */
+  credit?: string | null;
+  /**
+   * Optional. A web address starting with https:// makes the credit line a link. It opens in a new tab.
+   */
+  creditUrl?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3528,6 +3536,8 @@ export interface FooterSelect<T extends boolean = true> {
   gstNumber?: T;
   notice?: T;
   copyright?: T;
+  credit?: T;
+  creditUrl?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

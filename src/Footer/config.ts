@@ -124,6 +124,26 @@ export const Footer: GlobalConfig = {
       label: 'Copyright line',
       defaultValue: '© UNAVE',
     },
+    {
+      name: 'credit',
+      type: 'text',
+      label: 'Credit line',
+      defaultValue: 'Powered by AYN Tech Media',
+      admin: {
+        description: 'The small line under the copyright naming who built the site. Leave empty to hide it.',
+      },
+    },
+    {
+      name: 'creditUrl',
+      type: 'text',
+      label: 'Credit link',
+      defaultValue: 'https://www.ayntechmedia.com/',
+      validate: (value: null | string | undefined) =>
+        !value || /^https:\/\/\S+$/.test(value) || 'Use a full web address starting with https://',
+      admin: {
+        description: 'Optional. A web address starting with https:// makes the credit line a link. It opens in a new tab.',
+      },
+    },
   ],
   hooks: {
     afterChange: [revalidateFooter],
