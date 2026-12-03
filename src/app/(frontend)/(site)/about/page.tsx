@@ -74,7 +74,7 @@ export const metadata: Metadata = {
   description: ABOUT_PAGE_DESCRIPTION,
   openGraph: mergeOpenGraph({
     description: ABOUT_SHARE_DESCRIPTION,
-    images: [{ ...DEFAULT_OG_IMAGE, alt: 'About UNAVE cloud kitchen in Chennai', url: '/og.png' }],
+    images: [{ ...DEFAULT_OG_IMAGE, alt: 'About UNAVE cloud kitchen in Chennai', url: '/og.jpg' }],
     title: ABOUT_PAGE_TITLE,
     url: '/about',
   }),
@@ -83,7 +83,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     description: ABOUT_TWITTER_DESCRIPTION,
-    images: [{ alt: 'About UNAVE cloud kitchen in Chennai', url: '/og.png' }],
+    images: [{ alt: 'About UNAVE cloud kitchen in Chennai', url: '/og.jpg' }],
     title: ABOUT_PAGE_TITLE,
   },
 }

@@ -56,7 +56,7 @@ export const kitchenJsonLd = (contact?: Contact, areaNames: string[] = []) => {
     description: BRAND_DESCRIPTION,
     url: `${siteUrl()}/`,
     logo: absolute('/favicon-192.png'),
-    image: absolute('/og.png'),
+    image: absolute('/og.jpg'),
     servesCuisine: ['South Indian', 'Indian', 'Healthy'],
     areaServed:
       areaNames.length > 0
@@ -143,7 +143,7 @@ export const homePageJsonLd = (name: string, description: string) => ({
   inLanguage: 'en-IN',
   isPartOf: { '@id': websiteId() },
   about: { '@id': kitchenId() },
-  primaryImageOfPage: { '@type': 'ImageObject', url: absolute('/og.png') },
+  primaryImageOfPage: { '@type': 'ImageObject', url: absolute('/og.jpg') },
 })
 
 /** A page about the kitchen itself (about, contact) or a shelf, tied to the business node. */
@@ -164,7 +164,7 @@ export const webPageJsonLd = (
   isPartOf: { '@id': websiteId() },
   about: { '@id': options.about === 'organization' ? organizationId() : kitchenId() },
   ...(options.breadcrumb ? { breadcrumb: { '@id': `${absolute(path)}#breadcrumb` } } : {}),
-  primaryImageOfPage: { '@type': 'ImageObject', url: absolute(options.image ?? '/og.png') },
+  primaryImageOfPage: { '@type': 'ImageObject', url: absolute(options.image ?? '/og.jpg') },
 })
 
 export type BreadcrumbStep = { href: string; label: string }

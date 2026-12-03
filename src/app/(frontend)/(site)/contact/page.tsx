@@ -62,7 +62,7 @@ export const metadata: Metadata = {
   description: CONTACT_PAGE_DESCRIPTION,
   openGraph: mergeOpenGraph({
     description: CONTACT_SHARE_DESCRIPTION,
-    images: [{ ...DEFAULT_OG_IMAGE, alt: CONTACT_SHARE_IMAGE_ALT, url: '/og.png' }],
+    images: [{ ...DEFAULT_OG_IMAGE, alt: CONTACT_SHARE_IMAGE_ALT, url: '/og.jpg' }],
     title: CONTACT_PAGE_TITLE,
     url: '/contact',
   }),
@@ -71,7 +71,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     description: CONTACT_TWITTER_DESCRIPTION,
-    images: [{ alt: CONTACT_SHARE_IMAGE_ALT, url: '/og.png' }],
+    images: [{ alt: CONTACT_SHARE_IMAGE_ALT, url: '/og.jpg' }],
     title: CONTACT_PAGE_TITLE,
   },
 }

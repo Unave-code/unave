@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     description: HOME_TWITTER_DESCRIPTION,
-    images: [{ alt: 'UNAVE cloud kitchen in Chennai', url: '/og.png' }],
+    images: [{ alt: 'UNAVE cloud kitchen in Chennai', url: '/og.jpg' }],
     title: HOME_TITLE,
   },
   // Search Console ownership check; Next renders it as

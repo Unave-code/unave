@@ -3,9 +3,9 @@ import { getServerSideURL } from './getURL'
 
 /** The site-wide share image, 1200 x 630. A page with its own image replaces it. */
 export const DEFAULT_OG_IMAGE = {
-  alt: 'UNAVE cloud kitchen in Chennai: fresh produce, ready-to-cook and ready-to-eat meals',
+  alt: 'Freshness in every box: UNAVE fruit and snack boxes from our Chennai kitchen',
   height: 630,
-  type: 'image/png',
+  type: 'image/jpeg',
   width: 1200,
 }
 
@@ -16,8 +16,8 @@ const defaultOpenGraph: Metadata['openGraph'] = {
   images: [
     {
       ...DEFAULT_OG_IMAGE,
-      secureUrl: `${getServerSideURL()}/og.png`,
-      url: `${getServerSideURL()}/og.png`,
+      secureUrl: `${getServerSideURL()}/og.jpg`,
+      url: `${getServerSideURL()}/og.jpg`,
     },
   ],
   locale: 'en_IN',
