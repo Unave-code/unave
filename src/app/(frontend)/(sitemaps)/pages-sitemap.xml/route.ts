@@ -5,6 +5,9 @@ import { unstable_cache } from 'next/cache'
 
 import { PRODUCT_CATEGORY_VALUES } from '@/utilities/productsCategoryCopy'
 
+/** Hints for crawlers: home first, then categories, products, then the rest. */
+type Changefreq = 'daily' | 'weekly' | 'monthly'
+
 const getPagesSitemap = unstable_cache(
   async () => {
     const payload = await getPayload({ config })
@@ -45,22 +48,40 @@ const getPagesSitemap = unstable_cache(
     })
 
     const dateFallback = new Date().toISOString()
+    /* Home and the category pages are lists of products, so they changed when
+       the newest product did. The other code pages have no stored date and
+       carry no lastmod rather than a made-up one. */
+    const newestProduct = products.docs.reduce<string | undefined>(
+      (newest, product) =>
+        product?.updatedAt && (!newest || product.updatedAt > newest) ? product.updatedAt : newest,
+      undefined,
+    )
 
     /* The pages built in code rather than in the Pages collection. Without
        these the home, about, contact and kitchen pages were missing from the
        sitemap entirely. */
-    const codeRoutes = ['/', '/about', '/contact', '/delivery-areas', '/meal-subscription']
+    const codeRoutes: { route: string; priority: number; changefreq: Changefreq }[] = [
+      { route: '/', priority: 1.0, changefreq: 'daily' },
+      { route: '/meal-subscription', priority: 0.9, changefreq: 'weekly' },
+      { route: '/delivery-areas', priority: 0.6, changefreq: 'monthly' },
+      { route: '/about', priority: 0.5, changefreq: 'monthly' },
+      { route: '/contact', priority: 0.5, changefreq: 'monthly' },
+    ]
 
     const defaultSitemap = [
-      ...codeRoutes.map((route) => ({
+      ...codeRoutes.map(({ route, priority, changefreq }) => ({
         loc: route === '/' ? `${SITE_URL}/` : `${SITE_URL}${route}`,
-        lastmod: dateFallback,
+        lastmod: route === '/' ? newestProduct : undefined,
+        priority,
+        changefreq,
       })),
       // `/products` itself is hidden from search engines, so it is not listed.
       // Spec 0008, AC-6: one entry per product category page.
       ...PRODUCT_CATEGORY_VALUES.map((category) => ({
         loc: `${SITE_URL}/products/${category}`,
-        lastmod: dateFallback,
+        lastmod: newestProduct,
+        priority: 0.8,
+        changefreq: 'daily' as Changefreq,
       })),
     ]
 
@@ -71,6 +92,8 @@ const getPagesSitemap = unstable_cache(
             return {
               loc: page?.slug === 'home' ? `${SITE_URL}/` : `${SITE_URL}/${page?.slug}`,
               lastmod: page.updatedAt || dateFallback,
+              priority: page?.slug === 'home' ? 1.0 : 0.5,
+              changefreq: 'monthly' as Changefreq,
             }
           })
       : []
@@ -81,6 +104,8 @@ const getPagesSitemap = unstable_cache(
       .map((product) => ({
         loc: `${SITE_URL}/products/${product.slug}`,
         lastmod: product.updatedAt || dateFallback,
+        priority: 0.7,
+        changefreq: 'weekly' as Changefreq,
       }))
 
     // A Pages document can share an address with a code route (a "home" page, say); list each address once.

@@ -16,6 +16,7 @@ export default function robots(): MetadataRoute.Robots {
       // The admin must never be indexed or followed.
       disallow: ['/admin/'],
     },
-    sitemap: [`${base}/sitemap.xml`, `${base}/pages-sitemap.xml`],
+    // The index lists pages-sitemap.xml, so one address is enough.
+    sitemap: `${base}/sitemap.xml`,
   }
 }
