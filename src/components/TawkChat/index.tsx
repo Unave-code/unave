@@ -2,7 +2,7 @@ import Script from 'next/script'
 import React from 'react'
 
 /** The Tawk.to property and widget for the site's live chat. */
-const TAWK_SRC = 'https://embed.tawk.to/6b1146f1e2258aa1a44587e4/1k8tnq802'
+const TAWK_SRC = 'https://embed.tawk.to/6b1146f1e2258aa1a44587e4/1k8tqntbn'
 
 /**
  * Tawk.to live chat: the bubble bottom right that lets a visitor message the
