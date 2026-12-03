@@ -47,9 +47,12 @@ services:
         NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
     restart: 'no'
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-unave}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-unave}
+      DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-unave}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-unave}}
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET}
     command: ['pnpm', 'payload', 'migrate']
+    networks:
+      - default
+      - dokploy-network
     depends_on:
       postgres:
         condition: service_healthy
@@ -66,9 +69,10 @@ services:
       - path: .env
         required: false
     environment:
-      # The database lives on this network, so the URL the app sees is told
-      # again here, whatever DATABASE_URL says in .env.
-      DATABASE_URL: postgres://${POSTGRES_USER:-unave}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-unave}
+      # DATABASE_URL in the Dokploy environment points the app at the database
+      # (the Dokploy Postgres service unave-unave-lgpj3t on dokploy-network).
+      # Unset, it falls back to the postgres service in this file.
+      DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-unave}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-unave}}
       NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-https://unave.in}
       # Set MAINTENANCE_MODE=on in the Dokploy environment to hold every public
       # page on the maintenance screen; the admin panel and the API stay up.
