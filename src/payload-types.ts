@@ -2955,7 +2955,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * The kitchen's phone, email, WhatsApp and address. Shown on the contact page, in the footer and wherever customers are offered a way to reach you.
+ * The kitchen's phone, email, WhatsApp, address and social media profiles. Shown on the contact page, in the footer and wherever customers are offered a way to reach you.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
@@ -2982,6 +2982,31 @@ export interface SiteSetting {
      * Shown on the contact page and in the footer. Also places the kitchen on the /delivery-areas map unless a pin is set there.
      */
     address?: string | null;
+  };
+  /**
+   * Full profile addresses starting with https://. Each one you fill in shows as an icon in the footer; leave a box empty to hide that icon.
+   */
+  social?: {
+    /**
+     * For example https://www.instagram.com/unave
+     */
+    instagram?: string | null;
+    /**
+     * For example https://www.facebook.com/unave
+     */
+    facebook?: string | null;
+    /**
+     * For example https://www.youtube.com/@unave
+     */
+    youtube?: string | null;
+    /**
+     * For example https://x.com/unave
+     */
+    x?: string | null;
+    /**
+     * For example https://www.linkedin.com/company/unave
+     */
+    linkedin?: string | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -3107,7 +3132,7 @@ export interface Footer {
    */
   gstNumber?: string | null;
   /**
-   * The small line at the very bottom of the footer (design.md §6.15).
+   * Optional small line under the copyright at the very bottom of the footer. Leave empty to hide it.
    */
   notice?: string | null;
   copyright?: string | null;
@@ -3452,6 +3477,15 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         email?: T;
         whatsapp?: T;
         address?: T;
+      };
+  social?:
+    | T
+    | {
+        instagram?: T;
+        facebook?: T;
+        youtube?: T;
+        x?: T;
+        linkedin?: T;
       };
   updatedAt?: T;
   createdAt?: T;

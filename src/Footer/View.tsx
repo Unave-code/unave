@@ -1,4 +1,4 @@
-import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { Facebook, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone, Youtube } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
@@ -8,7 +8,7 @@ import type { Footer as FooterType } from '@/payload-types'
 import { CMSLink } from '@/components/Link'
 import { Logo } from '@/components/Logo/Logo'
 import { Swoosh } from '@/components/Swoosh'
-import type { SiteContact } from '@/utilities/siteContact'
+import type { SiteContact, SiteSocial } from '@/utilities/siteContact'
 import { cn } from '@/utilities/ui'
 
 const COLUMN_HEADING = 'text-eyebrow text-gold-600 uppercase'
@@ -20,6 +20,26 @@ const CONTACT_ICON = 'text-gold-600 size-4 shrink-0'
 
 /** The photograph behind the footer: a field at first light (design.md §6.12). */
 const FOOTER_BACKGROUND = '/images/footer-field.jpg'
+
+/** Lucide has no X logo, so the mark is drawn here at the same 24px box. */
+const XLogo: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+  <svg fill="currentColor" viewBox="0 0 24 24" {...props}>
+    <path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43Z" />
+  </svg>
+)
+
+/** The order the icons sit in, each with the name its link is read out as. */
+const SOCIAL_LINKS: {
+  key: keyof SiteSocial
+  label: string
+  Icon: React.FC<React.SVGProps<SVGSVGElement>>
+}[] = [
+  { key: 'instagram', label: 'Instagram', Icon: Instagram },
+  { key: 'facebook', label: 'Facebook', Icon: Facebook },
+  { key: 'youtube', label: 'YouTube', Icon: Youtube },
+  { key: 'x', label: 'X', Icon: XLogo },
+  { key: 'linkedin', label: 'LinkedIn', Icon: Linkedin },
+]
 
 /** Shown only beside a licence number, which is edited in the footer global. */
 const FSSAI_LOGO = '/brand/fssai.svg'
@@ -35,10 +55,12 @@ const FSSAI_LOGO = '/brand/fssai.svg'
  * link labels and the address all read at 600 over the photograph. The column
  * headings and the small print keep the heavier weights their own type steps set.
  */
-export const FooterView: React.FC<{ contact: SiteContact | null; data: FooterType }> = ({
-  contact,
-  data,
-}) => {
+export const FooterView: React.FC<{
+  contact: SiteContact | null
+  data: FooterType
+  social?: SiteSocial | null
+}> = ({ contact, data, social }) => {
+  const socialLinks = SOCIAL_LINKS.filter(({ key }) => Boolean(social?.[key]))
   const columns = data?.columns || []
   const hasContact = Boolean(
     contact?.phone || contact?.email || contact?.whatsapp || contact?.address,
@@ -96,6 +118,23 @@ export const FooterView: React.FC<{ contact: SiteContact | null; data: FooterTyp
               <p className={cn('text-caption text-green-900', data?.fssaiNumber ? 'mt-3' : 'mt-6')}>
                 GSTIN {data.gstNumber}
               </p>
+            ) : null}
+            {socialLinks.length ? (
+              <ul aria-label="UNAVE on social media" className="-ml-3 mt-4 flex flex-wrap items-center">
+                {socialLinks.map(({ key, label, Icon }) => (
+                  <li key={key}>
+                    <a
+                      aria-label={`UNAVE on ${label}`}
+                      className="text-green-700 hover:text-gold-600 inline-flex size-11 items-center justify-center rounded-pill transition-colors focus-visible:ring-[3px] focus-visible:ring-gold-400 focus-visible:outline-none motion-reduce:transition-none"
+                      href={social?.[key] ?? undefined}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      <Icon aria-hidden="true" className="size-5" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
             ) : null}
           </div>
 
@@ -174,8 +213,10 @@ export const FooterView: React.FC<{ contact: SiteContact | null; data: FooterTyp
 
         <div className="flex flex-col gap-4 border-t border-green-900/15 py-8">
           {data?.copyright || data?.credit ? (
-            <div className="text-caption text-cream flex flex-col items-start gap-1 font-bold">
-              {data?.copyright ? <p>{data.copyright}</p> : null}
+            // Copyright on the left, the credit on the right; the right padding keeps
+            // the credit clear of the live chat bubble.
+            <div className="text-caption text-cream flex flex-col gap-1 font-bold sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:pr-20">
+              {data?.copyright ? <p>{data.copyright}</p> : <span />}
               {data?.credit ? (
                 <p>
                   {data.creditUrl ? (

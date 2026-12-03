@@ -19,7 +19,7 @@ export const SiteSettings: GlobalConfig = {
   },
   admin: {
     description:
-      'The kitchen\'s phone, email, WhatsApp and address. Shown on the contact page, in the footer and wherever customers are offered a way to reach you.',
+      'The kitchen\'s phone, email, WhatsApp, address and social media profiles. Shown on the contact page, in the footer and wherever customers are offered a way to reach you.',
     group: 'Website',
   },
   fields: [
@@ -65,6 +65,31 @@ export const SiteSettings: GlobalConfig = {
           },
         },
       ],
+    },
+    {
+      name: 'social',
+      type: 'group',
+      label: 'Social media',
+      admin: {
+        description:
+          'Full profile addresses starting with https://. Each one you fill in shows as an icon in the footer; leave a box empty to hide that icon.',
+      },
+      fields: (
+        [
+          ['instagram', 'Instagram', 'https://www.instagram.com/unave'],
+          ['facebook', 'Facebook', 'https://www.facebook.com/unave'],
+          ['youtube', 'YouTube', 'https://www.youtube.com/@unave'],
+          ['x', 'X (Twitter)', 'https://x.com/unave'],
+          ['linkedin', 'LinkedIn', 'https://www.linkedin.com/company/unave'],
+        ] as const
+      ).map(([name, label, example]) => ({
+        name,
+        type: 'text' as const,
+        label,
+        validate: (value: null | string | undefined) =>
+          !value || /^https:\/\/\S+$/.test(value) || 'Use a full web address starting with https://',
+        admin: { description: `For example ${example}` },
+      })),
     },
   ],
   hooks: {
