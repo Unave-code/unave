@@ -6,9 +6,8 @@ import { revalidateFooter } from './hooks/revalidateFooter'
 
 /**
  * The footer (design.md §6.15): a short tagline, the Explore and Policies columns,
- * the contact details, the disclaimer and the copyright line. The contact block is
- * a fixed group rather than a column so every detail gets the right field type and
- * the right link (tel:, mailto:, wa.me).
+ * the disclaimer and the copyright line. The contact column is built from the
+ * kitchen's details in Website → Site settings, not edited here.
  */
 export const Footer: GlobalConfig = {
   slug: 'footer',
@@ -18,7 +17,7 @@ export const Footer: GlobalConfig = {
     update: isStaff,
   },
   admin: {
-    description: 'The closing band on every page: tagline, link columns, contact, disclaimer.',
+    description: 'The closing band on every page: tagline, link columns, licences, disclaimer. Contact details live in Site settings.',
     group: 'Website',
   },
   fields: [
@@ -36,7 +35,7 @@ export const Footer: GlobalConfig = {
       maxRows: 4,
       admin: {
         description:
-          'Two to three columns works best. The contact column is built from the group below.',
+          'Two to three columns works best. The contact column is built from Website → Site settings.',
         initCollapsed: true,
         components: {
           RowLabel: '@/Footer/RowLabel#RowLabel',
@@ -83,40 +82,6 @@ export const Footer: GlobalConfig = {
       ],
     },
     {
-      name: 'contact',
-      type: 'group',
-      label: 'Contact details',
-      admin: {
-        description:
-          'Only the fields you fill in are shown. Leave all of them empty to hide the column.',
-      },
-      fields: [
-        {
-          name: 'phone',
-          type: 'text',
-          label: 'Phone',
-        },
-        {
-          name: 'email',
-          type: 'email',
-          label: 'Email',
-        },
-        {
-          name: 'whatsapp',
-          type: 'text',
-          label: 'WhatsApp number',
-          admin: {
-            description: 'Digits only, with the country code. For example: 919840821526',
-          },
-        },
-        {
-          name: 'address',
-          type: 'textarea',
-          label: 'Address',
-        },
-      ],
-    },
-    {
       name: 'fssaiNumber',
       type: 'text',
       label: 'FSSAI licence number',
@@ -127,6 +92,20 @@ export const Footer: GlobalConfig = {
       admin: {
         description:
           'Shown in the footer beside the FSSAI logo. 14 digits. Leave empty to hide both.',
+      },
+    },
+    {
+      name: 'gstNumber',
+      type: 'text',
+      label: 'GSTIN',
+      // No placeholder: a made-up GSTIN would be a false tax claim, so it stays
+      // hidden until the real one is entered.
+      validate: (value: null | string | undefined) =>
+        !value ||
+        /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(value) ||
+        'A GSTIN is 15 characters, like 33ABCDE1234F1Z5 (capital letters).',
+      admin: {
+        description: 'Shown in the footer under the FSSAI licence. The 15-character GSTIN, for example 33ABCDE1234F1Z5. Leave empty to hide it.',
       },
     },
     {

@@ -24,6 +24,7 @@ import { Users } from './collections/Users'
 import { unaveEmailAdapter } from './email/adapter'
 import { emailTestEndpoint } from './endpoints/emailTest'
 import { DeliveryAreas } from './globals/DeliveryAreas/config'
+import { SiteSettings } from './globals/SiteSettings/config'
 import { PaymentSettings } from './globals/PaymentSettings/config'
 import { Footer } from './Footer/config'
 import { EmailSettings } from './globals/EmailSettings'
@@ -195,7 +196,7 @@ export default buildConfig({
   cors: [getServerSideURL()].filter(Boolean),
   email: unaveEmailAdapter,
   endpoints: [emailTestEndpoint],
-  globals: [Header, Footer, Hero, CategoryPages, Testimonials, DeliveryAreas, PaymentSettings, ProductPage, EmailSettings],
+  globals: [SiteSettings, Header, Footer, Hero, CategoryPages, Testimonials, DeliveryAreas, PaymentSettings, ProductPage, EmailSettings],
   /**
    * Off on purpose: nothing here uses GraphQL, and its generated login and
    * forgot-password mutations skip the rate limits, the Turnstile check and the

@@ -9,7 +9,8 @@ import React from 'react'
 
 import { getSignedInCustomer } from '@/utilities/customerSessionServer'
 import { getCachedGlobal } from '@/utilities/getGlobals'
-import type { Footer, Order } from '@/payload-types'
+import { getSiteContact } from '@/utilities/siteContact'
+import type { Order } from '@/payload-types'
 
 import { AccountTabs, readAccountTab } from './AccountTabs'
 import {
@@ -132,8 +133,8 @@ export default async function AccountPage({ searchParams }: Args) {
       : []
 
   // The kitchen's WhatsApp and phone, for pausing or cancelling an order.
-  const footer = tab === 'orders' ? ((await getCachedGlobal('footer', 1)()) as Footer | null) : null
-  const contact = { phone: footer?.contact?.phone ?? null, whatsapp: footer?.contact?.whatsapp ?? null }
+  const siteContact = tab === 'orders' ? await getSiteContact() : null
+  const contact = { phone: siteContact?.phone ?? null, whatsapp: siteContact?.whatsapp ?? null }
 
   // The delivery areas, so the address form can warn about a pincode checkout will refuse.
   const deliveryAreas = tab === 'delivery' ? await getCachedGlobal('delivery-areas')() : null

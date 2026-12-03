@@ -63,6 +63,8 @@ import * as migration_20261202_100000_product_inventory from './20261202_100000_
 import * as migration_20261202_110000_order_stock_taken from './20261202_110000_order_stock_taken';
 import * as migration_20261202_120000_order_stock_taken_items from './20261202_120000_order_stock_taken_items';
 import * as migration_20261202_130000_delivery_areas_checkout_note from './20261202_130000_delivery_areas_checkout_note';
+import * as migration_20261203_090000_footer_gst_number from './20261203_090000_footer_gst_number';
+import * as migration_20261203_100000_site_settings from './20261203_100000_site_settings';
 
 export const migrations = [
   {
@@ -389,5 +391,15 @@ export const migrations = [
     up: migration_20261202_130000_delivery_areas_checkout_note.up,
     down: migration_20261202_130000_delivery_areas_checkout_note.down,
     name: '20261202_130000_delivery_areas_checkout_note',
+  },
+  {
+    up: migration_20261203_090000_footer_gst_number.up,
+    down: migration_20261203_090000_footer_gst_number.down,
+    name: '20261203_090000_footer_gst_number',
+  },
+  {
+    up: migration_20261203_100000_site_settings.up,
+    down: migration_20261203_100000_site_settings.down,
+    name: '20261203_100000_site_settings',
   },
 ];

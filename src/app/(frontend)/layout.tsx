@@ -5,7 +5,6 @@ import { cn } from '@/utilities/ui'
 import React from 'react'
 
 import { JsonLd } from '@/components/JsonLd'
-import type { Footer } from '@/payload-types'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -13,6 +12,7 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getSiteContact } from '@/utilities/siteContact'
 import { readDeliveryAreas } from '@/utilities/deliveryArea'
 import { kitchenJsonLd, organizationJsonLd, websiteJsonLd } from '@/utilities/structuredData'
 
@@ -25,7 +25,7 @@ const GTM_ID = 'GTM-MQLB779W'
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // The kitchen's contact details for the site-wide structured data. A failed
   // read only drops the phone, email and address from it, never the page.
-  const footer = (await getCachedGlobal('footer', 1)().catch(() => null)) as Footer | null
+  const contact = await getSiteContact().catch(() => null)
   const deliveryAreas = await getCachedGlobal('delivery-areas')().catch(() => null)
   const areaNames = readDeliveryAreas(deliveryAreas).map((area) => area.name)
 
@@ -43,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
         {/* Who runs the site, the site and the kitchen, the same on every page.
             Each page adds its own nodes (WebPage, FAQ, breadcrumb) in its body. */}
-        <JsonLd data={[organizationJsonLd(), websiteJsonLd(), kitchenJsonLd(footer?.contact, areaNames)]} />
+        <JsonLd data={[organizationJsonLd(), websiteJsonLd(), kitchenJsonLd(contact, areaNames)]} />
       </head>
       {process.env.NODE_ENV === 'production' && <GoogleTagManager gtmId={GTM_ID} />}
       <body>

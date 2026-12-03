@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 
-import type { Footer } from '@/payload-types'
+import { findSiteContact } from '@/utilities/siteContact'
 import { sendSystemMail } from '@/email'
 import type { MailStatus } from '@/email/types'
 
@@ -56,8 +56,7 @@ export const sendEnquiryNotice = async (
   payload: Payload,
   enquiry: Enquiry,
 ): Promise<EnquiryNotice> => {
-  const footer = (await payload.findGlobal({ slug: 'footer', depth: 0 })) as Footer | null
-  const to = footer?.contact?.email?.trim() ?? ''
+  const to = (await findSiteContact(payload))?.email?.trim() ?? ''
 
   if (!to) {
     payload.logger.warn({ msg: 'enquiry_no_recipient' })

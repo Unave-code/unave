@@ -133,6 +133,7 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    'site-settings': SiteSetting;
     header: Header;
     footer: Footer;
     hero: Hero;
@@ -145,6 +146,7 @@ export interface Config {
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     hero: HeroSelect<false> | HeroSelect<true>;
@@ -2953,6 +2955,38 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * The kitchen's phone, email, WhatsApp and address. Shown on the contact page, in the footer and wherever customers are offered a way to reach you.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  /**
+   * Only the details you fill in are shown. The email is also where order and enquiry notices are sent.
+   */
+  contact?: {
+    /**
+     * As customers should dial it, for example +91 98408 21526.
+     */
+    phone?: string | null;
+    /**
+     * Shown to customers, and the inbox that receives new orders, enquiries and payment alerts.
+     */
+    email?: string | null;
+    /**
+     * Digits only, with the country code. For example: 919840821526
+     */
+    whatsapp?: string | null;
+    /**
+     * Shown on the contact page and in the footer. Also places the kitchen on the /delivery-areas map unless a pin is set there.
+     */
+    address?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * The top of every page: the announcement strip, menu links, WhatsApp.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3011,7 +3045,7 @@ export interface Header {
       }[]
     | null;
   /**
-   * The floating button at the bottom right. Leave the number empty to use the WhatsApp number in Footer → Contact; the button hides only when neither is set.
+   * The floating button at the bottom right. Leave the number empty to use the WhatsApp number in Website → Site settings; the button hides only when neither is set.
    */
   whatsapp?: {
     /**
@@ -3027,7 +3061,7 @@ export interface Header {
   createdAt?: string | null;
 }
 /**
- * The closing band on every page: tagline, link columns, contact, disclaimer.
+ * The closing band on every page: tagline, link columns, licences, disclaimer. Contact details live in Site settings.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "footer".
@@ -3036,7 +3070,7 @@ export interface Footer {
   id: number;
   tagline?: string | null;
   /**
-   * Two to three columns works best. The contact column is built from the group below.
+   * Two to three columns works best. The contact column is built from Website → Site settings.
    */
   columns?:
     | {
@@ -3065,21 +3099,13 @@ export interface Footer {
       }[]
     | null;
   /**
-   * Only the fields you fill in are shown. Leave all of them empty to hide the column.
-   */
-  contact?: {
-    phone?: string | null;
-    email?: string | null;
-    /**
-     * Digits only, with the country code. For example: 919840821526
-     */
-    whatsapp?: string | null;
-    address?: string | null;
-  };
-  /**
    * Shown in the footer beside the FSSAI logo. 14 digits. Leave empty to hide both.
    */
   fssaiNumber?: string | null;
+  /**
+   * Shown in the footer under the FSSAI licence. The 15-character GSTIN, for example 33ABCDE1234F1Z5. Leave empty to hide it.
+   */
+  gstNumber?: string | null;
   /**
    * The small line at the very bottom of the footer (design.md §6.15).
    */
@@ -3232,7 +3258,7 @@ export interface DeliveryArea {
    */
   heroImage?: (number | null) | Media;
   /**
-   * Optional. Leave empty and the map places the kitchen from the address in Footer → Contact. To place it exactly: Latitude, longitude, for example 13.0067, 80.2570. In Google Maps, right-click the place and click the numbers at the top to copy them.
+   * Optional. Leave empty and the map places the kitchen from the address in Website → Site settings. To place it exactly: Latitude, longitude, for example 13.0067, 80.2570. In Google Maps, right-click the place and click the numbers at the top to copy them.
    */
   kitchenPin?: string | null;
   /**
@@ -3408,6 +3434,23 @@ export interface PayloadJobsStat {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  contact?:
+    | T
+    | {
+        phone?: T;
+        email?: T;
+        whatsapp?: T;
+        address?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -3481,15 +3524,8 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
-  contact?:
-    | T
-    | {
-        phone?: T;
-        email?: T;
-        whatsapp?: T;
-        address?: T;
-      };
   fssaiNumber?: T;
+  gstNumber?: T;
   notice?: T;
   copyright?: T;
   updatedAt?: T;

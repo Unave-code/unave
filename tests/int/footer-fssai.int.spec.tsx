@@ -13,14 +13,14 @@ describe('footer FSSAI licence', () => {
   afterEach(cleanup)
 
   it('shows the logo and the licence number', () => {
-    render(<FooterView data={footer('12345678901234')} />)
+    render(<FooterView contact={null} data={footer('12345678901234')} />)
 
     expect(screen.getByAltText('FSSAI').getAttribute('src')).toBe('/brand/fssai.svg')
     expect(screen.getByText('Lic. No. 12345678901234')).toBeTruthy()
   })
 
   it('hides both when the number is empty', () => {
-    render(<FooterView data={footer('')} />)
+    render(<FooterView contact={null} data={footer('')} />)
 
     expect(screen.queryByAltText('FSSAI')).toBeNull()
     expect(screen.queryByText(/Lic\. No\./)).toBeNull()

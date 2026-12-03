@@ -8,6 +8,7 @@ import type { Footer as FooterType } from '@/payload-types'
 import { CMSLink } from '@/components/Link'
 import { Logo } from '@/components/Logo/Logo'
 import { Swoosh } from '@/components/Swoosh'
+import type { SiteContact } from '@/utilities/siteContact'
 import { cn } from '@/utilities/ui'
 
 const COLUMN_HEADING = 'text-eyebrow text-gold-600 uppercase'
@@ -34,9 +35,11 @@ const FSSAI_LOGO = '/brand/fssai.svg'
  * link labels and the address all read at 600 over the photograph. The column
  * headings and the small print keep the heavier weights their own type steps set.
  */
-export const FooterView: React.FC<{ data: FooterType }> = ({ data }) => {
+export const FooterView: React.FC<{ contact: SiteContact | null; data: FooterType }> = ({
+  contact,
+  data,
+}) => {
   const columns = data?.columns || []
-  const contact = data?.contact
   const hasContact = Boolean(
     contact?.phone || contact?.email || contact?.whatsapp || contact?.address,
   )
@@ -88,6 +91,11 @@ export const FooterView: React.FC<{ data: FooterType }> = ({ data }) => {
                 />
                 <p className="text-caption text-green-900">Lic. No. {data.fssaiNumber}</p>
               </div>
+            ) : null}
+            {data?.gstNumber ? (
+              <p className={cn('text-caption text-green-900', data?.fssaiNumber ? 'mt-3' : 'mt-6')}>
+                GSTIN {data.gstNumber}
+              </p>
             ) : null}
           </div>
 

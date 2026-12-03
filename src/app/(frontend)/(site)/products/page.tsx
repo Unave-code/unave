@@ -13,8 +13,7 @@ import { ProductShelf } from '@/components/Store/ProductShelf'
 import { SearchMoreResults } from '@/components/Store/SearchMoreResults'
 import { groupHits } from '@/search/groupHits'
 import { searchSite } from '@/search/siteIndex'
-import type { Footer } from '@/payload-types'
-import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getSiteContact } from '@/utilities/siteContact'
 import { getLowStockAt } from '@/utilities/lowStockAt'
 import {
   CATEGORY_LABEL,
@@ -113,8 +112,7 @@ export default async function ProductsPage({
   ])
   const moreGroups = groupHits(more, 6)
 
-  const footer = (await getCachedGlobal('footer', 1)()) as Footer | null
-  const whatsapp = footer?.contact?.whatsapp ?? null
+  const whatsapp = (await getSiteContact())?.whatsapp ?? null
 
   const filtered = hasShelfFilters(state)
   const query = state.q

@@ -9,9 +9,9 @@ import { slugifyTitle } from '@/collections/Products/hooks/autoProductSlug'
 import { ProductCategoryView } from '@/components/Store/ProductCategoryView'
 import { JsonLd } from '@/components/JsonLd'
 import { ProductDetail } from '@/components/Store/ProductDetail'
-import type { Footer, Product } from '@/payload-types'
+import type { Product } from '@/payload-types'
 import { isProductSellable } from '@/utilities/combos'
-import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getSiteContact } from '@/utilities/siteContact'
 import { getLowStockAt } from '@/utilities/lowStockAt'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { PRODUCT_BACK_LABEL, productPageDescription } from '@/utilities/productPageCopy'
@@ -135,8 +135,7 @@ export default async function ProductsSegmentPage(props: PageProps<'/products/[s
         })
       : found
 
-  const footer = (await getCachedGlobal('footer', 1)()) as Footer | null
-  const whatsapp = footer?.contact?.whatsapp ?? null
+  const whatsapp = (await getSiteContact())?.whatsapp ?? null
   const [related, lowStockAt] = await Promise.all([fetchRelatedProducts(product), getLowStockAt()])
 
   /* A meal plan's "How your plan works" falls back to the shared text, so

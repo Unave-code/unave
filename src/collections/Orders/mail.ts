@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import type { Customer, Footer, Order } from '@/payload-types'
+import type { Customer, Order } from '@/payload-types'
+import { findSiteContact } from '@/utilities/siteContact'
 import { loadEmailDesign } from '@/email/design'
 import { renderOrder } from '@/email/templates/render'
 import { sendOrderMail } from '@/email/send'
@@ -95,10 +96,7 @@ const escapeHtml = (value: string): string =>
  */
 export const sendPaymentAlertMail = async (payload: Payload, alert: PaymentAlert): Promise<void> => {
   try {
-    const footer = (await payload.findGlobal({ slug: 'footer', depth: 0 }).catch(() => null)) as
-      | Footer
-      | null
-    const to = footer?.contact?.email?.trim() ?? ''
+    const to = (await findSiteContact(payload))?.email?.trim() ?? ''
 
     if (!to) {
       payload.logger.warn({ msg: 'payment_alert_mail_no_recipient', ...alert })
@@ -211,10 +209,7 @@ export const sendOrderMails = async (payload: Payload, order: Order): Promise<vo
     payload.logger.warn({ msg: 'order_confirmation_mail_no_recipient', order: order.id })
   }
 
-  const footer = (await payload.findGlobal({ slug: 'footer', depth: 0 }).catch(() => null)) as
-    | Footer
-    | null
-  const kitchen = footer?.contact?.email?.trim() ?? ''
+  const kitchen = (await findSiteContact(payload))?.email?.trim() ?? ''
 
   if (kitchen) {
     const rendered = await renderOrder({

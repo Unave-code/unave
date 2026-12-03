@@ -10,8 +10,9 @@ import { Section } from '@/components/home/Section'
 import { MealPlanCard } from '@/components/Store/MealPlanCard'
 import { ProductShelf } from '@/components/Store/ProductShelf'
 import { Swoosh } from '@/components/Swoosh'
-import type { CategoryPage, Footer } from '@/payload-types'
+import type { CategoryPage } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getSiteContact } from '@/utilities/siteContact'
 import { getLowStockAt } from '@/utilities/lowStockAt'
 import {
   EMPTY_SHELF,
@@ -100,11 +101,11 @@ export const ProductCategoryView: React.FC<{
     Object.keys(CATEGORY_LABEL) as Array<keyof typeof CATEGORY_LABEL>
   ).filter((value) => value !== category)
 
-  const [footer, pages] = await Promise.all([
-    getCachedGlobal('footer', 1)() as Promise<Footer | null>,
+  const [contact, pages] = await Promise.all([
+    getSiteContact(),
     getCachedGlobal('category-pages', 1)() as Promise<CategoryPage | null>,
   ])
-  const whatsapp = footer?.contact?.whatsapp ?? null
+  const whatsapp = contact?.whatsapp ?? null
   const headerField = {
     'fresh-from-produce': 'freshFromProduce',
     'ready-to-cook': 'readyToCook',

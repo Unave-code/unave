@@ -1,10 +1,11 @@
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getSiteContact } from '@/utilities/siteContact'
 import React from 'react'
 
 import { FooterView } from './View'
 
 export async function Footer() {
-  const footerData = await getCachedGlobal('footer', 1)()
+  const [footerData, contact] = await Promise.all([getCachedGlobal('footer', 1)(), getSiteContact()])
 
-  return <FooterView data={footerData} />
+  return <FooterView contact={contact} data={footerData} />
 }

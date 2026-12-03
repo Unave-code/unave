@@ -19,6 +19,7 @@ import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { formatPaise } from '@/utilities/money'
 import { addonsLabel } from '@/utilities/addons'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getSiteContact } from '@/utilities/siteContact'
 import { cartLineKind, daysLabel } from '@/utilities/orderDisplay'
 
 import { CheckoutForm } from './CheckoutForm'
@@ -126,9 +127,9 @@ export default async function CheckoutPage() {
 
   // The payment settings are read fresh: this page renders per request anyway,
   // and a stale "cash is on" would only meet the cash endpoint's own refusal.
-  const [deliveryAreas, footer, paymentSettings] = await Promise.all([
+  const [deliveryAreas, siteContact, paymentSettings] = await Promise.all([
     getCachedGlobal('delivery-areas')(),
-    getCachedGlobal('footer', 1)(),
+    getSiteContact(),
     payload.findGlobal({ depth: 0, overrideAccess: true, slug: 'payment-settings' }),
   ])
   const cashOffered = codOffered(
@@ -141,9 +142,9 @@ export default async function CheckoutPage() {
   // Staff write this under Website → Delivery areas; empty shows nothing.
   const deliveryNote = deliveryAreas.checkoutNote?.trim() || null
   const contact = {
-    email: footer?.contact?.email ?? null,
-    phone: footer?.contact?.phone ?? null,
-    whatsapp: footer?.contact?.whatsapp ?? null,
+    email: siteContact?.email ?? null,
+    phone: siteContact?.phone ?? null,
+    whatsapp: siteContact?.whatsapp ?? null,
   }
 
   return (

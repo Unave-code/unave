@@ -23,7 +23,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import { Section } from '@/components/home/Section'
 import { Swoosh } from '@/components/Swoosh'
-import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getSiteContact } from '@/utilities/siteContact'
 import { DEFAULT_OG_IMAGE, mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { productCategoryHref } from '@/utilities/productsCategoryCopy'
 import { WHATSAPP_FALLBACK_LABEL, whatsappHref } from '@/utilities/whatsapp'
@@ -67,7 +67,6 @@ import {
   ABOUT_VISION,
   ABOUT_VISION_EYEBROW,
 } from '@/utilities/aboutCopy'
-import type { Footer } from '@/payload-types'
 import { breadcrumbJsonLd, webPageJsonLd } from '@/utilities/structuredData'
 
 export const metadata: Metadata = {
@@ -116,8 +115,7 @@ const MessageCta: React.FC<{ label: string; whatsapp: null | string }> = ({ labe
  * vision and promise. Static content, so it stays a server component end to end.
  */
 export default async function AboutPage() {
-  const footer = (await getCachedGlobal('footer', 1)()) as Footer | null
-  const whatsapp = footer?.contact?.whatsapp ?? null
+  const whatsapp = (await getSiteContact())?.whatsapp ?? null
 
   return (
     <main>

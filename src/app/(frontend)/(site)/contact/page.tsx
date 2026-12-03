@@ -8,10 +8,10 @@ import { JsonLd } from '@/components/JsonLd'
 import { Section } from '@/components/home/Section'
 import { Swoosh } from '@/components/Swoosh'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
-import type { Footer } from '@/payload-types'
 import { issueFormStamp } from '@/utilities/formGuard'
 import { turnstileSiteKey } from '@/utilities/turnstile'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getSiteContact, type SiteContact } from '@/utilities/siteContact'
 import { DEFAULT_OG_IMAGE, mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { breadcrumbJsonLd, webPageJsonLd } from '@/utilities/structuredData'
 import { cn } from '@/utilities/ui'
@@ -88,8 +88,8 @@ interface Way {
   value: string
 }
 
-/** Only the ways the kitchen has filled in on the Footer global, in this order. */
-const waysFrom = (contact: Footer['contact'] | null): Way[] => {
+/** Only the ways the kitchen has filled in under Site settings, in this order. */
+const waysFrom = (contact: SiteContact | null): Way[] => {
   const ways: Way[] = []
 
   if (contact?.whatsapp) {
@@ -134,9 +134,9 @@ const PANEL = 'rounded-lg bg-card p-6 shadow-lg sm:p-8 lg:p-10'
 /**
  * The contact page (spec 0006, design.md §6.14). The form is the page's work, so
  * it sits first, on a white panel that rises into the opening band; the other
- * ways to reach the kitchen run beside it as one list. They come from the same
- * contact group the footer manages, so the kitchen edits them once and both
- * surfaces follow. Only the ways that are configured appear; the form is always
+ * ways to reach the kitchen run beside it as one list. They come from Website →
+ * Site settings, the same details the footer shows, so the kitchen edits them
+ * once and both surfaces follow. Only the ways that are configured appear; the form is always
  * there, and no account is needed to send it.
  */
 export default async function ContactPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -144,8 +144,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const sent = firstParam(params.sent) === '1'
   const error = contactError(firstParam(params.error) || undefined)
 
-  const footer = (await getCachedGlobal('footer', 1)()) as Footer | null
-  const contact = footer?.contact ?? null
+  const contact = await getSiteContact()
   const ways = waysFrom(contact)
   const areaNames = readDeliveryAreas(await getCachedGlobal('delivery-areas')()).map((area) => area.name)
   const hasAside = ways.length > 0 || areaNames.length > 0
@@ -153,7 +152,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   return (
     <main>
       {/* This page and its trail; the kitchen with its contact facts (from the same
-          Footer global the list below reads) is in the root layout's head. */}
+          Site settings the list below reads) is in the root layout's head. */}
       <JsonLd
         data={[
           webPageJsonLd('ContactPage', '/contact', CONTACT_PAGE_TITLE, CONTACT_PAGE_DESCRIPTION, {

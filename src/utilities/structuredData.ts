@@ -1,13 +1,14 @@
-import type { Footer, Media, Product } from '@/payload-types'
+import type { Media, Product } from '@/payload-types'
 
 import { getServerSideURL } from './getURL'
+import type { SiteContact } from './siteContact'
 
 /**
  * Schema.org JSON-LD for the public pages (design.md §13).
  *
  * One builder per kind of node, so the kitchen's name, city and contact details
  * are described the same way on every page that mentions them. Contact facts come
- * from the Footer global, the same source the contact page and the footer read,
+ * from Website → Site settings, the same source the contact page and the footer read,
  * so a phone number edited in the admin changes the markup too. A field the
  * kitchen has not filled in is left out rather than guessed.
  */
@@ -19,7 +20,7 @@ export const BRAND_CITY = 'Chennai'
 export const BRAND_DESCRIPTION =
   'UNAVE is a cloud kitchen in Chennai that cooks ready-to-eat home-style meals, prepares ready-to-cook food and packs fresh produce in its own kitchen, then delivers it to your door.'
 
-type Contact = NonNullable<Footer['contact']> | null | undefined
+type Contact = SiteContact | null | undefined
 
 const siteUrl = (): string => getServerSideURL().replace(/\/$/, '')
 

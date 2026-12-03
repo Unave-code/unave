@@ -171,7 +171,7 @@ export const Header: GlobalConfig = {
       label: 'WhatsApp button',
       admin: {
         description:
-          'The floating button at the bottom right. Leave the number empty to use the WhatsApp number in Footer → Contact; the button hides only when neither is set.',
+          'The floating button at the bottom right. Leave the number empty to use the WhatsApp number in Website → Site settings; the button hides only when neither is set.',
       },
       fields: [
         {

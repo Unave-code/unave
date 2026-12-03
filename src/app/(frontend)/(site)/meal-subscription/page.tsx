@@ -12,8 +12,7 @@ import { Section } from '@/components/home/Section'
 import { MealPlanCard } from '@/components/Store/MealPlanCard'
 import { Swoosh } from '@/components/Swoosh'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
-import type { Footer } from '@/payload-types'
-import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getSiteContact } from '@/utilities/siteContact'
 import { parseMealPlanShelf, type MealPlanSearchParams } from '@/utilities/mealPlanShelf'
 import { MEAL_PLANS_PATH, normalizeMealPlan } from '@/utilities/planBuilder'
 import { CATEGORY_LABEL, productCategoryHref } from '@/utilities/productsCategoryCopy'
@@ -67,11 +66,11 @@ export default async function MealPlansPage({ searchParams }: { searchParams: Pr
   const notice = noticeKey ? (NOTICES[noticeKey] ?? NOTICES.unknown) : null
 
   const payload = await getPayload({ config: configPromise })
-  const [all, footer] = await Promise.all([
+  const [all, contact] = await Promise.all([
     payload.find({ collection: 'meal-plans', depth: 1, limit: 100, sort: 'position' }),
-    getCachedGlobal('footer', 1)() as Promise<Footer | null>,
+    getSiteContact(),
   ])
-  const whatsapp = footer?.contact?.whatsapp ?? null
+  const whatsapp = contact?.whatsapp ?? null
 
   const plans = all.docs.map((doc) => normalizeMealPlan(doc)).filter((plan) => plan.plans.length > 0)
 

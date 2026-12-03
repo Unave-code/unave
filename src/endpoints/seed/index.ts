@@ -319,12 +319,6 @@ export const seed = async ({
           },
         ],
         // Filled in by the business; until then the contact column stays hidden.
-        contact: {
-          address: '',
-          email: '',
-          phone: '',
-          whatsapp: '',
-        },
         notice:
           'Our meals are food options and are not a substitute for medical or nutritional advice.',
         copyright: '© UNAVE',

@@ -4,9 +4,8 @@ import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import React, { cache } from 'react'
 
-import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getSiteContact } from '@/utilities/siteContact'
 import { mealPlanPath, normalizeMealPlan, withCurrentWeek } from '@/utilities/planBuilder'
-import type { Footer } from '@/payload-types'
 
 import { PlanBuilder } from '../PlanBuilder'
 
@@ -49,13 +48,13 @@ export default async function MealPlanPage({
   const doc = await findPlan(slug)
   if (!doc) notFound()
 
-  const footer = (await getCachedGlobal('footer', 1)()) as Footer | null
+  const contact = await getSiteContact()
 
   return (
     <PlanBuilder
       data={withCurrentWeek(normalizeMealPlan(doc))}
       notice={query.notice ? (NOTICES[query.notice] ?? NOTICES.unknown) : null}
-      whatsapp={footer?.contact?.whatsapp ?? null}
+      whatsapp={contact?.whatsapp ?? null}
     />
   )
 }

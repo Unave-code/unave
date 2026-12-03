@@ -81,7 +81,7 @@ export const DeliveryAreas: GlobalConfig = {
       type: 'text',
       label: 'Kitchen on the map',
       admin: {
-        description: `Optional. Leave empty and the map places the kitchen from the address in Footer → Contact. To place it exactly: ${PIN_HELP}`,
+        description: `Optional. Leave empty and the map places the kitchen from the address in Website → Site settings. To place it exactly: ${PIN_HELP}`,
       },
       validate: validatePin,
     },

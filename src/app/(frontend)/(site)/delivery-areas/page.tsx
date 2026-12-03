@@ -8,7 +8,6 @@ import { JsonLd } from '@/components/JsonLd'
 import { Section } from '@/components/home/Section'
 import { Swoosh } from '@/components/Swoosh'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
-import type { Footer } from '@/payload-types'
 import { areaForPincode, deliveryCheck, parseMapPin, readDeliveryAreas, readPhoto } from '@/utilities/deliveryArea'
 import {
   DELIVERY_AREAS_HERO_IMAGE,
@@ -39,6 +38,7 @@ import {
 import { PINCODE_PATTERN } from '@/utilities/customerProfile'
 import { placeDeliveryAreas, placeKitchen } from '@/utilities/deliveryAreaPlaces'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getSiteContact } from '@/utilities/siteContact'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { firstParam } from '@/utilities/searchParams'
@@ -82,10 +82,10 @@ export default async function DeliveryAreasPage({ searchParams }: { searchParams
   const params = await searchParams
   const typed = (firstParam(params.pincode) ?? '').trim()
 
-  const [source, footer] = await Promise.all([
+  const [source, contact] = await Promise.all([
     // Depth 1, so the uploads arrive as media documents with their URLs.
     getCachedGlobal('delivery-areas', 1)(),
-    getCachedGlobal('footer', 1)() as Promise<Footer | null>,
+    getSiteContact(),
   ])
   const listed = readDeliveryAreas(source)
   const heroPhoto = readPhoto(source?.heroImage)
@@ -99,9 +99,9 @@ export default async function DeliveryAreasPage({ searchParams }: { searchParams
   const photos = uploaded.length > 0 ? uploaded : DELIVERY_PHOTOS_FALLBACK
   const [areas, kitchen] = await Promise.all([
     placeDeliveryAreas(listed),
-    placeKitchen(parseMapPin(source?.kitchenPin), footer?.contact?.address),
+    placeKitchen(parseMapPin(source?.kitchenPin), contact?.address),
   ])
-  const whatsapp = footer?.contact?.whatsapp ? whatsappHref(footer.contact.whatsapp) : null
+  const whatsapp = contact?.whatsapp ? whatsappHref(contact.whatsapp) : null
   const pincodeCount = areas.reduce((sum, area) => sum + area.pincodes.length, 0)
 
   const valid = PINCODE_PATTERN.test(typed)
