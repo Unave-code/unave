@@ -80,6 +80,3 @@ export const PINCODE_DIALOG_AREAS_LINK = 'See our delivery areas'
 /** Under the pincode on the account form: a profile is not an order, so it only warns. */
 export const PROFILE_PINCODE_NOT_SERVED =
   'We don’t deliver to this pincode yet, so checkout will not accept it. You can still save it.'
-
-export const CONTACT_AREAS_HEADING = 'Where we deliver'
-export const CONTACT_AREAS_LINK = 'See all delivery areas'

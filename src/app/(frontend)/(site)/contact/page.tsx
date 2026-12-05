@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
-import { ArrowRight, CheckCircle2, Mail, MapPin, Phone } from 'lucide-react'
-import Link from 'next/link'
+import { ArrowRight, CheckCircle2, Mail, Phone } from 'lucide-react'
 import React from 'react'
 
 import { Cta } from '@/components/Cta'
@@ -10,7 +9,6 @@ import { Swoosh } from '@/components/Swoosh'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import { issueFormStamp } from '@/utilities/formGuard'
 import { turnstileSiteKey } from '@/utilities/turnstile'
-import { getCachedGlobal } from '@/utilities/getGlobals'
 import { getSiteContact, type SiteContact } from '@/utilities/siteContact'
 import { DEFAULT_OG_IMAGE, mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { breadcrumbJsonLd, webPageJsonLd } from '@/utilities/structuredData'
@@ -47,12 +45,6 @@ import {
 
 import { ContactForm } from './ContactForm'
 import { firstParam } from '@/utilities/searchParams'
-import { readDeliveryAreas } from '@/utilities/deliveryArea'
-import {
-  CONTACT_AREAS_HEADING,
-  CONTACT_AREAS_LINK,
-  DELIVERY_AREAS_PATH,
-} from '@/utilities/deliveryAreaCopy'
 
 /** The page reads the query string for the form's answer, so it is never static. */
 export const dynamic = 'force-dynamic'
@@ -139,15 +131,18 @@ const PANEL = 'rounded-lg bg-card p-6 shadow-lg sm:p-8 lg:p-10'
  * once and both surfaces follow. Only the ways that are configured appear; the form is always
  * there, and no account is needed to send it.
  */
-export default async function ContactPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>
+}) {
   const params = await searchParams
   const sent = firstParam(params.sent) === '1'
   const error = contactError(firstParam(params.error) || undefined)
 
   const contact = await getSiteContact()
   const ways = waysFrom(contact)
-  const areaNames = readDeliveryAreas(await getCachedGlobal('delivery-areas')()).map((area) => area.name)
-  const hasAside = ways.length > 0 || areaNames.length > 0
+  const hasAside = ways.length > 0
 
   return (
     <main>
@@ -211,7 +206,11 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               : 'max-w-[48rem]',
           )}
         >
-          <section aria-labelledby="message-heading" className="relative z-[1] -mt-12 md:-mt-20" id="message">
+          <section
+            aria-labelledby="message-heading"
+            className="relative z-[1] -mt-12 md:-mt-20"
+            id="message"
+          >
             {sent ? (
               <div className={PANEL}>
                 <span className="grid size-14 place-items-center rounded-full bg-[var(--success-surface)] text-success">
@@ -239,83 +238,58 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                 <h2 className="text-h2" id="message-heading">
                   {CONTACT_FORM_HEADING}
                 </h2>
-                <p className="text-body text-ink-600 mt-4 mb-6 max-w-[52ch]">{CONTACT_FORM_INTRO}</p>
+                <p className="text-body text-ink-600 mt-4 mb-6 max-w-[52ch]">
+                  {CONTACT_FORM_INTRO}
+                </p>
 
-                <ContactForm challenge={turnstileSiteKey()} error={error} stamp={issueFormStamp()} />
+                <ContactForm
+                  challenge={turnstileSiteKey()}
+                  error={error}
+                  stamp={issueFormStamp()}
+                />
               </div>
             )}
           </section>
 
           {hasAside ? (
             <div className="flex flex-col gap-12 lg:pt-12">
-              {ways.length > 0 ? (
-                <section aria-labelledby="ways-heading">
-                  <h2 className="text-h2" id="ways-heading">
-                    {CONTACT_WAYS_HEADING}
-                  </h2>
-                  <p className="text-body text-ink-600 mt-4 max-w-[48ch]">{CONTACT_WAYS_INTRO}</p>
+              <section aria-labelledby="ways-heading">
+                <h2 className="text-h2" id="ways-heading">
+                  {CONTACT_WAYS_HEADING}
+                </h2>
+                <p className="text-body text-ink-600 mt-4 max-w-[48ch]">{CONTACT_WAYS_INTRO}</p>
 
-                  <ul className="border-line divide-line mt-6 divide-y border-y">
-                    {ways.map((way) => (
-                      <li className="py-2" key={way.title}>
-                        <a
-                          className="group -mx-3 grid grid-cols-[auto_minmax(0,1fr)] gap-4 rounded-md px-3 py-4 transition-colors hover:bg-green-100 focus-visible:ring-[3px] focus-visible:ring-green-500 focus-visible:outline-none motion-reduce:transition-none"
-                          href={way.href}
-                          {...(way.external
-                            ? { rel: 'noopener noreferrer', target: '_blank' }
-                            : {})}
-                        >
-                          <span className="bg-green-700 text-cream grid size-11 place-items-center rounded-full">
-                            {way.icon}
+                <ul className="border-line divide-line mt-6 divide-y border-y">
+                  {ways.map((way) => (
+                    <li className="py-2" key={way.title}>
+                      <a
+                        className="group -mx-3 grid grid-cols-[auto_minmax(0,1fr)] gap-4 rounded-md px-3 py-4 transition-colors hover:bg-green-100 focus-visible:ring-[3px] focus-visible:ring-green-500 focus-visible:outline-none motion-reduce:transition-none"
+                        href={way.href}
+                        {...(way.external ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
+                      >
+                        <span className="bg-green-700 text-cream grid size-11 place-items-center rounded-full">
+                          {way.icon}
+                        </span>
+                        <span className="flex min-w-0 flex-col">
+                          <h3 className="text-lead text-ink-900 font-bold">{way.title}</h3>
+                          <span className="text-body text-ink-900 font-semibold break-words tabular-nums">
+                            {way.value}
                           </span>
-                          <span className="flex min-w-0 flex-col">
-                            <h3 className="text-lead text-ink-900 font-bold">{way.title}</h3>
-                            <span className="text-body text-ink-900 font-semibold break-words tabular-nums">
-                              {way.value}
-                            </span>
-                            <span className="text-body text-ink-600">{way.note}</span>
-                            <span className="text-body mt-2 inline-flex items-center gap-2 font-bold text-green-700">
-                              {way.action}
-                              <ArrowRight
-                                aria-hidden="true"
-                                className="size-4 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none"
-                                strokeWidth={2}
-                              />
-                            </span>
+                          <span className="text-body text-ink-600">{way.note}</span>
+                          <span className="text-body mt-2 inline-flex items-center gap-2 font-bold text-green-700">
+                            {way.action}
+                            <ArrowRight
+                              aria-hidden="true"
+                              className="size-4 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none"
+                              strokeWidth={2}
+                            />
                           </span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {contact?.address ? (
-                    <p className="text-body text-ink-600 mt-6 flex items-start gap-3">
-                      <MapPin
-                        aria-hidden="true"
-                        className="text-green-700 mt-1 size-4 shrink-0"
-                        strokeWidth={2}
-                      />
-                      <span className="whitespace-pre-line">{contact.address}</span>
-                    </p>
-                  ) : null}
-                </section>
-              ) : null}
-
-              {areaNames.length > 0 ? (
-                <section aria-labelledby="areas-heading">
-                  <h2 className="text-h2" id="areas-heading">
-                    {CONTACT_AREAS_HEADING}
-                  </h2>
-                  <p className="text-body text-ink-600 mt-4 max-w-[60ch]">{areaNames.join(', ')}.</p>
-                  <Link
-                    className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-sm font-bold text-green-700 underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-green-500 focus-visible:outline-none"
-                    href={DELIVERY_AREAS_PATH}
-                  >
-                    {CONTACT_AREAS_LINK}
-                    <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
-                  </Link>
-                </section>
-              ) : null}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             </div>
           ) : null}
         </div>
