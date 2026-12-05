@@ -35,14 +35,14 @@ const emailSchema = z
 const digitsIn = (value: string): number => (value.match(/\d/g) ?? []).length
 
 /**
- * Optional, and loose on purpose: people write `+91 98xxx` and `098xxx` and both
+ * Required, and loose on purpose: people write `+91 98xxx` and `098xxx` and both
  * are a phone. What matters is that there are enough digits to call back on.
  */
 const phoneSchema = z
   .string()
   .trim()
   .max(phone.max, { message: `Keep the phone number to ${phone.max} characters or fewer.` })
-  .refine((value) => value.length === 0 || digitsIn(value) >= phone.minDigits, {
+  .refine((value) => digitsIn(value) >= phone.minDigits, {
     message: `Please enter a valid phone number, at least ${phone.minDigits} digits.`,
   })
 

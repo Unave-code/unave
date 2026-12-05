@@ -51,7 +51,7 @@ test.describe('about and contact pages', () => {
 
     // Leaves one enquiry row behind in the dev database, named so it is easy to spot.
     await page.getByLabel('Your name').fill('E2E Enquiry')
-    await page.getByLabel('Phone (optional)').fill('9876543210')
+    await page.getByLabel('Phone').fill('9876543210')
     await page.getByLabel('Email').fill('e2e-enquiry@unave.test')
     await page.getByLabel('Your message').fill('Sent by the automated end-to-end check of the contact form.')
 

@@ -115,6 +115,7 @@ export const ContactForm: React.FC<{ challenge?: string; error?: string; stamp?:
             inputMode="tel"
             maxLength={ENQUIRY_LIMITS.phone.max}
             name="phone"
+            required
             type="tel"
           />
           <FieldError id="contact-phone" message={errors.phone} />

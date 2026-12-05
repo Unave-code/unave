@@ -87,7 +87,7 @@ export const enquiryEndpoint: Endpoint = {
           email: parsed.data.email,
           message: parsed.data.message,
           name: parsed.data.name,
-          phone: parsed.data.phone || undefined,
+          phone: parsed.data.phone,
         },
         depth: 0,
         overrideAccess: true,

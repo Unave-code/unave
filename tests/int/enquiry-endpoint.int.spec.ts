@@ -158,25 +158,13 @@ describe('the contact form posting to /api/enquiries/send', () => {
     ['an empty name', { name: 'A' }, 'name'],
     ['a malformed address', { email: 'not-an-address' }, 'email'],
     ['a phone without enough digits', { phone: '12345' }, 'phone'],
+    ['a missing phone', { phone: '' }, 'phone'],
     ['a one-word message', { message: 'Too short' }, 'message'],
   ])('sends %s back to the form', async (_label, overrides, code) => {
     const response = await post({ ...VALID, ...overrides })
 
     expect(locationOf(response)).toBe(`http://localhost:3000/contact?error=${code}`)
     expect(mocks.sendEnquiryNotice).not.toHaveBeenCalled()
-  })
-
-  it('lets an enquiry stand without a phone number', async () => {
-    const email = uniqueEmail()
-
-    const response = await post({ ...VALID, email, phone: '' })
-
-    expect(locationOf(response)).toBe('http://localhost:3000/contact?sent=1')
-
-    const row = await findRow(email)
-    expect(row).not.toBeNull()
-    enquiryIDs.push(row!.id)
-    expect(row!.phone).toBeFalsy()
   })
 
   it('still confirms when the notice email could not go out', async () => {

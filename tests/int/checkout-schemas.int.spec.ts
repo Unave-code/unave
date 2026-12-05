@@ -82,13 +82,13 @@ describe('enquirySchema', () => {
     email: '  Someone@Example.COM ',
     message: 'Do you deliver to Adyar?',
     name: 'Ravi',
-    phone: '',
+    phone: '9876543210',
   }
 
-  it('lower-cases and trims the email, and allows no phone', () => {
+  it('lower-cases and trims the email, and refuses no phone', () => {
     const result = enquirySchema.parse(enquiry)
     expect(result.email).toBe('someone@example.com')
-    expect(result.phone).toBe('')
+    expect(issues(enquirySchema.safeParse({ ...enquiry, phone: '' }))).toEqual(['phone'])
   })
 
   it('accepts a phone written with a plus, spaces and a leading zero', () => {

@@ -64,7 +64,7 @@ describe('a field is live only once it has been touched', () => {
     const sent = fireEvent.submit(container.querySelector('form') as HTMLFormElement)
 
     expect(sent).toBe(false)
-    expect(screen.getAllByRole('alert')).toHaveLength(3)
+    expect(screen.getAllByRole('alert')).toHaveLength(4)
     expect(document.activeElement).toBe(name())
   })
 
@@ -72,6 +72,7 @@ describe('a field is live only once it has been touched', () => {
     const { container } = render(<ContactForm />)
 
     type(name(), 'Ravi')
+    type(screen.getByLabelText('Phone'), '9876543210')
     type(screen.getByLabelText('Email'), 'ravi@example.com')
     type(screen.getByLabelText('Your message'), 'Do you deliver to Adyar?')
 
