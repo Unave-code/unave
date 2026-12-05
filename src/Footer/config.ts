@@ -126,7 +126,7 @@ export const Footer: GlobalConfig = {
       name: 'credit',
       type: 'text',
       label: 'Credit line',
-      defaultValue: 'Powered by AYN Tech Media',
+      defaultValue: 'Powered by AYN MEDIA',
       admin: {
         description: 'The small line under the copyright naming who built the site. Leave empty to hide it.',
       },

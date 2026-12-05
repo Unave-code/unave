@@ -27,8 +27,8 @@ export const HOME_TWITTER_DESCRIPTION =
 export const IMAGES = {
   /** A full day of meals, shown when no banner images are configured. */
   heroBg: '/images/hero-table.jpg',
-  /** The same laid-out table, reused beside the common questions. */
-  faq: '/images/hero-table.jpg',
+  /** Bowls, sandwiches and a meal box, beside the common questions. */
+  faq: '/images/faq-meals.jpg',
 } as const
 
 /** 1. Announcement bar now lives in the site chrome (Header global), above the navbar. */
@@ -160,7 +160,7 @@ export const TESTIMONIALS_HEADING = 'What customers say'
 
 /** 10. FAQ */
 export const FAQ_HEADING = 'FAQ'
-export const FAQ_PHOTO = 'The day’s meals, laid out ready to pack'
+export const FAQ_PHOTO = 'A fruit and oat bowl, a tofu salad, grilled sandwiches and a packed meal box on a wooden table'
 export const FAQ = [
   {
     question: 'How do I order?',

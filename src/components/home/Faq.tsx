@@ -83,7 +83,9 @@ export const Faq: React.FC<Props> = ({
         </Link>
       </div>
 
-      <div className="ring-green-900/10 relative aspect-[5/4] overflow-hidden rounded-lg shadow-md ring-1 lg:order-first">
+      <div
+        className={`ring-green-900/10 relative ${image.src === IMAGES.faq ? 'aspect-[8/5]' : 'aspect-[5/4]'} overflow-hidden rounded-lg shadow-md ring-1 lg:order-first`}
+      >
         <Image
           alt={image.alt}
           className="object-cover"
