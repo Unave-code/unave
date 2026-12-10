@@ -11,7 +11,7 @@ import { issueFormStamp } from '@/utilities/formGuard'
 import { turnstileSiteKey } from '@/utilities/turnstile'
 import { getSiteContact, type SiteContact } from '@/utilities/siteContact'
 import { pageMetadata } from '@/utilities/pageMetadata'
-import { breadcrumbJsonLd, webPageJsonLd } from '@/utilities/structuredData'
+import { contactSchema } from '@/utilities/ownerSchema'
 import { cn } from '@/utilities/ui'
 import { whatsappHref } from '@/utilities/whatsapp'
 import {
@@ -138,20 +138,7 @@ export default async function ContactPage({
 
   return (
     <main>
-      {/* This page and its trail; the kitchen with its contact facts (from the same
-          Site settings the list below reads) is in the root layout's head. */}
-      <JsonLd
-        data={[
-          webPageJsonLd('ContactPage', '/contact', CONTACT_PAGE_TITLE, CONTACT_PAGE_DESCRIPTION, {
-            breadcrumb: true,
-            mainEntity: 'kitchen',
-          }),
-          breadcrumbJsonLd([
-            { href: '/', label: 'Home' },
-            { href: '/contact', label: 'Contact' },
-          ]),
-        ]}
-      />
+      <JsonLd data={contactSchema(CONTACT_PAGE_TITLE, CONTACT_PAGE_DESCRIPTION)} />
 
       <Section
         className="opening-band overflow-hidden bg-green-900 pb-24 md:pb-32"

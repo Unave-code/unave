@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import configPromise from '@payload-config'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
+import { SiteJsonLd } from '@/components/SiteJsonLd'
 import React, { cache } from 'react'
 
 import { getSiteContact } from '@/utilities/siteContact'
@@ -51,10 +52,13 @@ export default async function MealPlanPage({
   const contact = await getSiteContact()
 
   return (
-    <PlanBuilder
-      data={withCurrentWeek(normalizeMealPlan(doc))}
-      notice={query.notice ? (NOTICES[query.notice] ?? NOTICES.unknown) : null}
-      whatsapp={contact?.whatsapp ?? null}
-    />
+    <>
+      <SiteJsonLd />
+      <PlanBuilder
+        data={withCurrentWeek(normalizeMealPlan(doc))}
+        notice={query.notice ? (NOTICES[query.notice] ?? NOTICES.unknown) : null}
+        whatsapp={contact?.whatsapp ?? null}
+      />
+    </>
   )
 }

@@ -174,35 +174,13 @@ export const websiteJsonLd = () => ({
   inLanguage: 'en-IN',
 })
 
-/** The share image as a page's primary image, with its size. */
-const SHARE_IMAGE = { '@type': 'ImageObject', height: 630, width: 1200 }
-
-/** The homepage itself: part of the website, about the kitchen. */
-export const homePageJsonLd = (name: string, description: string) => ({
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  '@id': `${siteUrl()}/#webpage`,
-  url: `${siteUrl()}/`,
-  name,
-  description,
-  inLanguage: 'en-IN',
-  isPartOf: { '@id': websiteId() },
-  about: { '@id': kitchenId() },
-  primaryImageOfPage: { ...SHARE_IMAGE, url: absolute('/og.jpg') },
-})
-
-/** A page about the kitchen itself (about, contact) or a shelf, tied to the business node. */
+/** A page about the kitchen or a shelf, tied to the business node. */
 export const webPageJsonLd = (
-  type: 'AboutPage' | 'CollectionPage' | 'ContactPage' | 'WebPage',
+  type: 'CollectionPage' | 'WebPage',
   path: string,
   name: string,
   description: string,
-  options: {
-    breadcrumb?: boolean
-    image?: string
-    /** 'kitchen' for a page about the business; otherwise the id of the node it lists. */
-    mainEntity?: string
-  } = {},
+  options: { breadcrumb?: boolean } = {},
 ) => ({
   '@context': 'https://schema.org',
   '@type': type,
@@ -213,13 +191,8 @@ export const webPageJsonLd = (
   inLanguage: 'en-IN',
   isPartOf: { '@id': websiteId() },
   about: { '@id': kitchenId() },
-  ...(options.mainEntity
-    ? { mainEntity: { '@id': options.mainEntity === 'kitchen' ? kitchenId() : absolute(options.mainEntity) } }
-    : {}),
   ...(options.breadcrumb ? { breadcrumb: { '@id': `${absolute(path)}#breadcrumb` } } : {}),
-  primaryImageOfPage: options.image
-    ? { '@type': 'ImageObject', url: absolute(options.image) }
-    : { ...SHARE_IMAGE, url: absolute('/og.jpg') },
+  primaryImageOfPage: { '@type': 'ImageObject', url: absolute('/og.jpg') },
 })
 
 export type BreadcrumbStep = { href: string; label: string }
@@ -250,59 +223,6 @@ export const faqJsonLd = (items: readonly { answer: string; question: string }[]
     acceptedAnswer: { '@type': 'Answer', text: item.answer },
   })),
 })
-
-export const itemListJsonLd = (
-  name: string,
-  items: { href: string; name: string }[],
-  options: { path?: string; total?: number } = {},
-) => ({
-  '@context': 'https://schema.org',
-  '@type': 'ItemList',
-  ...(options.path ? { '@id': absolute(options.path) } : {}),
-  name,
-  ...(options.total ? { numberOfItems: options.total } : {}),
-  itemListElement: items.map((item, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    name: item.name,
-    url: absolute(item.href),
-  })),
-})
-
-/**
- * A category page's range with its price span. Each entry of `prices` holds one
- * product's or plan's prices in rupees. With nothing priced there is no node.
- * No rating: the site collects no reviews, so there is none to report.
- */
-export const rangeJsonLd = (
-  path: string,
-  range: { category: string; description: string; name: string },
-  prices: number[][],
-  image?: string,
-) => {
-  const priced = prices.filter((item) => item.length > 0)
-  if (priced.length === 0) return null
-  const all = priced.flat()
-
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    '@id': `${absolute(path)}#range`,
-    ...range,
-    url: absolute(path),
-    image: absolute(image ?? '/og.jpg'),
-    brand: { '@type': 'Brand', name: BRAND_NAME },
-    offers: {
-      '@type': 'AggregateOffer',
-      priceCurrency: 'INR',
-      lowPrice: Math.min(...all).toFixed(2),
-      highPrice: Math.max(...all).toFixed(2),
-      offerCount: priced.length,
-      url: absolute(path),
-      seller: { '@id': organizationId() },
-    },
-  }
-}
 
 /** Paise to the decimal rupee string schema.org expects for a price ("499.00"). */
 const rupees = (paise: number): string => (paise / 100).toFixed(2)

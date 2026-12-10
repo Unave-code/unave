@@ -1,6 +1,7 @@
 import { fetchAudiences } from '@/utilities/audiences'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { SiteJsonLd } from '@/components/SiteJsonLd'
 import React from 'react'
 
 import { Breadcrumbs } from '@/components/Breadcrumbs'
@@ -133,6 +134,7 @@ export default async function ProductsPage({
 
   return (
     <main>
+      <SiteJsonLd />
       <JsonLd
         data={[
           webPageJsonLd('CollectionPage', '/products', PRODUCTS_PAGE_TITLE, PRODUCTS_PAGE_DESCRIPTION),

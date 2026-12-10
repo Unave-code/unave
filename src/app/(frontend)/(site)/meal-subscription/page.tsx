@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
+import { SiteJsonLd } from '@/components/SiteJsonLd'
 import React from 'react'
 
 import { Breadcrumbs } from '@/components/Breadcrumbs'
@@ -104,6 +105,7 @@ export default async function MealPlansPage({ searchParams }: { searchParams: Pr
 
   return (
     <main>
+      <SiteJsonLd />
       <Section className="opening-band relative overflow-hidden bg-green-900 md:py-20" tone="green">
         <Swoosh className="-top-40 -right-32 w-[42rem] text-gold-400/[0.08]" />
         <div className="relative max-w-[46rem]">

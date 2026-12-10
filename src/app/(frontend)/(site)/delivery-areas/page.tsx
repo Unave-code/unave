@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { CheckCircle2, Hash, MapPin, TriangleAlert } from 'lucide-react'
 import Image from 'next/image'
+import { SiteJsonLd } from '@/components/SiteJsonLd'
 import React from 'react'
 
 import { Cta } from '@/components/Cta'
@@ -120,6 +121,7 @@ export default async function DeliveryAreasPage({ searchParams }: { searchParams
 
   return (
     <main>
+      <SiteJsonLd />
       <JsonLd
         data={[
           webPageJsonLd('WebPage', DELIVERY_AREAS_PATH, DELIVERY_AREAS_PAGE_TITLE, DELIVERY_AREAS_PAGE_DESCRIPTION, {

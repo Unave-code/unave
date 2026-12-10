@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import configPromise from '@payload-config'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
+import { SiteJsonLd } from '@/components/SiteJsonLd'
 import React from 'react'
 
 import { slugifyTitle } from '@/collections/Products/hooks/autoProductSlug'
@@ -157,6 +158,7 @@ export default async function ProductsSegmentPage(props: PageProps<'/products/[s
     <>
       {/* The product with its price and stock (so search can show them), and the
           same trail the visible breadcrumbs show. */}
+      <SiteJsonLd />
       <JsonLd
         data={[
           productJsonLd(product, {

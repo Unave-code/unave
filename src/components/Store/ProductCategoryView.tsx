@@ -35,14 +35,8 @@ import {
   productHref,
   type ProductCategoryValue,
 } from '@/utilities/productsCategoryCopy'
-import {
-  breadcrumbJsonLd,
-  faqJsonLd,
-  itemListJsonLd,
-  productPrices,
-  rangeJsonLd,
-  webPageJsonLd,
-} from '@/utilities/structuredData'
+import { shelfSchema } from '@/utilities/ownerSchema'
+import { productPrices } from '@/utilities/structuredData'
 import { cn } from '@/utilities/ui'
 
 /**
@@ -133,51 +127,36 @@ export const ProductCategoryView: React.FC<{
   ]
 
   /* The list and the price span describe the shelf itself, so a narrowed or
-     later page of it leaves them out. */
+     later page of it leaves them out. Ready to eat is sold as a subscription:
+     its list is the meal plans. */
   const wholeShelf = !shelfState.subcategory && result.page <= 1
-  const listPath = `${basePath}#products`
-  const listed = [
-    ...mealPlans.map((plan) => ({ href: mealPlanPath(plan.slug), name: plan.title })),
-    ...result.docs.flatMap((product) =>
-      product.slug ? [{ href: productHref(product.slug), name: product.title.trim() }] : [],
-    ),
-  ]
-  const range = wholeShelf
-    ? rangeJsonLd(
-        basePath,
-        copy.range,
-        [
-          ...mealPlans.map((plan) =>
-            plan.plans.flatMap((length) => Object.values(length.prices).map((paise) => paise / 100)),
-          ),
-          ...(await fetchCategoryPricing(category)).map(productPrices),
-        ],
-        headerImage?.url ?? undefined,
-      )
-    : null
+  const subscription = category === 'ready-to-eat'
+  const items = !wholeShelf
+    ? []
+    : subscription
+      ? mealPlans.map((plan) => ({ href: mealPlanPath(plan.slug), name: plan.title }))
+      : result.docs.flatMap((product) =>
+          product.slug ? [{ href: productHref(product.slug), name: product.title.trim() }] : [],
+        )
+  const schema = shelfSchema({
+    crumbs,
+    description: copy.metaDescription,
+    image: headerImage?.url,
+    items,
+    listId: subscription ? 'plans' : 'products',
+    listName: copy.listName,
+    name: copy.metaTitle,
+    path: basePath,
+    range:
+      wholeShelf && copy.range
+        ? { ...copy.range, prices: (await fetchCategoryPricing(category)).map(productPrices) }
+        : undefined,
+    total: subscription ? mealPlans.length : result.totalDocs,
+  })
 
   return (
     <main>
-      <JsonLd
-        data={[
-          webPageJsonLd('CollectionPage', basePath, copy.metaTitle, copy.metaDescription, {
-            breadcrumb: true,
-            image: headerImage?.url ?? undefined,
-            mainEntity: wholeShelf && listed.length ? listPath : undefined,
-          }),
-          breadcrumbJsonLd(crumbs),
-          faqJsonLd(copy.faq),
-          ...(wholeShelf && listed.length
-            ? [
-                itemListJsonLd(copy.listName, listed, {
-                  path: listPath,
-                  total: mealPlans.length + result.totalDocs,
-                }),
-              ]
-            : []),
-          ...(range ? [range] : []),
-        ]}
-      />
+      <JsonLd data={schema} />
 
       <Section
         className={cn(

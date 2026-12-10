@@ -3,6 +3,8 @@ import { cleanup, render, screen } from '@testing-library/react'
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+// An async server component, which a client render cannot draw.
+vi.mock('@/components/SiteJsonLd', () => ({ SiteJsonLd: () => null }))
 vi.mock('@/utilities/audiences', () => ({ fetchAudiences: async () => [] }))
 vi.mock('@/utilities/getGlobals', () => ({ getCachedGlobal: () => async () => null }))
 let mockTotal = 0

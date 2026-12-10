@@ -69,7 +69,7 @@ import {
   ABOUT_VISION,
   ABOUT_VISION_EYEBROW,
 } from '@/utilities/aboutCopy'
-import { breadcrumbJsonLd, webPageJsonLd } from '@/utilities/structuredData'
+import { aboutSchema } from '@/utilities/ownerSchema'
 
 export const metadata: Metadata = pageMetadata({
   description: ABOUT_PAGE_DESCRIPTION,
@@ -112,18 +112,7 @@ export default async function AboutPage() {
 
   return (
     <main>
-      <JsonLd
-        data={[
-          webPageJsonLd('AboutPage', '/about', ABOUT_PAGE_TITLE, ABOUT_PAGE_DESCRIPTION, {
-            breadcrumb: true,
-            mainEntity: 'kitchen',
-          }),
-          breadcrumbJsonLd([
-            { href: '/', label: 'Home' },
-            { href: '/about', label: 'About us' },
-          ]),
-        ]}
-      />
+      <JsonLd data={aboutSchema(ABOUT_PAGE_TITLE, ABOUT_PAGE_DESCRIPTION)} />
 
       {/* Hero: the promise of the brand over a warm home meal. */}
       <Section

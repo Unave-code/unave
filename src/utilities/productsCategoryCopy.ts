@@ -64,7 +64,7 @@ interface ProductCategoryCopy {
   twitterImageAlt: string
   /** The shelf and the range as structured data names them. */
   listName: string
-  range: { category: string; description: string; name: string }
+  range?: { category: string; description: string; id: string; name: string }
   /** The questions under the shelf, also published as FAQPage data. Facts only; no shelf lives or areas we have not confirmed. */
   faq: readonly { answer: string; question: string }[]
   faqHeading: string
@@ -98,6 +98,7 @@ export const PRODUCT_CATEGORY_COPY: Record<ProductCategoryValue, ProductCategory
     twitterImageAlt: 'UNAVE farm fresh products delivered in Chennai',
     listName: 'UNAVE farm fresh products',
     range: {
+      id: 'farm-fresh',
       category: 'Fresh produce and pantry staples',
       description:
         'Farm fresh products online in Chennai from UNAVE: ghee, honey, jaggery, fresh sprouts, coconut milk, idly and dosa batter, oil, podi, pickles and more, delivered to your door.',
@@ -141,6 +142,7 @@ export const PRODUCT_CATEGORY_COPY: Record<ProductCategoryValue, ProductCategory
     twitterImageAlt: 'UNAVE cut vegetables delivered in Chennai',
     listName: 'UNAVE cut vegetables and green leaves',
     range: {
+      id: 'cut-vegetables',
       category: 'Cut vegetables and green leaves',
       description:
         'Cut vegetables online in Chennai: fresh vegetables and green leaves washed, cleaned and chopped in the UNAVE kitchen and delivered to your door, ready to cook.',
@@ -183,12 +185,6 @@ export const PRODUCT_CATEGORY_COPY: Record<ProductCategoryValue, ProductCategory
     shareImageAlt: 'UNAVE healthy meal subscription: fresh home-style meals delivered in Chennai',
     twitterImageAlt: 'UNAVE healthy meal subscription in Chennai',
     listName: 'UNAVE healthy meal subscription plans',
-    range: {
-      category: 'Meal subscription',
-      description:
-        'Healthy meal subscription in Chennai: fresh, home-style ready-to-eat meals cooked in the UNAVE kitchen and delivered to your door on a weekly or monthly plan.',
-      name: 'UNAVE Healthy Meal Subscription',
-    },
     faqHeading: 'Questions about ready-to-eat meals',
     faq: [
       {

@@ -17,7 +17,7 @@ import {
   HOME_TWITTER_IMAGE_ALT,
 } from '@/utilities/homeCopy'
 import { pageMetadata } from '@/utilities/pageMetadata'
-import { faqJsonLd, homePageJsonLd } from '@/utilities/structuredData'
+import { homeSchema } from '@/utilities/ownerSchema'
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -39,9 +39,8 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <main>
-      {/* This page and its questions (design.md §13); the organisation, site and
-          kitchen are in the root layout's head. */}
-      <JsonLd data={[homePageJsonLd(HOME_TITLE, HOME_DESCRIPTION), faqJsonLd(FAQ)]} />
+      {/* The owner's one block for this page (design.md §13). */}
+      <JsonLd data={homeSchema(HOME_TITLE, HOME_DESCRIPTION, FAQ)} />
 
       <Hero />
       <Gallery />
