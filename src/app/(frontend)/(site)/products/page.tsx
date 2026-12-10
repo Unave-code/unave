@@ -48,7 +48,6 @@ import {
   searchHeroSub,
   searchPageTitle,
 } from '@/utilities/productsCopy'
-import { cn } from '@/utilities/ui'
 
 /**
  * The products shelf (spec 0007, AC-1 and AC-2; design.md §6.19), laid out like
@@ -66,7 +65,7 @@ import { cn } from '@/utilities/ui'
  */
 export const dynamic = 'force-dynamic'
 
-const HEADER_IMAGE = '/images/hero-table.jpg'
+const HEADER_IMAGE = '/images/products-hero.jpg'
 const FAQ_IMAGE = { alt: 'A home-style meal cooked in the UNAVE kitchen', src: '/images/category-healthy.jpg' }
 
 export async function generateMetadata({
@@ -74,19 +73,20 @@ export async function generateMetadata({
 }: {
   searchParams: Promise<ShelfSearchParams>
 }): Promise<Metadata> {
-  const { q } = parseShelfState(await searchParams)
+  const state = parseShelfState(await searchParams)
+  const { q } = state
 
   return {
+    alternates: { canonical: '/products' },
     description: PRODUCTS_PAGE_DESCRIPTION,
     openGraph: mergeOpenGraph({
       description: PRODUCTS_PAGE_DESCRIPTION,
       title: PRODUCTS_PAGE_TITLE,
       url: '/products',
     }),
-    /* Hidden from search engines, in every view. Links are still followed, so
-       the product pages stay discoverable. Leave it crawlable in robots.txt: a
-       blocked page's noindex is never read. */
-    robots: { follow: true, index: false },
+    /* The shelf is indexed; a search or filtered view of it is not (design.md
+       §6.19). Paging is left alone. */
+    robots: hasShelfFilters(state) ? { follow: true, index: false } : undefined,
     title: q ? searchPageTitle(q) : PRODUCTS_PAGE_TITLE,
   }
 }
@@ -144,11 +144,14 @@ export default async function ProductsPage({
       />
 
       <Section
-        className={cn('opening-band relative overflow-hidden bg-green-900', query ? 'md:py-20' : 'md:py-32')}
-        image={{ priority: true, src: HEADER_IMAGE }}
+        className="opening-band relative overflow-hidden bg-green-900 md:py-20"
+        /* The photograph keeps its left side empty for the words, so the crop and the
+           scrim are set to leave the produce on the right in view. */
+        image={{ className: 'object-[65%_bottom]', priority: true, src: HEADER_IMAGE }}
+        overlay="photo-scrim-side"
         tone="green"
       >
-        <div className="relative max-w-[46rem]">
+        <div className="relative max-w-[34rem]">
           <Breadcrumbs
             className="mb-4"
             items={crumbs.map((crumb, index) =>

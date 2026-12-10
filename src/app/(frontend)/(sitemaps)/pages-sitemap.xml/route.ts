@@ -75,7 +75,7 @@ const getPagesSitemap = unstable_cache(
         priority,
         changefreq,
       })),
-      // `/products` itself is hidden from search engines, so it is not listed.
+      { loc: `${SITE_URL}/products`, lastmod: newestProduct, priority: 0.9, changefreq: 'daily' as Changefreq },
       // Spec 0008, AC-6: one entry per product category page.
       ...PRODUCT_CATEGORY_VALUES.map((category) => ({
         loc: `${SITE_URL}/products/${category}`,

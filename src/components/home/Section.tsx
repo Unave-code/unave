@@ -31,6 +31,8 @@ interface Props {
     src: string
     /** Set on the one image above the fold so it loads with the document. */
     priority?: boolean
+    /** Extra classes on the photograph, such as which part a crop keeps. */
+    className?: string
   }
   /** Scrim laid over `image` so the text keeps its contrast. Omit for none. */
   overlay?: string
@@ -52,7 +54,7 @@ export const Section: React.FC<Props> = ({
       <>
         <Image
           alt=""
-          className="object-cover"
+          className={cn('object-cover', image.className)}
           fill
           priority={image.priority}
           quality={75}

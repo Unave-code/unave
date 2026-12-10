@@ -7,7 +7,7 @@ One page, one primary query. Copy for each page lives in the module named below;
 | --- | --- | --- | --- | --- |
 | `/` | healthy food delivery in Chennai | Commercial | online food delivery Chennai, home-style food delivery Chennai, healthy food delivery Chennai | `src/utilities/homeCopy.ts` |
 | `/about` | home-style kitchen in Chennai | Navigational / trust | hygienic cloud kitchen Chennai, FSSAI certified kitchen, homemade food brand Chennai | `src/utilities/aboutCopy.ts` |
-| `/products` (hidden from search, `noindex`) | buy food products online Chennai | Transactional | fresh food online Chennai, South Indian food products online | `src/utilities/productsCopy.ts` |
+| `/products` | buy food products online Chennai | Transactional | fresh food online Chennai, South Indian food products online | `src/utilities/productsCopy.ts` |
 | `/products/ready-to-cook` | cut vegetables online | Transactional | dosa batter home delivery Chennai, ready to cook meal kits | `src/utilities/productsCategoryCopy.ts` |
 | `/products/fresh-from-produce` | farm fresh products Chennai | Transactional | fresh produce delivery Chennai, farm fresh vegetables Chennai, keerai online Chennai, cut vegetables online | `src/utilities/productsCategoryCopy.ts` |
 | `/products/ready-to-eat` | healthy meal subscription Chennai | Transactional | home-style meals delivery Chennai, healthy ready to eat meals, office lunch delivery Chennai, tiffin service Chennai | `src/utilities/productsCategoryCopy.ts` |

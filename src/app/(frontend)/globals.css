@@ -503,6 +503,23 @@ a {
   text-decoration-thickness: 1px;
 }
 
+/* For a photograph with room for the words on its left: even across while the copy
+   spans the produce, then only behind the copy once the screen is wide. */
+.photo-scrim-side {
+  background: rgb(15 46 33 / 0.72);
+}
+
+@media (width >= 80rem) {
+  .photo-scrim-side {
+    background: linear-gradient(
+      to right,
+      rgb(15 46 33 / 0.92) 0%,
+      rgb(15 46 33 / 0.8) 32%,
+      rgb(15 46 33 / 0) 60%
+    );
+  }
+}
+
 /* The home hero starts taller than the other opening bands, on every viewport. */
 .opening-band-tall {
   padding-top: calc(5.5rem + var(--navbar-height));

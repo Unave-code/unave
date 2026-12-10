@@ -41,17 +41,18 @@ describe('the products page', () => {
     vi.restoreAllMocks()
   })
 
-  it('stays out of search results while its links are followed', async () => {
+  it('is open to search engines, with the clean shelf as its canonical', async () => {
     const metadata = await metadataFor()
-    expect(metadata.robots).toEqual({ follow: true, index: false })
-    expect(metadata.alternates).toBeUndefined()
+    expect(metadata.robots).toBeUndefined()
+    expect(metadata.alternates).toEqual({ canonical: '/products' })
     expect(metadata.title).toBe('Buy Food Products Online in Chennai')
   })
 
-  it('names the search in the title, still out of the index', async () => {
+  it('names the search in the title and keeps the search out of the index', async () => {
     const metadata = await metadataFor({ q: 'podi' })
     expect(metadata.title).toBe('Search results for “podi”')
     expect(metadata.robots).toEqual({ follow: true, index: false })
+    expect(metadata.alternates).toEqual({ canonical: '/products' })
   })
 
   it('offers the range tiles and the questions, with no filter bar', async () => {
