@@ -1,6 +1,6 @@
 /**
  * The structured data for the six pages whose `<head>` the owner wrote: home,
- * about, contact and the three category pages. Each prints one `@graph` and
+ * about, contact and the three category pages, plus the /products shelf. Each prints one `@graph` and
  * nothing else; every other page uses utilities/structuredData.
  *
  * The business facts are the owner's wording, not read from the admin, so a
@@ -193,6 +193,8 @@ type Shelf = {
   image?: null | string
   /** The products or plans on the shelf's first page; empty on a narrowed or later page. */
   items: { href: string; name: string }[]
+  /** The page's questions, printed as an FAQPage node. */
+  faq?: readonly { answer: string; question: string }[]
   /** The fragment naming the list, "products" or "plans". */
   listId: string
   listName: string
@@ -264,5 +266,14 @@ export const shelfSchema = (shelf: Shelf) => {
     },
     rangeNode(shelf, image),
     business(),
+    shelf.faq?.length && {
+      '@type': 'FAQPage',
+      '@id': url(`${shelf.path}#faq`),
+      mainEntity: shelf.faq.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: item.answer },
+      })),
+    },
   )
 }

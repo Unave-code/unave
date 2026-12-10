@@ -43,7 +43,7 @@ describe('the products page', () => {
 
   it('is open to search engines, with the clean shelf as its canonical', async () => {
     const metadata = await metadataFor()
-    expect(metadata.robots).toBeUndefined()
+    expect(metadata.robots).toMatchObject({ follow: true, index: true, 'max-image-preview': 'large' })
     expect(metadata.alternates).toEqual({ canonical: '/products' })
     expect(metadata.title).toBe('Buy Food Products Online in Chennai')
   })

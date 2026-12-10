@@ -1,7 +1,6 @@
 import { fetchAudiences } from '@/utilities/audiences'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { SiteJsonLd } from '@/components/SiteJsonLd'
 import React from 'react'
 
 import { Breadcrumbs } from '@/components/Breadcrumbs'
@@ -20,8 +19,10 @@ import {
   CATEGORY_LABEL,
   PRODUCT_CATEGORY_VALUES,
   productCategoryHref,
+  productHref,
 } from '@/utilities/productsCategoryCopy'
-import { breadcrumbJsonLd, faqJsonLd, webPageJsonLd } from '@/utilities/structuredData'
+import { shelfSchema } from '@/utilities/ownerSchema'
+import { INDEXED } from '@/utilities/pageMetadata'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import {
   fetchProductShelf,
@@ -86,7 +87,7 @@ export async function generateMetadata({
     }),
     /* The shelf is indexed; a search or filtered view of it is not (design.md
        §6.19). Paging is left alone. */
-    robots: hasShelfFilters(state) ? { follow: true, index: false } : undefined,
+    robots: hasShelfFilters(state) ? { follow: true, index: false } : INDEXED,
     title: q ? searchPageTitle(q) : PRODUCTS_PAGE_TITLE,
   }
 }
@@ -134,13 +135,26 @@ export default async function ProductsPage({
 
   return (
     <main>
-      <SiteJsonLd />
+      {/* One @graph, like the category pages. The list names the first page of
+          the whole shelf, so a search, filter or later page leaves it out. */}
       <JsonLd
-        data={[
-          webPageJsonLd('CollectionPage', '/products', PRODUCTS_PAGE_TITLE, PRODUCTS_PAGE_DESCRIPTION),
-          breadcrumbJsonLd(crumbs),
-          faqJsonLd(PRODUCTS_FAQ),
-        ]}
+        data={shelfSchema({
+          crumbs,
+          description: PRODUCTS_PAGE_DESCRIPTION,
+          faq: PRODUCTS_FAQ,
+          image: HEADER_IMAGE,
+          items:
+            filtered || result.page > 1
+              ? []
+              : result.docs.flatMap((product) =>
+                  product.slug ? [{ href: productHref(product.slug), name: product.title.trim() }] : [],
+                ),
+          listId: 'products',
+          listName: 'UNAVE products',
+          name: PRODUCTS_PAGE_TITLE,
+          path: '/products',
+          total: result.totalDocs,
+        })}
       />
 
       <Section

@@ -8,6 +8,7 @@ import { ScrollToTop } from '@/components/ScrollToTop'
 import { TawkChat } from '@/components/TawkChat'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
+import { INDEXED } from '@/utilities/pageMetadata'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 import './globals.css'
@@ -49,13 +50,7 @@ export const metadata: Metadata = {
   openGraph: mergeOpenGraph(),
   /* Indexable by default with full-size image previews and unlimited snippets.
      Private pages (cart, checkout, sign-in) set their own noindex, which wins. */
-  robots: {
-    follow: true,
-    index: true,
-    'max-image-preview': 'large',
-    'max-snippet': -1,
-    'max-video-preview': -1,
-  },
+  robots: INDEXED,
   // The kitchen serves Chennai, Tamil Nadu.
   other: {
     'geo.placename': 'Chennai',

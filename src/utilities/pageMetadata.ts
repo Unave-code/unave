@@ -14,6 +14,17 @@ type PageMetadata = {
   twitterImageAlt: string
 }
 
+/** Index and follow, with full-size image previews and unlimited snippets.
+   Set on a page outright: a page that returns `robots: undefined` from
+   generateMetadata loses the layout's tag instead of inheriting it. */
+export const INDEXED: NonNullable<Metadata['robots']> = {
+  follow: true,
+  index: true,
+  'max-image-preview': 'large',
+  'max-snippet': -1,
+  'max-video-preview': -1,
+}
+
 /** The head of a public page: canonical, hreflang, link preview and X card. */
 export const pageMetadata = (page: PageMetadata): Metadata => ({
   alternates: {
