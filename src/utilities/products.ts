@@ -113,3 +113,17 @@ export const fetchRelatedProducts = async (
 
   return related.docs
 }
+
+/** Every product on a category's shelf, only as far as pricing it needs. */
+export const fetchCategoryPricing = async (category: Product['category']): Promise<Product[]> => {
+  const payload = await getPayload({ config: configPromise })
+  const result = await payload.find({
+    collection: 'products',
+    depth: 0,
+    pagination: false,
+    select: { durations: true, price: true, sizes: true, title: true, type: true },
+    where: { and: [{ available: { equals: true } }, { category: { equals: category } }] },
+  })
+
+  return result.docs as Product[]
+}

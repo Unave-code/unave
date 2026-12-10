@@ -4,17 +4,18 @@
  * `/api/enquiries/send` endpoint appends to the redirect are named here too.
  */
 
-/** Primary query: "Unave cloud kitchen contact" (docs/seo/keyword-map.md). Names the brand, so the page sets it absolute. */
-export const CONTACT_PAGE_TITLE = 'Contact UNAVE | Cloud Kitchen in Chennai'
+/** Names the brand, so the page sets it absolute (docs/seo/keyword-map.md). */
+export const CONTACT_PAGE_TITLE = 'Contact UNAVE | Order, Delivery & Support in Chennai'
 export const CONTACT_PAGE_DESCRIPTION =
-  'Contact UNAVE, a cloud kitchen in Chennai: message us on WhatsApp, call the kitchen to order food, or send the form. We usually reply within a day.'
+  'Contact UNAVE in Chennai by WhatsApp, phone or email for orders, delivery questions. We usually reply within a day.'
 /** The longer sentence for link previews (Open Graph); the X card gets the short one. */
 export const CONTACT_SHARE_DESCRIPTION =
-  'Talk to UNAVE, a cloud kitchen in Chennai: WhatsApp us, call the kitchen or send a message about delivery, an order or allergies. We usually reply within a day.'
+  'Message UNAVE on WhatsApp, call the kitchen or send us a note about an order, delivery to your area or allergies. We usually reply within a day.'
 export const CONTACT_TWITTER_DESCRIPTION =
-  'WhatsApp, call or message UNAVE, a cloud kitchen in Chennai. We usually reply within a day.'
-/** Alt text for the share image on this page. */
-export const CONTACT_SHARE_IMAGE_ALT = 'Contact UNAVE cloud kitchen in Chennai'
+  'WhatsApp, call or email UNAVE in Chennai about orders, delivery and allergies. We usually reply within a day.'
+/** Alt text for the share image, on link previews and on the X card. */
+export const CONTACT_SHARE_IMAGE_ALT = 'Contact UNAVE in Chennai for orders, delivery and questions'
+export const CONTACT_TWITTER_IMAGE_ALT = 'Contact UNAVE in Chennai'
 
 export const CONTACT_HERO_EYEBROW = 'Contact UNAVE, cloud kitchen in Chennai'
 export const CONTACT_HERO_HEADLINE = 'Talk to us'

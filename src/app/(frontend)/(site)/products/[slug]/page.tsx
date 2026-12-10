@@ -14,6 +14,7 @@ import { isProductSellable } from '@/utilities/combos'
 import { getSiteContact } from '@/utilities/siteContact'
 import { getLowStockAt } from '@/utilities/lowStockAt'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { pageMetadata } from '@/utilities/pageMetadata'
 import { PRODUCT_BACK_LABEL, productPageDescription } from '@/utilities/productPageCopy'
 import { productPhotos } from '@/utilities/productPhotos'
 import { hasShelfFilters, parseShelfState } from '@/utilities/productShelf'
@@ -77,18 +78,19 @@ export async function generateMetadata({
     const copy = PRODUCT_CATEGORY_COPY[slug]
 
     return {
-      alternates: { canonical: productCategoryHref(slug) },
-      description: copy.metaDescription,
-      openGraph: mergeOpenGraph({
+      ...pageMetadata({
         description: copy.metaDescription,
+        imageAlt: copy.shareImageAlt,
+        path: productCategoryHref(slug),
+        shareDescription: copy.shareDescription,
         title: copy.metaTitle,
-        url: productCategoryHref(slug),
+        twitterDescription: copy.twitterDescription,
+        twitterImageAlt: copy.twitterImageAlt,
       }),
       /* A filtered shelf is a view of one page, not a page of its own: the
          canonical stays on the shelf and a filtered view stays out of the
          index (design.md §6.19). Paging is left alone. */
       robots: hasShelfFilters(state, slug) ? { follow: true, index: false } : undefined,
-      title: copy.metaTitle,
     }
   }
 

@@ -11,30 +11,24 @@ import {
   FAQ,
   HOME_DESCRIPTION,
   HOME_SHARE_DESCRIPTION,
+  HOME_SHARE_IMAGE_ALT,
   HOME_TITLE,
   HOME_TWITTER_DESCRIPTION,
+  HOME_TWITTER_IMAGE_ALT,
 } from '@/utilities/homeCopy'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { pageMetadata } from '@/utilities/pageMetadata'
 import { faqJsonLd, homePageJsonLd } from '@/utilities/structuredData'
 
 export const metadata: Metadata = {
-  alternates: {
-    canonical: '/',
-  },
-  description: HOME_DESCRIPTION,
-  openGraph: mergeOpenGraph({
-    description: HOME_SHARE_DESCRIPTION,
+  ...pageMetadata({
+    description: HOME_DESCRIPTION,
+    imageAlt: HOME_SHARE_IMAGE_ALT,
+    path: '/',
+    shareDescription: HOME_SHARE_DESCRIPTION,
     title: HOME_TITLE,
-    url: '/',
+    twitterDescription: HOME_TWITTER_DESCRIPTION,
+    twitterImageAlt: HOME_TWITTER_IMAGE_ALT,
   }),
-  // The title already names UNAVE, so the layout's suffix is skipped.
-  title: { absolute: HOME_TITLE },
-  twitter: {
-    card: 'summary_large_image',
-    description: HOME_TWITTER_DESCRIPTION,
-    images: [{ alt: 'UNAVE cloud kitchen in Chennai', url: '/og.jpg' }],
-    title: HOME_TITLE,
-  },
   // Search Console ownership check; Next renders it as
   // <meta name="google-site-verification" content="…" /> in the head.
   verification: {

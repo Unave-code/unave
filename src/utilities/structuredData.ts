@@ -2,6 +2,7 @@ import type { Media, Product } from '@/payload-types'
 
 import { getServerSideURL } from './getURL'
 import type { SiteContact } from './siteContact'
+import { whatsappHref } from './whatsapp'
 
 /**
  * Schema.org JSON-LD for the public pages (design.md §13).
@@ -20,7 +21,19 @@ export const BRAND_CITY = 'Chennai'
 export const BRAND_DESCRIPTION =
   'UNAVE is a cloud kitchen in Chennai that cooks ready-to-eat home-style meals, prepares ready-to-cook food and packs fresh produce in its own kitchen, then delivers it to your door.'
 
+const KITCHEN_DESCRIPTION =
+  'UNAVE offers healthy food delivery in Chennai: nutrition-conscious and diabetes-conscious ready-to-eat meals, ready-to-cook vegetables and fresh produce, cooked in our own kitchen and delivered on schedule.'
+
 type Contact = SiteContact | null | undefined
+
+/** The business's registrations and profiles, as staff keep them for the footer. */
+export type KitchenRecords = {
+  fssaiNumber?: null | string
+  gstNumber?: null | string
+  profiles?: (null | string | undefined)[]
+}
+
+const LANGUAGES = ['English', 'Tamil']
 
 const siteUrl = (): string => getServerSideURL().replace(/\/$/, '')
 
@@ -30,9 +43,9 @@ const organizationId = (): string => `${siteUrl()}/#organization`
 
 /** The three shelves, as the category pages name them. */
 const CATALOGUE = [
+  { name: 'Ready to Eat', path: '/products/ready-to-eat' },
   { name: 'Ready to Cook', path: '/products/ready-to-cook' },
   { name: 'Fresh from Produce', path: '/products/fresh-from-produce' },
-  { name: 'Ready to Eat', path: '/products/ready-to-eat' },
 ] as const
 
 const absolute = (path: string): string => (path.startsWith('http') ? path : `${siteUrl()}${path}`)
@@ -42,10 +55,19 @@ const absolute = (path: string): string => (path.startsWith('http') ? path : `${
  * The kitchen node. `areaNames` are the delivery areas staff keep in the admin;
  * with none listed the kitchen says it serves the city.
  */
-export const kitchenJsonLd = (contact?: Contact, areaNames: string[] = []) => {
+export const kitchenJsonLd = (
+  contact?: Contact,
+  areaNames: string[] = [],
+  records: KitchenRecords = {},
+) => {
   const phone = contact?.phone?.trim()
   const email = contact?.email?.trim()
   const address = contact?.address?.trim()
+  const whatsapp = contact?.whatsapp?.trim()
+  const gst = records.gstNumber?.trim()
+  // All zeros is the footer field's placeholder, not a licence.
+  const fssai = records.fssaiNumber?.trim().replace(/^0+$/, '')
+  const profiles = (records.profiles ?? []).map((url) => url?.trim()).filter(Boolean)
 
   return {
     '@context': 'https://schema.org',
@@ -53,11 +75,11 @@ export const kitchenJsonLd = (contact?: Contact, areaNames: string[] = []) => {
     '@id': kitchenId(),
     name: BRAND_NAME,
     alternateName: 'UNAVE cloud kitchen',
-    description: BRAND_DESCRIPTION,
+    description: KITCHEN_DESCRIPTION,
     url: `${siteUrl()}/`,
     logo: absolute('/favicon-192.png'),
     image: absolute('/og.jpg'),
-    servesCuisine: ['South Indian', 'Indian', 'Healthy'],
+    servesCuisine: ['Indian', 'Healthy', 'Homestyle'],
     areaServed:
       areaNames.length > 0
         ? areaNames.map((name) => ({
@@ -99,15 +121,35 @@ export const kitchenJsonLd = (contact?: Contact, areaNames: string[] = []) => {
     ...(email ? { email } : {}),
     ...(phone || email
       ? {
-          contactPoint: {
-            '@type': 'ContactPoint',
-            contactType: 'customer service',
-            areaServed: 'IN',
-            ...(phone ? { telephone: phone } : {}),
-            ...(email ? { email } : {}),
-          },
+          contactPoint: [
+            {
+              '@type': 'ContactPoint',
+              contactType: 'customer service',
+              areaServed: 'IN',
+              availableLanguage: LANGUAGES,
+              ...(phone ? { telephone: phone } : {}),
+              ...(email ? { email } : {}),
+              ...(whatsapp ? { url: whatsappHref(whatsapp) } : {}),
+            },
+            ...(phone
+              ? [
+                  {
+                    '@type': 'ContactPoint',
+                    contactType: 'sales',
+                    areaServed: BRAND_CITY,
+                    availableLanguage: LANGUAGES,
+                    telephone: phone,
+                  },
+                ]
+              : []),
+          ],
         }
       : {}),
+    ...(gst ? { taxID: gst } : {}),
+    ...(fssai
+      ? { identifier: { '@type': 'PropertyValue', propertyID: 'FSSAI License No.', value: fssai } }
+      : {}),
+    ...(profiles.length ? { sameAs: profiles } : {}),
   }
 }
 
@@ -132,6 +174,9 @@ export const websiteJsonLd = () => ({
   inLanguage: 'en-IN',
 })
 
+/** The share image as a page's primary image, with its size. */
+const SHARE_IMAGE = { '@type': 'ImageObject', height: 630, width: 1200 }
+
 /** The homepage itself: part of the website, about the kitchen. */
 export const homePageJsonLd = (name: string, description: string) => ({
   '@context': 'https://schema.org',
@@ -143,7 +188,7 @@ export const homePageJsonLd = (name: string, description: string) => ({
   inLanguage: 'en-IN',
   isPartOf: { '@id': websiteId() },
   about: { '@id': kitchenId() },
-  primaryImageOfPage: { '@type': 'ImageObject', url: absolute('/og.jpg') },
+  primaryImageOfPage: { ...SHARE_IMAGE, url: absolute('/og.jpg') },
 })
 
 /** A page about the kitchen itself (about, contact) or a shelf, tied to the business node. */
@@ -152,7 +197,12 @@ export const webPageJsonLd = (
   path: string,
   name: string,
   description: string,
-  options: { about?: 'kitchen' | 'organization'; breadcrumb?: boolean; image?: string } = {},
+  options: {
+    breadcrumb?: boolean
+    image?: string
+    /** 'kitchen' for a page about the business; otherwise the id of the node it lists. */
+    mainEntity?: string
+  } = {},
 ) => ({
   '@context': 'https://schema.org',
   '@type': type,
@@ -162,9 +212,14 @@ export const webPageJsonLd = (
   url: absolute(path),
   inLanguage: 'en-IN',
   isPartOf: { '@id': websiteId() },
-  about: { '@id': options.about === 'organization' ? organizationId() : kitchenId() },
+  about: { '@id': kitchenId() },
+  ...(options.mainEntity
+    ? { mainEntity: { '@id': options.mainEntity === 'kitchen' ? kitchenId() : absolute(options.mainEntity) } }
+    : {}),
   ...(options.breadcrumb ? { breadcrumb: { '@id': `${absolute(path)}#breadcrumb` } } : {}),
-  primaryImageOfPage: { '@type': 'ImageObject', url: absolute(options.image ?? '/og.jpg') },
+  primaryImageOfPage: options.image
+    ? { '@type': 'ImageObject', url: absolute(options.image) }
+    : { ...SHARE_IMAGE, url: absolute('/og.jpg') },
 })
 
 export type BreadcrumbStep = { href: string; label: string }
@@ -196,10 +251,16 @@ export const faqJsonLd = (items: readonly { answer: string; question: string }[]
   })),
 })
 
-export const itemListJsonLd = (name: string, items: { href: string; name: string }[]) => ({
+export const itemListJsonLd = (
+  name: string,
+  items: { href: string; name: string }[],
+  options: { path?: string; total?: number } = {},
+) => ({
   '@context': 'https://schema.org',
   '@type': 'ItemList',
+  ...(options.path ? { '@id': absolute(options.path) } : {}),
   name,
+  ...(options.total ? { numberOfItems: options.total } : {}),
   itemListElement: items.map((item, index) => ({
     '@type': 'ListItem',
     position: index + 1,
@@ -207,6 +268,41 @@ export const itemListJsonLd = (name: string, items: { href: string; name: string
     url: absolute(item.href),
   })),
 })
+
+/**
+ * A category page's range with its price span. Each entry of `prices` holds one
+ * product's or plan's prices in rupees. With nothing priced there is no node.
+ * No rating: the site collects no reviews, so there is none to report.
+ */
+export const rangeJsonLd = (
+  path: string,
+  range: { category: string; description: string; name: string },
+  prices: number[][],
+  image?: string,
+) => {
+  const priced = prices.filter((item) => item.length > 0)
+  if (priced.length === 0) return null
+  const all = priced.flat()
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': `${absolute(path)}#range`,
+    ...range,
+    url: absolute(path),
+    image: absolute(image ?? '/og.jpg'),
+    brand: { '@type': 'Brand', name: BRAND_NAME },
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'INR',
+      lowPrice: Math.min(...all).toFixed(2),
+      highPrice: Math.max(...all).toFixed(2),
+      offerCount: priced.length,
+      url: absolute(path),
+      seller: { '@id': organizationId() },
+    },
+  }
+}
 
 /** Paise to the decimal rupee string schema.org expects for a price ("499.00"). */
 const rupees = (paise: number): string => (paise / 100).toFixed(2)
@@ -282,6 +378,12 @@ export const productJsonLd = (
     ...(offers.length === 1 ? { offers: offers[0] } : offers.length > 1 ? { offers } : {}),
   }
 }
+
+/** The prices a product can be bought at, in rupees. */
+export const productPrices = (product: Parameters<typeof productJsonLd>[0]): number[] =>
+  [productJsonLd(product, { available: true, description: '', images: [] })]
+    .flatMap((node) => ('offers' in node ? [node.offers].flat() : []))
+    .map((offer) => Number(offer?.price))
 
 /** Serialises JSON-LD for a script tag; the less-than sign is escaped so content cannot close it. */
 export const jsonLdHtml = (data: unknown): string => JSON.stringify(data).replace(/</g, '\\u003c')

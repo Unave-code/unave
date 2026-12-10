@@ -10,7 +10,7 @@ import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import { issueFormStamp } from '@/utilities/formGuard'
 import { turnstileSiteKey } from '@/utilities/turnstile'
 import { getSiteContact, type SiteContact } from '@/utilities/siteContact'
-import { DEFAULT_OG_IMAGE, mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { pageMetadata } from '@/utilities/pageMetadata'
 import { breadcrumbJsonLd, webPageJsonLd } from '@/utilities/structuredData'
 import { cn } from '@/utilities/ui'
 import { whatsappHref } from '@/utilities/whatsapp'
@@ -29,6 +29,7 @@ import {
   CONTACT_SHARE_DESCRIPTION,
   CONTACT_SHARE_IMAGE_ALT,
   CONTACT_TWITTER_DESCRIPTION,
+  CONTACT_TWITTER_IMAGE_ALT,
   CONTACT_WAY_CALL,
   CONTACT_WAY_CALL_NOTE,
   CONTACT_WAY_CALL_TITLE,
@@ -49,24 +50,15 @@ import { firstParam } from '@/utilities/searchParams'
 /** The page reads the query string for the form's answer, so it is never static. */
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/contact' },
+export const metadata: Metadata = pageMetadata({
   description: CONTACT_PAGE_DESCRIPTION,
-  openGraph: mergeOpenGraph({
-    description: CONTACT_SHARE_DESCRIPTION,
-    images: [{ ...DEFAULT_OG_IMAGE, alt: CONTACT_SHARE_IMAGE_ALT, url: '/og.jpg' }],
-    title: CONTACT_PAGE_TITLE,
-    url: '/contact',
-  }),
-  // The title already names UNAVE, so the layout's suffix is skipped.
-  title: { absolute: CONTACT_PAGE_TITLE },
-  twitter: {
-    card: 'summary_large_image',
-    description: CONTACT_TWITTER_DESCRIPTION,
-    images: [{ alt: CONTACT_SHARE_IMAGE_ALT, url: '/og.jpg' }],
-    title: CONTACT_PAGE_TITLE,
-  },
-}
+  imageAlt: CONTACT_SHARE_IMAGE_ALT,
+  path: '/contact',
+  shareDescription: CONTACT_SHARE_DESCRIPTION,
+  title: CONTACT_PAGE_TITLE,
+  twitterDescription: CONTACT_TWITTER_DESCRIPTION,
+  twitterImageAlt: CONTACT_TWITTER_IMAGE_ALT,
+})
 
 type SearchParams = Record<string, string | string[] | undefined>
 
@@ -152,6 +144,7 @@ export default async function ContactPage({
         data={[
           webPageJsonLd('ContactPage', '/contact', CONTACT_PAGE_TITLE, CONTACT_PAGE_DESCRIPTION, {
             breadcrumb: true,
+            mainEntity: 'kitchen',
           }),
           breadcrumbJsonLd([
             { href: '/', label: 'Home' },

@@ -21,16 +21,28 @@ import {
   shelfHref,
   type ShelfSearchParams,
 } from '@/utilities/productShelf'
-import { normalizeMealPlan } from '@/utilities/planBuilder'
-import { fetchCategorySubcategories, fetchCategoryMealPlans } from '@/utilities/products'
+import { mealPlanPath, normalizeMealPlan } from '@/utilities/planBuilder'
+import {
+  fetchCategoryMealPlans,
+  fetchCategoryPricing,
+  fetchCategorySubcategories,
+} from '@/utilities/products'
 import {
   CATEGORY_LABEL,
   PRODUCTS_CATEGORY_CTA_BROWSE,
   PRODUCT_CATEGORY_COPY,
   productCategoryHref,
+  productHref,
   type ProductCategoryValue,
 } from '@/utilities/productsCategoryCopy'
-import { breadcrumbJsonLd, faqJsonLd, webPageJsonLd } from '@/utilities/structuredData'
+import {
+  breadcrumbJsonLd,
+  faqJsonLd,
+  itemListJsonLd,
+  productPrices,
+  rangeJsonLd,
+  webPageJsonLd,
+} from '@/utilities/structuredData'
 import { cn } from '@/utilities/ui'
 
 /**
@@ -120,13 +132,50 @@ export const ProductCategoryView: React.FC<{
     { href: basePath, label: CATEGORY_LABEL[category] },
   ]
 
+  /* The list and the price span describe the shelf itself, so a narrowed or
+     later page of it leaves them out. */
+  const wholeShelf = !shelfState.subcategory && result.page <= 1
+  const listPath = `${basePath}#products`
+  const listed = [
+    ...mealPlans.map((plan) => ({ href: mealPlanPath(plan.slug), name: plan.title })),
+    ...result.docs.flatMap((product) =>
+      product.slug ? [{ href: productHref(product.slug), name: product.title.trim() }] : [],
+    ),
+  ]
+  const range = wholeShelf
+    ? rangeJsonLd(
+        basePath,
+        copy.range,
+        [
+          ...mealPlans.map((plan) =>
+            plan.plans.flatMap((length) => Object.values(length.prices).map((paise) => paise / 100)),
+          ),
+          ...(await fetchCategoryPricing(category)).map(productPrices),
+        ],
+        headerImage?.url ?? undefined,
+      )
+    : null
+
   return (
     <main>
       <JsonLd
         data={[
-          webPageJsonLd('CollectionPage', basePath, copy.metaTitle, copy.metaDescription),
+          webPageJsonLd('CollectionPage', basePath, copy.metaTitle, copy.metaDescription, {
+            breadcrumb: true,
+            image: headerImage?.url ?? undefined,
+            mainEntity: wholeShelf && listed.length ? listPath : undefined,
+          }),
           breadcrumbJsonLd(crumbs),
           faqJsonLd(copy.faq),
+          ...(wholeShelf && listed.length
+            ? [
+                itemListJsonLd(copy.listName, listed, {
+                  path: listPath,
+                  total: mealPlans.length + result.totalDocs,
+                }),
+              ]
+            : []),
+          ...(range ? [range] : []),
         ]}
       />
 

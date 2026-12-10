@@ -6,15 +6,18 @@
 import type { ProductCategoryValue } from '@/utilities/productsCategoryCopy'
 import { WHATSAPP_CTA_LABEL } from '@/utilities/whatsapp'
 
-/** Primary query: "Unave cloud kitchen" (docs/seo/keyword-map.md). Names the brand, so the page sets it absolute. */
-export const ABOUT_PAGE_TITLE = 'About UNAVE Cloud Kitchen | Fresh Food in Chennai'
+/** Names the brand, so the page sets it absolute (docs/seo/keyword-map.md). */
+export const ABOUT_PAGE_TITLE = 'About UNAVE | Home-Style Kitchen in Chennai, FSSAI Licensed'
 export const ABOUT_PAGE_DESCRIPTION =
-  'Learn about UNAVE cloud kitchen in Chennai: how we prepare fresh produce, ready-to-cook and ready-to-eat meals with hygiene and homestyle taste.'
+  'Learn about UNAVE, a home-style kitchen in Chennai. FSSAI licensed, serving healthy meals, fresh produce and more.'
 /** The longer sentence for link previews (Open Graph); the X card gets the short one. */
 export const ABOUT_SHARE_DESCRIPTION =
-  'Meet UNAVE, a cloud kitchen in Chennai preparing fresh produce, ready-to-cook and ready-to-eat meals with hygiene and homestyle taste.'
+  'Meet the UNAVE kitchen in Chennai: FSSAI licensed, cooking healthy, homestyle meals and fresh produce delivered to your door.'
 export const ABOUT_TWITTER_DESCRIPTION =
-  'Meet UNAVE, a cloud kitchen in Chennai preparing fresh, homestyle food with hygiene and care.'
+  'Meet the FSSAI licensed UNAVE kitchen in Chennai, cooking healthy, homestyle meals and fresh produce.'
+export const ABOUT_SHARE_IMAGE_ALT =
+  'About UNAVE: the home-style kitchen in Chennai behind your healthy meals'
+export const ABOUT_TWITTER_IMAGE_ALT = 'About UNAVE, a home-style kitchen in Chennai'
 
 export const ABOUT_TAGLINE = 'Your Complete Health Partner'
 

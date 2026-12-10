@@ -9,15 +9,17 @@
  * the business. Search this file for `—` before launch.
  */
 
-/** Primary query: "cloud kitchen in Chennai" (docs/seo/keyword-map.md). The brand is in it, so it is absolute. */
-export const HOME_TITLE = 'UNAVE | Cloud Kitchen in Chennai – Fresh Food Delivery'
+/** Names the brand, so the page sets it absolute (docs/seo/keyword-map.md). */
+export const HOME_TITLE = 'Healthy Food Delivery in Chennai – Fresh Meals | UNAVE'
 export const HOME_DESCRIPTION =
-  'UNAVE is a cloud kitchen in Chennai delivering fresh produce, ready-to-cook and ready-to-eat meals. Hygienic, homestyle, preservative-free. Order now.'
+  'Order healthy food delivery in Chennai from UNAVE. Ready-to-eat meals, ready-to-cook veggies & produce. Order now.'
 /** The longer sentence for link previews (Open Graph); the X card gets the short one. */
 export const HOME_SHARE_DESCRIPTION =
-  'Fresh produce, ready-to-cook and ready-to-eat meals from UNAVE, a hygienic cloud kitchen in Chennai. Homestyle food delivered to your door.'
+  'Healthy, hygienic, homestyle meals and fresh produce from UNAVE in Chennai, cooked in our own kitchen and delivered to your door.'
 export const HOME_TWITTER_DESCRIPTION =
-  'Fresh produce, ready-to-cook and ready-to-eat meals from UNAVE, a hygienic cloud kitchen in Chennai.'
+  'Healthy, homestyle meals and fresh produce from UNAVE, delivered across Chennai.'
+export const HOME_SHARE_IMAGE_ALT = 'UNAVE healthy food delivery in Chennai: fresh meal and snack boxes'
+export const HOME_TWITTER_IMAGE_ALT = 'UNAVE healthy food delivery in Chennai'
 
 /**
  * Placeholder photography: free-licence stock, already cropped and compressed to

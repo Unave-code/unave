@@ -24,7 +24,7 @@ import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import { Section } from '@/components/home/Section'
 import { Swoosh } from '@/components/Swoosh'
 import { getSiteContact } from '@/utilities/siteContact'
-import { DEFAULT_OG_IMAGE, mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { pageMetadata } from '@/utilities/pageMetadata'
 import { productCategoryHref } from '@/utilities/productsCategoryCopy'
 import { WHATSAPP_FALLBACK_LABEL, whatsappHref } from '@/utilities/whatsapp'
 import {
@@ -51,7 +51,9 @@ import {
   ABOUT_PAGE_DESCRIPTION,
   ABOUT_PAGE_TITLE,
   ABOUT_SHARE_DESCRIPTION,
+  ABOUT_SHARE_IMAGE_ALT,
   ABOUT_TWITTER_DESCRIPTION,
+  ABOUT_TWITTER_IMAGE_ALT,
   ABOUT_PROMISE,
   ABOUT_PROMISE_HEADING,
   ABOUT_PROMISE_TITLE,
@@ -69,24 +71,15 @@ import {
 } from '@/utilities/aboutCopy'
 import { breadcrumbJsonLd, webPageJsonLd } from '@/utilities/structuredData'
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/about' },
+export const metadata: Metadata = pageMetadata({
   description: ABOUT_PAGE_DESCRIPTION,
-  openGraph: mergeOpenGraph({
-    description: ABOUT_SHARE_DESCRIPTION,
-    images: [{ ...DEFAULT_OG_IMAGE, alt: 'About UNAVE cloud kitchen in Chennai', url: '/og.jpg' }],
-    title: ABOUT_PAGE_TITLE,
-    url: '/about',
-  }),
-  // The title already names UNAVE, so the layout's suffix is skipped.
-  title: { absolute: ABOUT_PAGE_TITLE },
-  twitter: {
-    card: 'summary_large_image',
-    description: ABOUT_TWITTER_DESCRIPTION,
-    images: [{ alt: 'About UNAVE cloud kitchen in Chennai', url: '/og.jpg' }],
-    title: ABOUT_PAGE_TITLE,
-  },
-}
+  imageAlt: ABOUT_SHARE_IMAGE_ALT,
+  path: '/about',
+  shareDescription: ABOUT_SHARE_DESCRIPTION,
+  title: ABOUT_PAGE_TITLE,
+  twitterDescription: ABOUT_TWITTER_DESCRIPTION,
+  twitterImageAlt: ABOUT_TWITTER_IMAGE_ALT,
+})
 
 /** One icon per nutrition focus, in ABOUT_NEEDS order. No medical symbols (design.md §8). */
 const NEED_ICONS = [Scale, Dumbbell, HeartPulse, Wheat, Leaf, Sparkles, Baby]
@@ -122,12 +115,12 @@ export default async function AboutPage() {
       <JsonLd
         data={[
           webPageJsonLd('AboutPage', '/about', ABOUT_PAGE_TITLE, ABOUT_PAGE_DESCRIPTION, {
-            about: 'organization',
             breadcrumb: true,
+            mainEntity: 'kitchen',
           }),
           breadcrumbJsonLd([
             { href: '/', label: 'Home' },
-            { href: '/about', label: 'About' },
+            { href: '/about', label: 'About us' },
           ]),
         ]}
       />

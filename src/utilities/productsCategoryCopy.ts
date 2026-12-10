@@ -56,8 +56,15 @@ interface ProductCategoryCopy {
   /** The short paragraph under the headline. */
   intro: string
   metaDescription: string
-  /** Without the brand: the layout adds "| UNAVE". */
+  /** The whole title, brand included. */
   metaTitle: string
+  shareDescription: string
+  twitterDescription: string
+  shareImageAlt: string
+  twitterImageAlt: string
+  /** The shelf and the range as structured data names them. */
+  listName: string
+  range: { category: string; description: string; name: string }
   /** The questions under the shelf, also published as FAQPage data. Facts only; no shelf lives or areas we have not confirmed. */
   faq: readonly { answer: string; question: string }[]
   faqHeading: string
@@ -81,8 +88,21 @@ export const PRODUCT_CATEGORY_COPY: Record<ProductCategoryValue, ProductCategory
     intro:
       'Discover the colours, freshness and goodness of nature’s finest produce. Handpicked with care and brought straight to your doorstep. Making every meal a celebration of freshness.',
     metaDescription:
-      'Buy fresh food online in Chennai: vegetables and fruits chosen for the week, washed, cut or cooked simply in the UNAVE kitchen and delivered to your door.',
-    metaTitle: 'Fresh Food Online in Chennai | Fresh Produce Delivery',
+      'Shop farm fresh products online in Chennai: ghee, honey, jaggery, sprouts & more, delivered to your door. Order now.',
+    metaTitle: 'Farm Fresh Products in Chennai | FSSAI Licensed | UNAVE',
+    shareDescription:
+      'Ghee, honey, jaggery, fresh sprouts, coconut milk and more: farm fresh products from UNAVE, delivered across Chennai.',
+    twitterDescription:
+      'Shop ghee, honey, jaggery, sprouts and more. Farm fresh products delivered across Chennai.',
+    shareImageAlt: 'UNAVE farm fresh products: ghee, honey, sprouts and pantry staples delivered in Chennai',
+    twitterImageAlt: 'UNAVE farm fresh products delivered in Chennai',
+    listName: 'UNAVE farm fresh products',
+    range: {
+      category: 'Fresh produce and pantry staples',
+      description:
+        'Farm fresh products online in Chennai from UNAVE: ghee, honey, jaggery, fresh sprouts, coconut milk, idly and dosa batter, oil, podi, pickles and more, delivered to your door.',
+      name: 'UNAVE Farm Fresh Products',
+    },
     faqHeading: 'Questions about fresh produce',
     faq: [
       {
@@ -111,8 +131,21 @@ export const PRODUCT_CATEGORY_COPY: Record<ProductCategoryValue, ProductCategory
     intro:
       'From carefully selected vegetables to perfectly prepared ingredients, we take care of the prep while you create the magic in your kitchen. Bringing homemade happiness to every meal.',
     metaDescription:
-      'Ready to cook food in Chennai from UNAVE: vegetables cleaned and cut, masalas measured and delivered to your door, so home-style cooking takes minutes.',
-    metaTitle: 'Ready to Cook Food in Chennai | Meal Kits Delivered',
+      'Buy cut vegetables online in Chennai. Fresh vegetables delivery of cleaned, chopped veg & greens from UNAVE. Order now.',
+    metaTitle: 'Cut Vegetables Online | Fresh Vegetables Delivery | UNAVE',
+    shareDescription:
+      "Cleaned, chopped vegetables and fresh green leaves, prepared in UNAVE's Chennai kitchen and delivered to your door, so cooking takes minutes.",
+    twitterDescription:
+      'Order cleaned, chopped vegetables and fresh greens online. Prepared in Chennai and delivered to your door.',
+    shareImageAlt: 'UNAVE cut vegetables and fresh green leaves, cleaned and ready to cook in Chennai',
+    twitterImageAlt: 'UNAVE cut vegetables delivered in Chennai',
+    listName: 'UNAVE cut vegetables and green leaves',
+    range: {
+      category: 'Cut vegetables and green leaves',
+      description:
+        'Cut vegetables online in Chennai: fresh vegetables and green leaves washed, cleaned and chopped in the UNAVE kitchen and delivered to your door, ready to cook.',
+      name: 'UNAVE Cut Vegetables and Fresh Green Leaves',
+    },
     faqHeading: 'Questions about ready-to-cook food',
     faq: [
       {
@@ -141,8 +174,21 @@ export const PRODUCT_CATEGORY_COPY: Record<ProductCategoryValue, ProductCategory
     intro:
       'Discover the art of wholesome eating with freshly prepared, flavourful meals. Crafted with care, packed with goodness and delivered to your doorstep. Because every day deserves something delicious and nourishing.',
     metaDescription:
-      'Ready to eat food in Chennai: home-style meals cooked fresh in the UNAVE kitchen and delivered. Order one meal or a weekly or monthly plan of lunches and dinners.',
-    metaTitle: 'Ready to Eat Food in Chennai | Home-Style Meals',
+      'Healthy meal subscription in Chennai from UNAVE. Fresh home-style meals, weekly or monthly plans, delivered. Order now.',
+    metaTitle: 'Healthy Meal Subscription in Chennai | UNAVE',
+    shareDescription:
+      'Choose a healthy meal subscription from UNAVE: fresh, home-style meals cooked in our Chennai kitchen and delivered on a weekly or monthly plan.',
+    twitterDescription:
+      'Fresh, home-style healthy meals on a weekly or monthly subscription, cooked in Chennai and delivered to your door.',
+    shareImageAlt: 'UNAVE healthy meal subscription: fresh home-style meals delivered in Chennai',
+    twitterImageAlt: 'UNAVE healthy meal subscription in Chennai',
+    listName: 'UNAVE healthy meal subscription plans',
+    range: {
+      category: 'Meal subscription',
+      description:
+        'Healthy meal subscription in Chennai: fresh, home-style ready-to-eat meals cooked in the UNAVE kitchen and delivered to your door on a weekly or monthly plan.',
+      name: 'UNAVE Healthy Meal Subscription',
+    },
     faqHeading: 'Questions about ready-to-eat meals',
     faq: [
       {
