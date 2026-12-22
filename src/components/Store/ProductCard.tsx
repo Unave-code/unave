@@ -42,10 +42,9 @@ import { PRODUCT_PLACEHOLDER } from './productPlaceholder'
 const PHOTO_PILL =
   'rounded-pill inline-flex items-center px-2.5 py-1 text-[11px] font-bold tracking-wide uppercase shadow-sm'
 
-/** Each kind's own colour, carried by the dot beside its label. */
-const KIND_DOT: Record<Product['type'], string> = {
+/** Each labelled kind's own colour, carried by the dot beside its label. */
+const KIND_DOT: Record<Exclude<Product['type'], 'one-time'>, string> = {
   combo: 'bg-gold-500',
-  'one-time': 'bg-green-500',
   plan: 'bg-green-700',
 }
 
@@ -55,7 +54,7 @@ const SAVE_PILL = 'rounded-pill bg-gold-100 px-2 py-0.5 text-[11px] font-bold te
  * One product, anywhere the site lists products (design.md §6.15).
  *
  * A white card: the photo (the second photo fades in on hover), the kind of
- * product as a small label, the name, then what each kind needs:
+ * product as a small label (meal plans and combos only), the name, then what each kind needs:
  *
  * - **Meal plan** — its cheapest duration's price and one **Choose plan** button to
  *   its page, where the duration is chosen; nothing is added on the shopper's
@@ -197,10 +196,12 @@ export const ProductCard: React.FC<{
       </Link>
 
       <div className={CARD_BODY}>
-        <p className={CARD_EYEBROW}>
-          <span aria-hidden="true" className={cn('size-1.5 rounded-full', KIND_DOT[kind])} />
-          {PRODUCT_KIND_LABEL[kind]}
-        </p>
+        {kind !== 'one-time' ? (
+          <p className={CARD_EYEBROW}>
+            <span aria-hidden="true" className={cn('size-1.5 rounded-full', KIND_DOT[kind])} />
+            {PRODUCT_KIND_LABEL[kind]}
+          </p>
+        ) : null}
 
         <h3 className={CARD_TITLE}>
           <Link

@@ -1,3 +1,4 @@
+import { LayoutGrid } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
 
@@ -57,6 +58,13 @@ const FAQ_IMAGES: Record<ProductCategoryValue, { alt: string; src: string }> = {
   'ready-to-eat': { alt: 'A home-style meal cooked in the UNAVE kitchen', src: '/images/category-healthy.jpg' },
 }
 
+/** Where the Category pages global keeps each page's header photo and "All" tile icon. */
+const PAGE_FIELDS = {
+  'fresh-from-produce': { allIcon: 'freshFromProduceAll', header: 'freshFromProduce' },
+  'ready-to-cook': { allIcon: 'readyToCookAll', header: 'readyToCook' },
+  'ready-to-eat': { allIcon: 'readyToEatAll', header: 'readyToEat' },
+} as const
+
 export const ProductCategoryView: React.FC<{
   category: ProductCategoryValue
   searchParams?: ShelfSearchParams
@@ -69,25 +77,29 @@ export const ProductCategoryView: React.FC<{
   const shelfState = { ...EMPTY_SHELF, page: state.page, subcategory: state.subcategory }
   const basePath = productCategoryHref(category)
 
-  const [result, categorySubcategories, mealPlanDocs, lowStockAt] = await Promise.all([
+  const [result, categorySubcategories, mealPlanDocs, lowStockAt, contact, pages] = await Promise.all([
     fetchProductShelf(shelfState, category),
     fetchCategorySubcategories(category),
     // Meal plans live in their own collection; they open the shelf's grid on page one only.
     state.page > 1 ? Promise.resolve([]) : fetchCategoryMealPlans(category, shelfState.subcategory),
     getLowStockAt(),
+    getSiteContact(),
+    getCachedGlobal('category-pages', 1)() as Promise<CategoryPage | null>,
   ])
   const mealPlans = mealPlanDocs
     .map((doc) => normalizeMealPlan(doc))
     .filter((plan) => plan.plans.length > 0)
 
+  const allIcon = pages?.[PAGE_FIELDS[category].allIcon]
   const subcategories = categorySubcategories.filter((item) => item.slug)
   const tiles: CategoryTile[] =
     subcategories.length > 0
       ? [
           {
-            category,
             current: !shelfState.subcategory,
             href: basePath,
+            icon: LayoutGrid,
+            image: allIcon && typeof allIcon === 'object' ? allIcon : null,
             key: 'all',
             title: 'All',
           },
@@ -107,17 +119,8 @@ export const ProductCategoryView: React.FC<{
     Object.keys(CATEGORY_LABEL) as Array<keyof typeof CATEGORY_LABEL>
   ).filter((value) => value !== category)
 
-  const [contact, pages] = await Promise.all([
-    getSiteContact(),
-    getCachedGlobal('category-pages', 1)() as Promise<CategoryPage | null>,
-  ])
   const whatsapp = contact?.whatsapp ?? null
-  const headerField = {
-    'fresh-from-produce': 'freshFromProduce',
-    'ready-to-cook': 'readyToCook',
-    'ready-to-eat': 'readyToEat',
-  } as const
-  const rawImage = pages?.[headerField[category]]
+  const rawImage = pages?.[PAGE_FIELDS[category].header]
   const headerImage = rawImage && typeof rawImage === 'object' && rawImage.url ? rawImage : null
 
   const crumbs = [

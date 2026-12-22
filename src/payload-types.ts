@@ -3206,7 +3206,7 @@ export interface Hero {
   createdAt?: string | null;
 }
 /**
- * The header photo on each product category page. Give each Media item descriptive alt text.
+ * The header photo and the "All" tile icon on each product category page. Give each Media item descriptive alt text.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "category-pages".
@@ -3218,13 +3218,25 @@ export interface CategoryPage {
    */
   readyToEat?: (number | null) | Media;
   /**
+   * The icon on the "All" tile on /products/ready-to-eat, shown beside the subcategory icons. Use a square image. Leave empty for the standard grid icon.
+   */
+  readyToEatAll?: (number | null) | Media;
+  /**
    * The photo beside the heading on /products/ready-to-cook. Leave empty for a text-only header.
    */
   readyToCook?: (number | null) | Media;
   /**
+   * The icon on the "All" tile on /products/ready-to-cook, shown beside the subcategory icons. Use a square image. Leave empty for the standard grid icon.
+   */
+  readyToCookAll?: (number | null) | Media;
+  /**
    * The photo beside the heading on /products/fresh-from-produce. Leave empty for a text-only header.
    */
   freshFromProduce?: (number | null) | Media;
+  /**
+   * The icon on the "All" tile on /products/fresh-from-produce, shown beside the subcategory icons. Use a square image. Leave empty for the standard grid icon.
+   */
+  freshFromProduceAll?: (number | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3619,8 +3631,11 @@ export interface HeroSelect<T extends boolean = true> {
  */
 export interface CategoryPagesSelect<T extends boolean = true> {
   readyToEat?: T;
+  readyToEatAll?: T;
   readyToCook?: T;
+  readyToCookAll?: T;
   freshFromProduce?: T;
+  freshFromProduceAll?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -120,7 +120,7 @@ describe('the product card', () => {
     const form = screen.getByRole('button', { name: 'Add Phulka box to cart' }).closest('form')
     expect(form?.querySelector('input[name="duration"]')?.getAttribute('value')).toBe('one-time')
     expect(screen.getByRole('button', { name: 'Buy Phulka box now' })).toBeTruthy()
-    expect(screen.getByText('One-time purchase')).toBeTruthy()
+    expect(screen.queryByText('One-time purchase')).toBeNull()
   })
 
   it('leads a sized product with its cheapest size and sends it to choose one', () => {

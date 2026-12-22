@@ -1,5 +1,6 @@
 import { fetchAudiences } from '@/utilities/audiences'
 import type { Metadata } from 'next'
+import { LayoutGrid } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
 
@@ -124,7 +125,7 @@ export default async function ProductsPage({
     ...(query ? [{ href: `/products?q=${encodeURIComponent(query)}`, label: SEARCH_CRUMB }] : []),
   ]
   const tiles: CategoryTile[] = [
-    { current: !filtered, href: '/products', key: 'all', title: 'All' },
+    { current: !filtered, href: '/products', icon: LayoutGrid, key: 'all', title: 'All' },
     ...PRODUCT_CATEGORY_VALUES.map((category) => ({
       category,
       href: productCategoryHref(category),
