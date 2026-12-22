@@ -32,8 +32,8 @@ export interface CategoryTile {
 /**
  * The category tiles (design.md §10.1): small tiles in a wrapping layout, at
  * least 128px wide from `sm` with roomy side padding, each with a large bare
- * icon (no circle), a green border and a large shadow. Each category page uses
- * them for its subcategories.
+ * icon (no circle), 16px corners, a green border and a large shadow. Each
+ * category page uses them for its subcategories.
  */
 export const CategoryTiles: React.FC<{
   className?: string
@@ -60,13 +60,16 @@ export const CategoryTiles: React.FC<{
           <>
             <span
               aria-hidden="true"
-              className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg sm:size-14"
+              className="relative flex size-12 shrink-0 items-center justify-center sm:size-14"
             >
+              {/* The picture shrinks to its own shape, whole and unframed. Its corners are
+                  trimmed because uploaded icons can carry dark corners in the file,
+                  and multiply lets a white background melt into the tile. */}
               {image ? (
                 <Media
                   alt=""
                   fill
-                  imgClassName="object-cover transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:group-hover:scale-100"
+                  imgClassName="m-auto h-auto! w-auto! max-h-full max-w-full rounded-[22%] object-contain mix-blend-multiply transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:group-hover:scale-100"
                   resource={image}
                   size="56px"
                 />
@@ -86,7 +89,7 @@ export const CategoryTiles: React.FC<{
           </>
         )
         const className = cn(
-          'group relative flex h-full min-h-28 w-full min-w-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-xl border-2 bg-gradient-to-b from-green-50 from-0% via-card via-45% to-card px-5 pt-3 pb-3 text-center shadow-lg transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:border-gold-300 hover:shadow-[0_20px_48px_rgba(26,75,54,0.2)] focus-visible:ring-green-500 focus-visible:ring-[3px] focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:w-auto sm:min-w-32 sm:max-w-48 sm:shrink-0',
+          'group relative flex h-full min-h-28 w-full min-w-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-md border-2 bg-gradient-to-b from-green-50 from-0% via-card via-45% to-card px-5 pt-3 pb-3 text-center shadow-lg transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:border-gold-300 hover:shadow-[0_20px_48px_rgba(26,75,54,0.2)] focus-visible:ring-green-500 focus-visible:ring-[3px] focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:w-auto sm:min-w-32 sm:max-w-48 sm:shrink-0',
           item.current ? 'border-gold-400' : 'border-green-200',
         )
 
